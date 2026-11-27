@@ -37,9 +37,10 @@ REINFORCEMENT_RANGE = 224
 STRIKE_X = 350
 DASH_APPROACH_SECONDS = .28
 RETURN_SECONDS = .28
-BACKHOP_FRAME_SIZE = 56
-BACKHOP_FRAME_COUNT = 9
-BACKHOP_FEET = (53, 53, 53, 53, 52, 53, 52, 53, 53)
+BACKDASH_FRAME_SIZE = 56
+BACKDASH_FRAME_COUNT = 8
+BACKDASH_COLUMNS = 4
+BACKDASH_FEET = (53, 53, 51, 51, 56, 56, 56, 56)
 UPPER_ATTACK = 0
 MIDDLE_ATTACK = 1
 LOWER_ATTACK = 2
@@ -155,7 +156,7 @@ class MeleeScene:
         self.hud = p2d.load_image(str(ASSETS / 'ui' / 'pixellab-melee-hud.png'))
         self.switch_icon = p2d.load_image(str(ASSETS / 'ui' / 'battle-switch.png'))
         character_art = ASSETS / 'dungeon' / 'character'
-        self.backhop = p2d.load_image(str(character_art / 'melee-backhop.png'))
+        self.backdash = p2d.load_image(str(character_art / 'melee-backdash.png'))
         self.slash_highlights = {
             direction: (simplify(p2d.load_image(str(character_art / filename)), block=1, preserve_white=True),
                         pivot)
@@ -763,15 +764,17 @@ class MeleeScene:
             time, facing = self.slash_attack_time(elapsed - DASH_APPROACH_SECONDS), 1
         else:
             time = elapsed - DASH_APPROACH_SECONDS - self.attack_duration
-            frame = min(BACKHOP_FRAME_COUNT - 1, int(time / RETURN_SECONDS * BACKHOP_FRAME_COUNT))
+            frame = min(BACKDASH_FRAME_COUNT - 1, int(time / RETURN_SECONDS * BACKDASH_FRAME_COUNT))
+            source_x = (frame % BACKDASH_COLUMNS) * BACKDASH_FRAME_SIZE
+            source_y = self.backdash.h - (frame // BACKDASH_COLUMNS + 1) * BACKDASH_FRAME_SIZE
             x, y = self.zoom_point(x, FLOOR, zoom)
             scale = 2 * zoom
             # Keep facing the enemy and anchor each frame's feet to the floor.
-            self.backhop.clip_draw(frame * BACKHOP_FRAME_SIZE, 0, BACKHOP_FRAME_SIZE, BACKHOP_FRAME_SIZE,
+            self.backdash.clip_draw(source_x, source_y, BACKDASH_FRAME_SIZE, BACKDASH_FRAME_SIZE,
                                    round(x * SCALE),
-                                   round((NATIVE_HEIGHT - y + (BACKHOP_FEET[frame] - 28) * scale) * SCALE),
-                                   round(BACKHOP_FRAME_SIZE * scale * SCALE),
-                                   round(BACKHOP_FRAME_SIZE * scale * SCALE))
+                                   round((NATIVE_HEIGHT - y + (BACKDASH_FEET[frame] - 28) * scale) * SCALE),
+                                   round(BACKDASH_FRAME_SIZE * scale * SCALE),
+                                   round(BACKDASH_FRAME_SIZE * scale * SCALE))
             return
         x, y = self.zoom_point(x, FLOOR, zoom)
         if time is None:
