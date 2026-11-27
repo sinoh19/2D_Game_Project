@@ -36,7 +36,8 @@ RETREAT_HEAL = 4
 REINFORCEMENT_RANGE = 224
 STRIKE_X = 350
 DASH_APPROACH_SECONDS = .28
-RETURN_SECONDS = .28
+RETURN_SECONDS = .34
+RETURN_HOP_HEIGHT = 14
 BACKDASH_FRAME_SIZE = 56
 BACKDASH_FRAME_COUNT = 8
 BACKDASH_COLUMNS = 4
@@ -736,6 +737,13 @@ class MeleeScene:
         progress = 1 - (1 - progress) ** 2
         return STRIKE_X + (self.player_x - STRIKE_X) * progress
 
+    def player_draw_y(self):
+        if self.attack_elapsed is None:
+            return FLOOR
+        retreat_time = self.attack_elapsed - DASH_APPROACH_SECONDS - self.attack_duration
+        progress = max(0.0, min(1.0, retreat_time / RETURN_SECONDS))
+        return FLOOR - RETURN_HOP_HEIGHT * 4 * progress * (1 - progress)
+
     def draw_mercenary(self, zoom=1.0):
         if (self.enemy_elapsed is not None and self.enemy_elapsed >= self.enemy_impact_time
                 and not self.enemy_attack_evaded):
@@ -767,9 +775,9 @@ class MeleeScene:
             frame = min(BACKDASH_FRAME_COUNT - 1, int(time / RETURN_SECONDS * BACKDASH_FRAME_COUNT))
             source_x = (frame % BACKDASH_COLUMNS) * BACKDASH_FRAME_SIZE
             source_y = self.backdash.h - (frame // BACKDASH_COLUMNS + 1) * BACKDASH_FRAME_SIZE
-            x, y = self.zoom_point(x, FLOOR, zoom)
+            x, y = self.zoom_point(x, self.player_draw_y(), zoom)
             scale = 2 * zoom
-            # Keep facing the enemy and anchor each frame's feet to the floor.
+            # Keep facing the enemy; the feet follow a low arc back to the floor.
             self.backdash.clip_draw(source_x, source_y, BACKDASH_FRAME_SIZE, BACKDASH_FRAME_SIZE,
                                    round(x * SCALE),
                                    round((NATIVE_HEIGHT - y + (BACKDASH_FEET[frame] - 28) * scale) * SCALE),
@@ -1050,7 +1058,7 @@ class MeleeScene:
         else:
             self.draw_mercenary(zoom)
             self.draw_enemies(zoom)
-        lights = [(self.player_draw_x(), FLOOR - 55, 180, 148)]
+        lights = [(self.player_draw_x(), self.player_draw_y() - 55, 180, 148)]
         lights.extend((self.actor_x(actor), FLOOR - 45, 155, 148)
                       for actor in self.enemy_slots if actor is not None)
         sources = []
