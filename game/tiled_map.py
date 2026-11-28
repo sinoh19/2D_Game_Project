@@ -7,6 +7,7 @@ import math
 from pathlib import Path
 import struct
 import zlib
+from game.items import ITEMS, KEY, Key
 
 H,V,D=0x80000000,0x40000000,0x20000000
 
@@ -294,13 +295,17 @@ def load_map(map_path,base_layout,asset_root):
                         raise ValueError('통로 너비는 32의 배수, 위쪽 암벽은 32 이상, 입구 높이는 32보다 크게 지정하세요.')
                     if side=='center' and right-left<64:
                         raise ValueError('중앙 차단문의 너비는 양쪽 마감을 위해 최소 64px로 지정하세요.')
+                    required_key=props.get('requiredKey',KEY if klass=='InternalGate' else '')
+                    if not isinstance(required_key,str) or (required_key and not isinstance(ITEMS.get(required_key),Key)):
+                        raise ValueError('requiredKey에는 등록된 열쇠 ID 또는 빈 문자열을 지정하세요.')
                     identity=props.get('gateId') or f'gate-{obj["id"]}'
                     if identity in passage_ids:raise ValueError(f'철문 gateId가 중복됩니다: {identity}')
                     passage_ids.add(identity)
                     layout['sidePassages'].append({'id':identity,'side':side,'left':left,'right':right,'top':round(top),
                         'openingTop':bottom-opening,'bottom':bottom,
                         'gateX':round((left+right-gw)/2) if side=='center' else left if side=='left' else right-gw,'gateWidth':gw,
-                        'isExit':bool(props.get('isExit',klass=='Passage' and identity=='exit' and side=='right'))})
+                        'isExit':bool(props.get('isExit',klass=='Passage' and identity=='exit' and side=='right')),
+                        'requiredKey':required_key})
                     continue
                 if gid and shown:
                     visual(gid,x,y-h,w,h,rotation,alpha)

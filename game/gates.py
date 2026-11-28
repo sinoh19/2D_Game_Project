@@ -2,6 +2,7 @@
 import math
 from game import drawing
 from game.config import SCALE, WINDOW_HEIGHT
+from game.items import ITEMS
 
 
 class LiftGate:
@@ -60,9 +61,20 @@ class SidePassages:
 
     def interact(self):
         gate=self.nearby()
-        if gate and self.scene.player.grounded and gate.begin():
+        if gate is None or not self.scene.player.grounded or gate.state!='closed':
+            return False
+        required_key=gate.spec.get('requiredKey','')
+        if required_key and required_key not in self.scene.chests.bag:
+            self.scene.map_notice=f'잠긴 문입니다. {ITEMS[required_key].name}가 필요합니다.'
+            self.scene.map_notice_time=2.5
             return True
-        return False
+        if not gate.begin():
+            return False
+        if required_key:
+            self.scene.map_notice=f'{ITEMS[required_key].name}로 문을 열었습니다.'
+            self.scene.map_notice_time=2.5
+        self.save()
+        return True
 
     def update(self,dt):
         for gate in self.gates:gate.update(dt)

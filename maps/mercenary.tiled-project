@@ -99,6 +99,7 @@
       "members": [
         {"name": "side", "type": "string", "value": "center"},
         {"name": "isExit", "type": "bool", "value": false},
+        {"name": "requiredKey", "type": "string", "value": "dungeon-key"},
         {"name": "openingHeight", "type": "int", "value": 104},
         {"name": "gateWidth", "type": "int", "value": 24}
       ]

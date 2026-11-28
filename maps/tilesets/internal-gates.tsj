@@ -20,7 +20,8 @@
         {"name": "side", "type": "string", "value": "center"},
         {"name": "openingHeight", "type": "int", "value": 104},
         {"name": "gateWidth", "type": "int", "value": 24},
-        {"name": "isExit", "type": "bool", "value": false}
+        {"name": "isExit", "type": "bool", "value": false},
+        {"name": "requiredKey", "type": "string", "value": "dungeon-key"}
       ]
     },
     {
@@ -34,7 +35,8 @@
         {"name": "side", "type": "string", "value": "center"},
         {"name": "openingHeight", "type": "int", "value": 104},
         {"name": "gateWidth", "type": "int", "value": 24},
-        {"name": "isExit", "type": "bool", "value": false}
+        {"name": "isExit", "type": "bool", "value": false},
+        {"name": "requiredKey", "type": "string", "value": "dungeon-key"}
       ]
     }
   ]
