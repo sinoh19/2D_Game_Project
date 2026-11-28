@@ -1,0 +1,12 @@
+{
+  "tool": "built-in image_gen",
+  "edit_target": "dungeon-key.png",
+  "style_references": ["starting-ring-agility.png", "health-potion.png"],
+  "prompt": "Preserve one diagonal dungeon key with an open round bow and rectangular teeth; match the coarse pixel clusters, dark outline and muted medieval dungeon item style of the wooden ring and red potion references. Use simple aged brass shading, no glow, no text, transparent background.",
+  "generated_source": "generated-key.png",
+  "native_grid": [15, 15],
+  "fitting": "Preserve aspect ratio; fit ring, potion and key into 13 pixels with transparent padding on a 15px canvas.",
+  "pixel_sampling": "nearest-neighbor; binary alpha; shared dungeon palette with four gem color ramps",
+  "unchanged_scale_references": ["mercenary-sword.png", "mercenary-leather-armor.png"],
+  "originals": "Original item PNGs are retained in this folder. Runtime uses the normalized PNGs in the parent folder."
+}
