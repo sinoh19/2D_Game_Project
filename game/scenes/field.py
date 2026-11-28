@@ -17,6 +17,7 @@ from game.pixel_style import simplify
 from game.terrain import slope_surfaces, inside_slope
 from game.lighting import WorldDarkness
 from game.tutorial_bird import TutorialBird
+from game.field_dialogue import FieldDialogue
 
 FIELD_QUICK_SLOTS = tuple((8 + index * 41, 281, 43 + index * 41, 316)
                           for index in range(3))
@@ -49,6 +50,7 @@ class FieldScene:
             position = self.layout['spawn']
         self.player = Knight(self, position)
         self.tutorial_bird = TutorialBird(self)
+        self.dialogue = FieldDialogue(app)
         self.dropped_items = []
         self.chests = TreasureChests(self, restore=not new_game)
         self.field_quick_hud = p2d.load_image(str(ASSETS / 'ui' / 'field-quick-hud.png'))
@@ -162,6 +164,12 @@ class FieldScene:
         return int(p2d.SDLK_RIGHT in self.keys) - int(p2d.SDLK_LEFT in self.keys)
 
     def handle_event(self, event):
+        if self.dialogue.active:
+            self.dialogue.handle_event(event)
+            self.keys.clear()
+            if not self.dialogue.active and event.type == p2d.SDL_KEYDOWN:
+                self.keys.add(event.key)
+            return
         if self.status.is_open:
             self.status.handle_event(event)
             return
@@ -279,6 +287,9 @@ class FieldScene:
             self.player.pickup_time = None
 
     def update(self, dt):
+        if self.dialogue.active:
+            self.dialogue.update(dt)
+            return
         if self.status.is_open:
             self.status.idle_elapsed += max(0.0, dt)
             return
@@ -363,6 +374,9 @@ class FieldScene:
         # Keep the player and flames readable inside the darker dungeon.
         self.darkness.draw(self.camera_x, self.scenery_time, self.x, self.y)
         self.assets.fire_lights.draw(self.camera_x,self.scenery_time)
+        if self.dialogue.active:
+            self.dialogue.draw()
+            return
         if not self.tutorial_bird.draw_hint(self.camera_x) and not self.chests.draw_hint(self.camera_x):
             self.passages.draw_hint()
         draw_bag_quick_slots(self.field_quick_hud, self.inventory.quick_badges,

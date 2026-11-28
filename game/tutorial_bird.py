@@ -73,10 +73,15 @@ class TutorialBird:
     def interact(self):
         if not self.nearby():
             return False
+        self.field.keys.clear()
+        self.field.player.moving = False
+        self.field.dialogue.open(self.begin_awakening)
+        return True
+
+    def begin_awakening(self):
         self.state = 'awakening'
         self.elapsed = 0.0
         self.save()
-        return True
 
     def save(self):
         if self.state != 'hidden':

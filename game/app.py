@@ -196,7 +196,7 @@ class App:
             from game.scenes.melee_exit import MeleeExitScene
             # Let the current window consume ESC before opening the pause menu.
             if (isinstance(self.scene, FieldScene)
-                    and (self.scene.status.is_open or self.scene.inventory.is_open
+                    and (self.scene.dialogue.active or self.scene.status.is_open or self.scene.inventory.is_open
                          or self.scene.chests.active is not None)):
                 self.scene.handle_event(event)
                 return
