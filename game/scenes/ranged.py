@@ -11,7 +11,7 @@ from game.config import ASSETS, NATIVE_HEIGHT, NATIVE_WIDTH, SCALE
 from game.enemies import Lich, LichImpact, LichProjectile
 from game.field_inventory import BAG_SLOTS, CLOSE, PANEL
 from game.hp_ui import draw_hp_bar
-from game.items import ITEMS, Equipment
+from game.items import ITEMS, Equipment, Item
 from game.loot_ui import panel, slots
 from game.scenes.melee import (BUTTONS, COMBAT_POPUP_SECONDS, GOLD, ITEM_BUTTON,
                                KEYS, LOG_ROWS, SPEED_BUTTONS, USE_BUTTON, centered,
@@ -198,6 +198,9 @@ class RangedScene:
             item = ITEMS[item_id]
             if isinstance(item, Equipment):
                 self.item_message = '장비는 횡스크롤 가방에서 장착할 수 있습니다.'
+                return
+            if not isinstance(item, Item):
+                self.item_message = '전투 중 사용할 수 없는 아이템입니다.'
                 return
             consumed, message = item.use(self.player)
             if not consumed:

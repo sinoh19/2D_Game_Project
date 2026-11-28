@@ -58,7 +58,7 @@ class FieldInventory:
                 if self.bag[index] is not None and drawing.contains(bounds, x, y):
                     item = ITEMS[self.bag[index]]
                     labels = (['장착'] if isinstance(item, Equipment) else
-                              ['1번 등록', '2번 등록', '3번 등록']) + ['버리기']
+                              ['1번 등록', '2번 등록', '3번 등록'] if isinstance(item, Item) else []) + ['버리기']
                     left = max(PANEL[0], min(round(x), PANEL[2] - 74))
                     top = max(PANEL[1], min(round(y), PANEL[3] - 20 * len(labels)))
                     self.menu = (index, [(label, (left, top + 20 * row,
@@ -168,8 +168,11 @@ class FieldInventory:
             replacement = equipped.id if equipped else None
             setattr(player, item.slot, item)
             message = f'장착  ·  {item.name}'
-        else:
+        elif isinstance(item, Item):
             self.message = '가방에서 단축 슬롯에 등록한 뒤 1·2·3 키로 사용하세요.'
+            return
+        else:
+            self.message = item.description
             return
         self.bag[index] = replacement
         self.field.chests.save()

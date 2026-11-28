@@ -101,7 +101,7 @@ def draw_loot(resources, icons, chest_items, bag, message, drag=None, bag_source
 
 
 def draw_item_tooltip(resources, item, pointer):
-    description = item.description if isinstance(item, Equipment) else '체력을 최대 10 회복합니다.'
+    description = item.description
     stats = item.stats if isinstance(item, Equipment) else ()
     width = 166
     height = 38 + 12 * len(stats)

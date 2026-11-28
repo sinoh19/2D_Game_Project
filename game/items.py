@@ -9,6 +9,7 @@ from game.config import SCALE, WINDOW_HEIGHT
 from game.terrain import slope_surfaces
 
 POTION = 'health-potion'
+KEY = 'dungeon-key'
 SWORD = 'mercenary-sword'
 LEATHER_ARMOR = 'mercenary-leather-armor'
 RING_STRENGTH = 'starting-wood-ring-strength'
@@ -25,6 +26,14 @@ class Item:
     icon: str
     use: Callable[[object], tuple[bool, str]]
     description: str = ''
+
+
+@dataclass(frozen=True)
+class Key:
+    id: str
+    name: str
+    icon: str
+    description: str
 
 
 @dataclass(frozen=True)
@@ -91,7 +100,10 @@ def heal(player):
     return True, f'회복 포션 사용  ·  HP +{amount}'
 
 
-ITEMS = {POTION: Item('회복 포션', 'health-potion.png', heal, 'HP를 최대 10 회복'), SWORD: STARTER_SWORD,
+DUNGEON_KEY = Key(KEY, '낡은 열쇠', 'dungeon-key.png', '황동으로 만든 낡은 열쇠.')
+
+
+ITEMS = {POTION: Item('회복 포션', 'health-potion.png', heal, 'HP를 최대 10 회복'), KEY: DUNGEON_KEY, SWORD: STARTER_SWORD,
          LEATHER_ARMOR: STARTER_ARMOR, **STARTING_RINGS}
 
 
