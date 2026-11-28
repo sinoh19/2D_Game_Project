@@ -6,7 +6,7 @@ import pico2d as p2d
 
 from game import drawing
 from game.config import ASSETS, NATIVE_WIDTH, SCALE, WINDOW_HEIGHT
-from game.items import (BAG_SIZE, ITEMS, LEATHER_ARMOR, POTION, RING_IDS, SWORD,
+from game.items import (BAG_SIZE, ITEMS, KEY, LEATHER_ARMOR, POTION, RING_IDS, SWORD,
                         DroppedItem, Equipment, Item)
 from game.loot_ui import CLOSE_BUTTON, bag_slot_at, chest_slot_at, draw_loot
 
@@ -99,6 +99,16 @@ class TreasureChests:
                 if POTION not in items:
                     items.append(POTION)
             self.starter_chest_prepared = True
+        self.starter_key_prepared = bool(data.get('starterKeyPrepared')) if restore and data.get('scene') == self.map_id else False
+        if self.chests and not self.starter_key_prepared:
+            first = self.chests[0]
+            # Upgrade older runs once, including an already emptied first chest.
+            # Keep existing rewards and do not duplicate a key already owned.
+            if KEY not in self.bag and not any(KEY in items for items in self.contents.values()):
+                self.contents.setdefault(str(first.id), []).append(KEY)
+            if KEY in self.contents.get(str(first.id), []):
+                first.looted = False
+            self.starter_key_prepared = True
         self.active = None
         self.message = ''
         self.press_origin = None
@@ -296,6 +306,7 @@ class TreasureChests:
             'quick_slots': self.quick_slots,
             'quick_slot_storage': 1,
             'contents': self.contents, 'starterChestPrepared': self.starter_chest_prepared,
+            'starterKeyPrepared': self.starter_key_prepared,
             'accessory': self.field.player.accessory.id if self.field.player.accessory else None,
             'weapon': self.field.player.weapon.id if self.field.player.weapon else None,
             'armor': self.field.player.armor.id if self.field.player.armor else None,
