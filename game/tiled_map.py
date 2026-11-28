@@ -318,7 +318,8 @@ def load_map(map_path,base_layout,asset_root):
                     continue
                 if gid and shown:
                     visual(gid,x,y-h,w,h,rotation,alpha)
-                    layout['projectileObstacles'].append((x,y-h,x+w,y))
+                    if props.get('blocksProjectiles',True):
+                        layout['projectileObstacles'].append((x,y-h,x+w,y))
                     if lp.get('autoCollision',False):collision(definition,gid,x,y-h,w,h,rotation)
     walk(data['layers'])
     if len(spawns)!=1:raise ValueError('시작 위치(Spawn) 점은 정확히 하나 배치하세요.')

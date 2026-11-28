@@ -17,7 +17,9 @@ class TutorialBird:
     FLY_COLUMNS = 3
     FPS = 24
     DRAW_SCALE = .5
-    PIXEL_BLOCK = 2
+    # At half size, four source pixels become the field's two-pixel grid.
+    PIXEL_BLOCK = 4
+    PERCH_FEET_ROW = 52
     FOLLOW_DISTANCE = 30
     FOLLOW_HEIGHT = 58
     FOLLOW_RATE = 7
@@ -56,8 +58,9 @@ class TutorialBird:
             self.facing = self.field.player.facing
         else:
             self.x = self.home_x
-            # The first frame's claw tips end at native row 53.
-            self.y = self.home_feet - (53 - self.FRAME_SIZE / 2) * self.DRAW_SCALE
+            # Anchor the visible bone toes after the block treatment, ignoring
+            # the black outline beneath them that blends into the background.
+            self.y = self.home_feet - (self.PERCH_FEET_ROW - self.FRAME_SIZE / 2) * self.DRAW_SCALE
             self.facing = 1
         self.elapsed = 0.0
 
