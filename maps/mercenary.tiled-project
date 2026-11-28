@@ -103,6 +103,15 @@
         {"name": "openingHeight", "type": "int", "value": 104},
         {"name": "gateWidth", "type": "int", "value": 24}
       ]
+    },
+    {
+      "id": 9,
+      "name": "TutorialBird",
+      "type": "class",
+      "color": "#ffc7b690",
+      "drawFill": true,
+      "useAs": ["object"],
+      "members": []
     }
   ]
 }

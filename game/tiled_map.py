@@ -59,7 +59,7 @@ def load_map(map_path,base_layout,asset_root):
     mp=properties(data);layout=copy.deepcopy(base_layout)
     layout.update(width=data['width']*tw,height=int(mp.get('worldHeight',data['height']*th)),
                   name=mp.get('displayName',path.stem),mapId=path.stem,tiledSource=str(path),
-                  props=[],solids=[],platforms=[],slopes=[],sidePassages=[],enemies=[],liches=[],chests=[],spikeTraps=[],tiledVisuals=[],tiledDrawOrder=[],projectileObstacles=[])
+                  props=[],solids=[],platforms=[],slopes=[],sidePassages=[],enemies=[],liches=[],chests=[],spikeTraps=[],tiledVisuals=[],tiledDrawOrder=[],projectileObstacles=[],tutorialBird=None)
     if layout['width']<640 or layout['height']<360:raise ValueError('맵은 최소 640×360이어야 합니다.')
     layout['characterScale']=float(mp.get('characterScale',layout['characterScale']))
     layout['terrainInteriorShading']=bool(mp.get('terrainInteriorShading',True))
@@ -192,6 +192,15 @@ def load_map(map_path,base_layout,asset_root):
                 w,h=obj.get('width',rect[2]),obj.get('height',rect[3])
                 rotation=obj.get('rotation',0)
                 if klass=='Spawn':spawns.append([x,y]);continue
+                if klass=='TutorialBird':
+                    if not shown:continue
+                    if layout['tutorialBird'] is not None:
+                        raise ValueError('튜토리얼 새는 맵에 하나만 배치하세요.')
+                    if (gid or rotation or not all(math.isfinite(v) for v in (x,y))
+                            or not 0<=x<=layout['width'] or not 0<=y<=layout['height']):
+                        raise ValueError('튜토리얼 새는 맵 안의 바닥 위치에 회전 없는 점 오브젝트로 배치하세요.')
+                    layout['tutorialBird']={'x':x,'y':y}
+                    continue
                 if klass=='TreasureChest':
                     if shown:
                         layout['chests'].append((obj['id'],x+w/2,y,w,h))

@@ -1,15 +1,20 @@
-"""A cosmetic skeletal guide that hovers behind the field player."""
+"""A perched skeletal guide that awakens on interaction, then follows."""
 import math
 
 import pico2d as p2d
 
-from game.config import ASSETS, WINDOW_HEIGHT
+from game import drawing
+from game.config import ASSETS, NATIVE_WIDTH, WINDOW_HEIGHT
 from game.pixel_style import simplify
 
 
 class TutorialBird:
     FRAME_SIZE = 64
-    FRAME_COUNT = 9
+    WAKE_FRAMES = 17
+    WAKE_COLUMNS = 5
+    WAKE_FPS = 12
+    FLY_FRAMES = 9
+    FLY_COLUMNS = 3
     FPS = 24
     DRAW_SCALE = .5
     PIXEL_BLOCK = 2
@@ -19,10 +24,20 @@ class TutorialBird:
 
     def __init__(self, field):
         self.field = field
-        source = p2d.load_image(str(ASSETS / 'dungeon' / 'companions' / 'skeleton-bird-idle.png'))
-        # Use a lighter block treatment to keep the small bird's shape readable.
-        self.sheet = simplify(source, block=self.PIXEL_BLOCK)
+        self.map_id = field.layout.get('mapId', 'dungeon_01')
         self.elapsed = 0.0
+        spec = field.layout.get('tutorialBird')
+        self.state = 'hidden'
+        if spec is None:
+            return
+        self.home_x, self.home_feet = spec['x'], spec['y']
+        folder = ASSETS / 'dungeon' / 'companions'
+        self.wake_sheet = simplify(p2d.load_image(str(folder / 'skeleton-bird-awaken.png')),
+                                   block=self.PIXEL_BLOCK)
+        self.fly_sheet = simplify(p2d.load_image(str(folder / 'skeleton-bird-hover.png')),
+                                  block=self.PIXEL_BLOCK)
+        data = field.app.storage.read('tutorial-bird.json', {}) if not field.new_game else {}
+        self.state = 'following' if data.get('scene') == self.map_id and data.get('activated') else 'perched'
         self.reset()
 
     def target(self):
@@ -33,12 +48,48 @@ class TutorialBird:
                 max(16, min(self.field.layout['height'] - 16, y)))
 
     def reset(self):
-        self.x, self.y = self.target()
-        self.facing = self.field.player.facing
+        if self.state == 'hidden':
+            return
+        if self.state in ('awakening', 'following'):
+            self.state = 'following'
+            self.x, self.y = self.target()
+            self.facing = self.field.player.facing
+        else:
+            self.x = self.home_x
+            # The first frame's claw tips end at native row 53.
+            self.y = self.home_feet - (53 - self.FRAME_SIZE / 2) * self.DRAW_SCALE
+            self.facing = 1
+        self.elapsed = 0.0
+
+    def nearby(self):
+        player = self.field.player
+        return (self.state == 'perched' and player.grounded
+                and abs(player.x - self.home_x) <= 52
+                and abs(player.y - self.home_feet) <= 44)
+
+    def interact(self):
+        if not self.nearby():
+            return False
+        self.state = 'awakening'
+        self.elapsed = 0.0
+        self.save()
+        return True
+
+    def save(self):
+        if self.state != 'hidden':
+            self.field.app.storage.write('tutorial-bird.json', {
+                'scene': self.map_id, 'activated': self.state in ('awakening', 'following')})
 
     def update(self, dt):
+        if self.state in ('hidden', 'perched'):
+            return
         dt = max(0.0, dt)
         self.elapsed += dt
+        if self.state == 'awakening':
+            if self.elapsed >= self.WAKE_FRAMES / self.WAKE_FPS:
+                self.state = 'following'
+                self.elapsed = 0.0
+            return
         target_x, target_y = self.target()
         self.facing = self.field.player.facing
         if math.hypot(target_x - self.x, target_y - self.y) > 160:
@@ -49,13 +100,33 @@ class TutorialBird:
         self.y += (target_y - self.y) * blend
 
     def draw(self, camera):
+        if self.state == 'hidden':
+            return
         size = self.FRAME_SIZE * self.DRAW_SCALE
         if self.x + size / 2 < camera or self.x - size / 2 > camera + self.field.view_width:
             return
-        frame = int(self.elapsed * self.FPS) % self.FRAME_COUNT
+        if self.state == 'following':
+            sheet, columns = self.fly_sheet, self.FLY_COLUMNS
+            frame = int(self.elapsed * self.FPS) % self.FLY_FRAMES
+        else:
+            sheet, columns = self.wake_sheet, self.WAKE_COLUMNS
+            frame = min(self.WAKE_FRAMES - 1, int(self.elapsed * self.WAKE_FPS)) if self.state == 'awakening' else 0
         scale = self.field.assets.scale
-        self.sheet.clip_composite_draw(
-            frame * self.FRAME_SIZE, 0, self.FRAME_SIZE, self.FRAME_SIZE,
-            0, 'h' if self.facing < 0 else '',
+        sheet.clip_composite_draw(
+            (frame % columns) * self.FRAME_SIZE,
+            sheet.h - (frame // columns + 1) * self.FRAME_SIZE,
+            self.FRAME_SIZE, self.FRAME_SIZE, 0, 'h' if self.facing < 0 else '',
             round((self.x - camera) * scale), round(WINDOW_HEIGHT - self.y * scale),
             round(size * scale), round(size * scale))
+
+    def draw_hint(self, camera):
+        if not self.nearby():
+            return False
+        font = self.field.app.resources.small
+        width, height = font.measure('F')
+        x = max(5, min(NATIVE_WIDTH - width - 5, round(self.x - camera - width / 2)))
+        y = max(30, round(self.home_feet - 38))
+        drawing.rectangle((x - 5, y - height // 2 - 3, x + width + 4, y + height // 2 + 2),
+                          (20, 19, 22), filled=True)
+        drawing.text(font, x, y, 'F')
+        return True

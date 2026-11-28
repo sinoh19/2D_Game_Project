@@ -917,6 +917,26 @@
          "y":0
         },
         {
+         "id":17,
+         "name":"튜토리얼 새",
+         "type":"objectgroup",
+         "draworder":"index",
+         "opacity":1,
+         "visible":true,
+         "x":0,
+         "y":0,
+         "objects":[{
+          "id":161,
+          "name":"해골 새 · 상자 옆 대기",
+          "type":"TutorialBird",
+          "point":true,
+          "x":464,
+          "y":256,
+          "rotation":0,
+          "visible":true
+         }]
+        },
+        {
          "color":"#f5d178",
          "draworder":"topdown",
          "id":10,
@@ -1088,8 +1108,8 @@
          "x":0,
          "y":0
         }],
- "nextlayerid":17,
- "nextobjectid":161,
+ "nextlayerid":18,
+ "nextobjectid":162,
  "orientation":"orthogonal",
  "properties":[
         {

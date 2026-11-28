@@ -122,6 +122,7 @@ class FieldScene:
         self.app.storage.save_position(self.x, self.y)
         self.passages.save()
         self.chests.save()
+        self.tutorial_bird.save()
 
     def resume_after_victory(self, enemy, defeated=None):
         for fallen in (defeated if defeated is not None else (enemy,)):
@@ -232,7 +233,9 @@ class FieldScene:
                     self.keys.intersection_update({key})
                     self.status.open()
                 elif key == p2d.SDLK_f:
-                    if self.chests.interact():
+                    if self.tutorial_bird.interact():
+                        self.keys.intersection_update({key})
+                    elif self.chests.interact():
                         self.keys.intersection_update({key})
                     else:
                         self.passages.interact()
@@ -360,7 +363,7 @@ class FieldScene:
         # Keep the player and flames readable inside the darker dungeon.
         self.darkness.draw(self.camera_x, self.scenery_time, self.x, self.y)
         self.assets.fire_lights.draw(self.camera_x,self.scenery_time)
-        if not self.chests.draw_hint(self.camera_x):
+        if not self.tutorial_bird.draw_hint(self.camera_x) and not self.chests.draw_hint(self.camera_x):
             self.passages.draw_hint()
         draw_bag_quick_slots(self.field_quick_hud, self.inventory.quick_badges,
                              FIELD_QUICK_SLOTS, self.chests.icons, self.chests.quick_slots)
