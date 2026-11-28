@@ -1,0 +1,7 @@
+{
+  "tool": "built-in image_gen",
+  "prompt": "Small squat stone pedestal for a dark medieval sidescroller, broad flat cap, short shaft, wide foot, chunky 2px stone clusters, muted slate-gray palette matching dungeon terrain, transparent background, no bird or other props.",
+  "native_size": [32, 24],
+  "pixel_block": 2,
+  "source": "stone-pedestal-source.png"
+}

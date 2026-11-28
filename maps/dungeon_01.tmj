@@ -931,7 +931,17 @@
           "type":"TutorialBird",
           "point":true,
           "x":464,
+          "y":232,
+          "rotation":0,
+          "visible":true
+         },{
+          "id":162,
+          "name":"해골 새 돌 받침대",
+          "gid":57,
+          "x":448,
           "y":256,
+          "width":32,
+          "height":24,
           "rotation":0,
           "visible":true
          }]
@@ -1109,7 +1119,7 @@
          "y":0
         }],
  "nextlayerid":18,
- "nextobjectid":162,
+ "nextobjectid":163,
  "orientation":"orthogonal",
  "properties":[
         {
@@ -1186,6 +1196,10 @@
         {
          "firstgid":55,
          "source":"tilesets\/internal-gates.tsj"
+        },
+        {
+         "firstgid":57,
+         "source":"tilesets/stone-pedestal.tsj"
         }],
  "tilewidth":32,
  "type":"map",

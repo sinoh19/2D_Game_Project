@@ -1,0 +1,19 @@
+{
+  "type": "tileset",
+  "version": "1.10",
+  "tiledversion": "1.12.2",
+  "name": "돌 받침대",
+  "tilewidth": 32,
+  "tileheight": 24,
+  "columns": 0,
+  "tilecount": 1,
+  "objectalignment": "bottomleft",
+  "tiles": [{
+    "id": 0,
+    "class": "Solid",
+    "image": "images/stone-pedestal.png",
+    "imagewidth": 32,
+    "imageheight": 24,
+    "properties": [{"name": "label", "type": "string", "value": "해골 새 돌 받침대"}]
+  }]
+}

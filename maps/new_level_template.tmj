@@ -72,6 +72,10 @@
     {
       "firstgid": 6015,
       "source": "tilesets/internal-gates.tsj"
+    },
+    {
+      "firstgid": 6017,
+      "source": "tilesets/stone-pedestal.tsj"
     }
   ],
   "layers": [
