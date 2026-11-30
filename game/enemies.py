@@ -110,8 +110,11 @@ class SlimeArt:
         self.image = p2d.load_image(str(folder/self.motion['image']))
         self.hit_image = p2d.load_image(str(folder/'hit.png'))
         self.attack_image = p2d.load_image(str(folder/'attack.png'))
+        self.attack_highlight_image = p2d.load_image(str(folder/'attack-highlight.png'))
         self.death_image = p2d.load_image(str(folder/'death.png'))
         m = self.motion
+        if (self.attack_highlight_image.w, self.attack_highlight_image.h) != (m['frameWidth'], m['frameHeight']):
+            raise ValueError('슬라임 타격 하이라이트 이미지 크기가 잘못되었습니다.')
         if (self.death_image.w, self.death_image.h) != (m['frameWidth'] * self.DEATH_FRAMES, m['frameHeight']):
             raise ValueError('슬라임 사망 시트 크기가 잘못되었습니다.')
         if (self.attack_image.w, self.attack_image.h) != (m['frameWidth'] * self.ATTACK_FRAMES, m['frameHeight']):
@@ -122,7 +125,7 @@ class SlimeArt:
             raise ValueError('슬라임 애니메이션 시트 크기가 잘못되었습니다.')
 
     def draw(self, enemy, camera, world_scale, view_width, *, hit_elapsed=None, hit_facing=None,
-             attack_elapsed=None, death_elapsed=None, guarded=False, alpha=255):
+             attack_elapsed=None, attack_highlight=False, death_elapsed=None, guarded=False, alpha=255):
         import pico2d as p2d
         from game.config import WINDOW_HEIGHT
         m = self.motion
@@ -139,6 +142,8 @@ class SlimeArt:
             frame = min(self.HIT_FRAMES - 1, int(hit_elapsed * self.HIT_FPS))
             if hit_facing is not None:
                 facing = hit_facing
+        elif attack_highlight:
+            image, frame = self.attack_highlight_image, 0
         elif attack_elapsed is not None:
             image = self.attack_image
             frame = min(self.ATTACK_FRAMES - 1, int(attack_elapsed * self.ATTACK_FPS))

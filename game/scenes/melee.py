@@ -753,6 +753,7 @@ class MeleeScene:
         if front:
             pose.x += SLASH_RECOIL_PIXELS * self.slash_impact_strength() ** 2
         attack_elapsed = None
+        highlighting = False
         if casting:
             elapsed = self.enemy_elapsed
             pose.x = self.enemy_draw_x(actor)
@@ -760,12 +761,12 @@ class MeleeScene:
             # Damage and hit stop still begin at the original contact time.
             highlighting = (self.enemy_impact_time <= elapsed
                             < self.enemy_impact_time + SLASH_HIGHLIGHT_SECONDS)
-            frame = art.ATTACK_CONTACT_FRAME if highlighting else art.ATTACK_PREP_FRAME
-            attack_elapsed = frame / art.ATTACK_FPS
+            attack_elapsed = art.ATTACK_PREP_FRAME / art.ATTACK_FPS
         pose.x, pose.y = self.zoom_point(pose.x, pose.y, zoom)
         pose.scale *= zoom
         art.draw(pose, 0, SCALE, NATIVE_WIDTH, hit_elapsed=hit_elapsed,
-                 attack_elapsed=attack_elapsed, death_elapsed=death_elapsed,
+                 attack_elapsed=attack_elapsed, attack_highlight=highlighting,
+                 death_elapsed=death_elapsed,
                  guarded=front and self.attack_blocked, alpha=alpha)
 
     def draw_lich(self, art, zoom=1.0, actor=None, slot=0):
