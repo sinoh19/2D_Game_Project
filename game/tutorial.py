@@ -174,13 +174,14 @@ class TutorialProgress:
             return False
         # Never interrupt an attack, a join or a formation move halfway through.
         if (battle.attack_elapsed is not None or battle.enemy_elapsed is not None
+                or battle.rituals.busy
                 or battle.enemy_motions or battle.move_elapsed is not None
                 or battle.death_elapsed is not None):
             return False
         participants = [actor for actor in battle.enemy_slots if actor is not None] + battle.reserve
         lineup = [actor for actor in battle.enemy_slots if actor is not None]
         context = (id(battle), battle.tutorial_turn, battle.enemy_direction is not None,
-                   len(lineup), battle.item_page, battle.inspected_actor)
+                   len(lineup), battle.item_page, battle.inspected_actor, battle.rituals.charging)
         # One automatic explanation per action context. Closing a line alone
         # must not immediately open the next lecture over the same choice.
         if context == self.last_battle_context:
@@ -192,6 +193,8 @@ class TutorialProgress:
                 return True
             return False
 
+        if battle.rituals.charging and explain('lich_channel'):
+            return True
         if battle.item_page:
             return explain('battle_items')
         if battle.inspected_actor in lineup and battle.inspected_actor is not battle.enemy:

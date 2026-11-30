@@ -418,6 +418,11 @@ class LichArt:
                                   sorted((folder / 'cast_source_frames').glob('frame-*.png'))]
         self.melee_projectile_frames = [p2d.load_image(str(path)) for path in
                                         sorted((folder / 'projectile_source_frames').glob('frame-*.png'))]
+        self.melee_ritual_frames = [p2d.load_image(str(path)) for path in
+                                   sorted((folder / 'ritual_source_frames').glob('frame-*.png'))]
+        if (len(self.melee_ritual_frames) != 13
+                or any((frame.w, frame.h) != (128, 224) for frame in self.melee_ritual_frames)):
+            raise ValueError('리치 연성 애니메이션 프레임 크기 또는 수가 잘못되었습니다.')
         if (len(self.melee_frames), len(self.melee_cast_frames),
                 len(self.melee_projectile_frames)) != (9, self.CAST_FRAMES, self.PROJECTILE_FRAMES):
             raise ValueError('리치 원본 애니메이션 프레임 수가 잘못되었습니다.')
