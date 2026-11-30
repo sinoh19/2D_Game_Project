@@ -5,6 +5,7 @@ from random import randrange
 from game.config import ROOT
 from game.enemies import Lich, Slime
 from game.items import KEY, POTION
+from game.gates import INTERACTION_DISTANCE
 from game import drawing
 
 PRACTICE_ACTIONS = {
@@ -174,10 +175,19 @@ class TutorialProgress:
             return True
         if KEY in field.chests.bag and self.show(field.dialogue, 'key_obtained'):
             return True
-        if POTION in field.chests.bag and POTION not in field.chests.quick_slots:
+        # Retain the acquisition/registration triggers, but keep the guide's
+        # potion dialogue clear of closed doors and their interaction prompts.
+        potion_safe = all(
+            abs(field.player.x - (gate.spec['gateX'] + gate.spec['gateWidth'] / 2))
+            > INTERACTION_DISTANCE + 32
+            or abs(field.player.y - gate.spec['bottom']) > 48
+            for gate in field.passages.gates if gate.state == 'closed')
+        if (potion_safe and POTION in field.chests.bag
+                and POTION not in field.chests.quick_slots):
             if self.show(field.dialogue, 'potion_register'):
                 return True
-        if POTION in field.chests.quick_slots and self.show(field.dialogue, 'potion_ready'):
+        if (potion_safe and POTION in field.chests.quick_slots
+                and self.show(field.dialogue, 'potion_ready')):
             return True
         return False
 
