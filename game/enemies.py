@@ -443,6 +443,41 @@ class LichArt:
             p2d.load_image(str(folder / 'impact-concept.png')),
             block=32, palette=self.PROJECTILE_PALETTE)
 
+    def draw_ritual_holding(self, frame_index, center_x, center_y, width, height, tint):
+        """Animate the body, replacing only the free hand/forearm with frame 6.
+
+        Coordinates are virtual-screen pixels with a top-left origin. Splitting
+        the animated image around the patch also removes the old hand silhouette;
+        alpha-overlaying the reference alone would leave moving fingers behind.
+        """
+        import pico2d as p2d
+        from pico2d import pico2d as backend
+
+        image = self.melee_ritual_frames[frame_index]
+        reference = self.melee_ritual_frames[6]
+        # Top-left source coordinates on the unchanged 128x224 PNGs.
+        left, top, right, bottom = 75, 110, 110, 173
+        regions = ((image, (0, 0, image.w, top)),
+                   (image, (0, bottom, image.w, image.h)),
+                   (image, (0, top, left, bottom)),
+                   (image, (right, top, image.w, bottom)),
+                   (reference, (left, top, right, bottom)))
+        images = (image,) if image is reference else (image, reference)
+        for sprite in images:
+            p2d.SDL_SetTextureColorMod(sprite.texture, *tint)
+        target_left = round(center_x - width / 2)
+        target_top = round(center_y - height / 2)
+        try:
+            for sprite, (x1, y1, x2, y2) in regions:
+                source = p2d.SDL_Rect(x1, y1, x2 - x1, y2 - y1)
+                dx1, dx2 = round(x1 * width / image.w), round(x2 * width / image.w)
+                dy1, dy2 = round(y1 * height / image.h), round(y2 * height / image.h)
+                target = p2d.SDL_Rect(target_left + dx1, target_top + dy1, dx2 - dx1, dy2 - dy1)
+                p2d.SDL_RenderCopy(backend.renderer, sprite.texture, source, target)
+        finally:
+            for sprite in images:
+                p2d.SDL_SetTextureColorMod(sprite.texture, 255, 255, 255)
+
     def draw(self, lich, camera, world_scale, view_width, *, hit_elapsed=None):
         import pico2d as p2d
         from game.config import WINDOW_HEIGHT

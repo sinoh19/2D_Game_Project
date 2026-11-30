@@ -149,8 +149,12 @@ class LichRituals:
         if state.phase == 'raising':
             return min(6, int(state.elapsed / RAISE_SECONDS * 7))
         if state.phase == 'holding':
-            return 6
+            return 6 + int(state.elapsed * 6) % 3
         return min(12, 9 + int(state.elapsed / LOWER_SECONDS * 4))
+
+    def steady_hand(self, actor):
+        state = self.states.get(actor)
+        return actor.hp > 0 and state is not None and state.phase == 'holding'
 
     def status(self, actor):
         state = self.states.get(actor)

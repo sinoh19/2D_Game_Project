@@ -921,10 +921,16 @@ class MeleeScene:
         elif red_hit:
             p2d.SDL_SetTextureColorMod(sprite.texture, 255, 64, 55)
         try:
-            sprite.clip_composite_draw(0, 0, sprite.w, sprite.h, 0, '',
-                                       round(center_x * SCALE), round((NATIVE_HEIGHT - center_y) * SCALE),
-                                       round(width * 2 * zoom * SCALE),
-                                       round(height * 2 * zoom * SCALE))
+            if ritual_frame is not None and death_elapsed is None and self.rituals.steady_hand(actor):
+                tint = (100, 105, 255) if blue_guard else (255, 64, 55) if red_hit else (255, 255, 255)
+                art.draw_ritual_holding(ritual_frame, center_x * SCALE, center_y * SCALE,
+                                        round(width * 2 * zoom * SCALE),
+                                        round(height * 2 * zoom * SCALE), tint)
+            else:
+                sprite.clip_composite_draw(0, 0, sprite.w, sprite.h, 0, '',
+                                           round(center_x * SCALE), round((NATIVE_HEIGHT - center_y) * SCALE),
+                                           round(width * 2 * zoom * SCALE),
+                                           round(height * 2 * zoom * SCALE))
         finally:
             if blue_guard or red_hit:
                 p2d.SDL_SetTextureColorMod(sprite.texture, 255, 255, 255)
