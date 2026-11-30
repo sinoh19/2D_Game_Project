@@ -57,7 +57,8 @@ PLAYER_HIT_STOP = .13
 PLAYER_BLOCK_STOP = .10
 ENEMY_FOCUS_DISTANCE = 70
 SLIME_HIGHLIGHT_SECONDS = .40
-SLIME_HIGHLIGHT_SCALE = 1.25
+SLIME_HIGHLIGHT_SCALE = 2.4
+SLIME_HIGHLIGHT_ANGLE = .26  # Lean toward the player by approximately 15 degrees.
 SLASH_RECOIL_SECONDS = .24
 SLASH_RECOIL_PIXELS = 12
 GOLD = (190, 145, 82)
@@ -770,6 +771,7 @@ class MeleeScene:
         pose.scale *= zoom
         art.draw(pose, 0, SCALE, NATIVE_WIDTH, hit_elapsed=hit_elapsed,
                  attack_elapsed=attack_elapsed, attack_highlight=highlighting,
+                 attack_angle=SLIME_HIGHLIGHT_ANGLE if highlighting else 0.0,
                  death_elapsed=death_elapsed,
                  guarded=front and self.attack_blocked, alpha=alpha)
 

@@ -125,8 +125,10 @@ class SlimeArt:
             raise ValueError('슬라임 애니메이션 시트 크기가 잘못되었습니다.')
 
     def draw(self, enemy, camera, world_scale, view_width, *, hit_elapsed=None, hit_facing=None,
-             attack_elapsed=None, attack_highlight=False, death_elapsed=None, guarded=False, alpha=255):
+             attack_elapsed=None, attack_highlight=False, attack_angle=0.0,
+             death_elapsed=None, guarded=False, alpha=255):
         import pico2d as p2d
+        from math import cos, sin
         from game.config import WINDOW_HEIGHT
         m = self.motion
         w, h = m['frameWidth']*enemy.scale, m['frameHeight']*enemy.scale
@@ -154,12 +156,20 @@ class SlimeArt:
             p2d.SDL_SetTextureColorMod(image.texture, *tint)
         if alpha != 255:
             p2d.SDL_SetTextureAlphaMod(image.texture, alpha)
+        angle = attack_angle if attack_highlight and image is self.attack_highlight_image else 0.0
+        # Rotate around the ground pivot rather than lifting the feet as size changes.
+        center_x = enemy.x - camera
+        center_y = top + h / 2
+        if angle:
+            offset = (m['pivot'][1] - m['frameHeight'] / 2) * enemy.scale
+            center_x -= offset * sin(angle)
+            center_y = enemy.y - offset * cos(angle)
         try:
             image.clip_composite_draw(
                 frame*m['frameWidth'], 0, m['frameWidth'], m['frameHeight'],
-                0, 'h' if facing > 0 else '',
-                round((enemy.x-camera)*world_scale),
-                round(WINDOW_HEIGHT-(top+h/2)*world_scale),
+                angle, 'h' if facing > 0 else '',
+                round(center_x*world_scale),
+                round(WINDOW_HEIGHT-center_y*world_scale),
                 round(w*world_scale), round(h*world_scale))
         finally:
             if tinted:
