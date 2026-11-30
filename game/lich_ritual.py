@@ -109,7 +109,13 @@ class LichRituals:
         if action.kind == 'start' and action.elapsed >= RAISE_SECONDS:
             if state is not None:
                 state.phase, state.elapsed = 'holding', 0.0
-            self.finish_action()
+            if self.battle.cause == 'debug' and state is not None:
+                # Preview the complete spell in one enemy action; ordinary
+                # encounters still give the player a turn to interrupt it.
+                state.remaining = 0
+                action.kind, action.elapsed = 'complete', 0.0
+            else:
+                self.finish_action()
         elif action.kind == 'cancel' and action.elapsed >= LOWER_SECONDS:
             self.finish_action()
         elif action.kind == 'complete':
