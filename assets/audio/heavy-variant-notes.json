@@ -1,0 +1,22 @@
+{
+  "source": "cogfire-sources.json",
+  "additional_recording": {
+    "author": "rubberduck",
+    "license": "CC0-1.0",
+    "url": "https://opengameart.org/content/100-cc0-metal-and-wood-sfx",
+    "file": "metal_slam_01.ogg"
+  },
+  "edits": "Swing pitch 76%, quiet 57% low-air layer; impact pitch 78%, bass shelf, filtered metal thud, 0.23s descending sub thump, soft saturation and fades. All outputs peak-normalized to 0.82.",
+  "comparison_order": [
+    "original swing",
+    "heavy swing",
+    "original impact",
+    "heavy impact"
+  ],
+  "game_applied": true,
+  "game_alignment": "Impact leading 0.11s trimmed with 4ms fade-in; melee swing begins 0.13s before impact.",
+  "source_hashes": {
+    "greatsword-swing-a.mp3": "9578227e6111efecf211982c9754d6d9069c51ce27952011ab19eeb0a1718f92",
+    "greatsword-impact.mp3": "bfa9309e46739a5bd2fc4424b98f383a55e080012e5b0eec1bb747e910329bb9"
+  }
+}

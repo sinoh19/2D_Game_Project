@@ -1,5 +1,10 @@
 {
   "sources": {
+    "greatsword": {
+      "author": "CogFireStudios",
+      "license": "CC0-1.0",
+      "url": "https://freesound.org/people/CogFireStudios/packs/30820/"
+    },
     "rpg": {
       "author": "Kenney",
       "license": "CC0-1.0",
@@ -40,10 +45,16 @@
       "duration": 0.322
     },
     "swing": {
-      "file": "swing.wav",
-      "volume": 53,
+      "file": "greatsword-swing-heavy.wav",
+      "volume": 58,
       "cooldown": 0.12,
-      "duration": 0.509
+      "duration": 1.5
+    },
+    "greatsword_hit": {
+      "file": "greatsword-impact-heavy.wav",
+      "volume": 72,
+      "cooldown": 0.08,
+      "duration": 1.54
     },
     "dash": {
       "file": "dash.wav",

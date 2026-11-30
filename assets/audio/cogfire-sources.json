@@ -1,0 +1,26 @@
+[
+  {
+    "name": "greatsword-swing-a",
+    "page": "https://freesound.org/people/CogFireStudios/sounds/547038/",
+    "file": "greatsword-swing-a.mp3",
+    "preview": "https://cdn.freesound.org/previews/547/547038_7614679-hq.mp3",
+    "author": "CogFireStudios",
+    "license": "CC0-1.0"
+  },
+  {
+    "name": "greatsword-swing-b",
+    "page": "https://freesound.org/people/CogFireStudios/sounds/547037/",
+    "file": "greatsword-swing-b.mp3",
+    "preview": "https://cdn.freesound.org/previews/547/547037_7614679-hq.mp3",
+    "author": "CogFireStudios",
+    "license": "CC0-1.0"
+  },
+  {
+    "name": "greatsword-impact",
+    "page": "https://freesound.org/people/CogFireStudios/sounds/547042/",
+    "file": "greatsword-impact.mp3",
+    "preview": "https://cdn.freesound.org/previews/547/547042_7614679-hq.mp3",
+    "author": "CogFireStudios",
+    "license": "CC0-1.0"
+  }
+]

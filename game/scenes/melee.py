@@ -620,7 +620,7 @@ class MeleeScene:
             return
         previous = self.attack_elapsed
         self.attack_elapsed += dt
-        if previous < self.impact_time - .08 <= self.attack_elapsed:
+        if previous < self.impact_time - .13 <= self.attack_elapsed:
             play_sound(self.app, 'swing')
         if previous < self.impact_time <= self.attack_elapsed:
             force_critical = self.debug_critical_pending
@@ -650,7 +650,7 @@ class MeleeScene:
                 damage = hp_before - self.enemy.hp
                 self.player_attack_landed = damage > 0
                 if damage > 0:
-                    play_sound(self.app, 'hit')
+                    play_sound(self.app, 'greatsword_hit')
                     self.rituals.interrupt(self.enemy)
                 self.player_impact_critical = critical
                 label = f'-{damage}!' if critical else f'-{damage}'

@@ -9,6 +9,7 @@ All bundled source recordings are released under CC0 1.0. No paid or restricted 
 | JaggedStone | [Magic Spell SFX](https://opengameart.org/content/magic-spell-sfx) | CC0 | Lich projectile, concentration, interruption, ritual burst, item use, completion |
 | yd | [Dungeon Ambience](https://opengameart.org/content/dungeon-ambience) | CC0 | Field music: `dungeon002_0.ogg`, bundled as `dungeon.ogg` |
 | Paul Wortmann | [Dark Cavern Ambient](https://opengameart.org/content/dark-cavern-ambient) | CC0 | Battle ambience: continuous-loop `dark_cavern_ambient_002.ogg`, bundled as `battle.ogg` |
+| CogFireStudios | [Hit Swing Sword](https://freesound.org/people/CogFireStudios/sounds/547038/), [Hit Impact Sword 3](https://freesound.org/people/CogFireStudios/sounds/547042/) | CC0 | Heavy player greatsword swing and impact |
 
 ## Adaptation
 
@@ -17,7 +18,9 @@ Music OGG files are unmodified. SFX are edited for the game's darker mix: mono P
 | Cue | Source files |
 | --- | --- |
 | step0 / step1 | Kenney `footstep00.ogg` / `footstep01.ogg` |
-| swing / dash | Kenney `knifeSlice.ogg` / `cloth2.ogg` |
+| swing | CogFireStudios `Hit Swing Sword` (547038), approved heavy variant: 76% pitch with a quiet 57% low-air layer, bass shelf, soft saturation and fades |
+| greatsword_hit | CogFireStudios `Hit Impact Sword 3` (547042) at 78% pitch, rubberduck `metal_slam_01.ogg` filtered low thud, short synthesized 82→44Hz sub thump; first 0.11s trimmed to align the impact transient |
+| dash | Kenney `cloth2.ogg` |
 | hit | Kenney `chop.ogg` + rubberduck `metal_hit_02.ogg` |
 | guard | rubberduck `metal_hit_01.ogg` |
 | slam | rubberduck `metal_slam_01.ogg` + Kenney `chop.ogg` |
@@ -33,3 +36,5 @@ Music OGG files are unmodified. SFX are edited for the game's darker mix: mono P
 | book / ui | Kenney `bookFlip2.ogg` / `metalClick.ogg` |
 
 The manifest includes original file SHA-256 hashes, cue durations, playback levels and retrigger cooldowns. CC0 adaptations do not restrict reuse of the underlying recordings.
+
+Greatsword originals were obtained from the author's public high-quality preview files under CC0; their URLs are in `cogfire-sources.json`. The approved heavyweight edits are documented in `heavy-variant-notes.json`. The older `swing.wav` is retained as an unused previous asset.

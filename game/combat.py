@@ -113,7 +113,7 @@ def resolve_encounter(scene, *, player_attack_only=False):
         enemy.take_damage(damage)
         if damage > 0:
             from game.audio import play_sound
-            play_sound(scene.app, 'hit')
+            play_sound(scene.app, 'greatsword_hit')
     else:
         damage, _ = enemy.roll_damage()
         scene.player.take_damage(damage)
