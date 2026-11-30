@@ -27,8 +27,8 @@ class Slime(Vitals):
     melee_attack_style = 'contact'
     melee_damage_type = 'physical'
     melee_home_x = 425
-    melee_prep_time = .36
-    melee_dive_time = .20
+    melee_prep_time = .24
+    melee_dive_time = .12
     melee_highlight_time = .40
     melee_return_time = .38
     melee_impact_time = melee_prep_time + melee_dive_time
