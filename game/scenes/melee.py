@@ -55,17 +55,11 @@ IMPACT_HIT_STOP = .075
 PLAYER_FOCUS_ZOOM = .32
 PLAYER_HIT_STOP = .13
 PLAYER_BLOCK_STOP = .10
+ENEMY_FOCUS_DISTANCE = 70
 SLASH_RECOIL_SECONDS = .24
 SLASH_RECOIL_PIXELS = 12
 GOLD = (190, 145, 82)
 ITEM_BUTTON = (295, 255, 330, 290)
-SLIME_LAUNCH_TIME = .08
-SLIME_IMPACT_TIME = .42
-SLIME_LAND_TIME = .62
-SLIME_RETURN_TIME = .70
-SLIME_ATTACK_DURATION = 1.40
-SLIME_IMPACT_HEIGHT = 24
-SLIME_ARC_HEIGHT = 30
 SLIME_HOME_X = 425
 LICH_PROJECTILE_LAUNCH_TIME = .35
 LICH_PROJECTILE_SIZE = 2.0
@@ -146,6 +140,8 @@ class MeleeScene:
         self.hit_stop_left = 0.0
         self.player_impact_elapsed = None
         self.player_impact_critical = False
+        self.enemy_impact_elapsed = None
+        self.enemy_impact_critical = False
         self.idle_elapsed = 0.0
         self.combat_popup = None
         self.enemy_direction = None
@@ -277,8 +273,8 @@ class MeleeScene:
             zoom = self.render_zoom(actor, self.impact_zoom())
             half = 48 if isinstance(actor, Lich) else 31
             top = FLOOR - (136 if isinstance(actor, Lich) else 70)
-            center_x, top = self.zoom_point(self.enemy_x(actor), top, zoom)
-            _, bottom = self.zoom_point(self.enemy_x(actor), FLOOR, zoom)
+            center_x, top = self.zoom_point(self.enemy_draw_x(actor), top, zoom)
+            _, bottom = self.zoom_point(self.enemy_draw_x(actor), FLOOR, zoom)
             if abs(x - center_x) <= half * zoom and top <= y <= bottom:
                 return actor
         return None
@@ -300,7 +296,7 @@ class MeleeScene:
             return self.player_draw_x(), 32, FLOOR - 105, FLOOR - 13
         if actor is self.companion:
             return PLAYER_SLOTS[actor.slot], 34, FLOOR - 88, FLOOR - 20
-        return (self.enemy_x(actor), 46 if isinstance(actor, Lich) else 29,
+        return (self.enemy_draw_x(actor), 46 if isinstance(actor, Lich) else 29,
                 FLOOR - (136 if isinstance(actor, Lich) else 68), FLOOR - 13)
 
     def enemy_status(self, actor):
@@ -472,6 +468,8 @@ class MeleeScene:
             self.selected = index
             self.preview_index = index
             self.enemy_elapsed = 0.0
+            self.enemy_impact_elapsed = None
+            self.enemy_impact_critical = False
             self.enemy_attack_evaded = False
             self.pointer = None
             self.record(f'{DIRECTIONS[index]} 방어!')
@@ -492,10 +490,13 @@ class MeleeScene:
                 self.combat_popup = ('MISS', self.player_x, FLOOR - 109, 0.0)
                 self.record(f'{actor.melee_name} {direction} 공격 회피  ·  피해 0')
             elif guarded:
+                if self.enemy_uses_focus():
+                    self.combat_popup = ('방어', self.player_x, FLOOR - 109, 0.0)
                 self.record(f'{actor.melee_name} {direction} 공격 방어 성공  ·  피해 0')
             else:
                 hp_before = self.player.hp
                 damage, critical = actor.roll_damage()
+                self.enemy_impact_critical = critical
                 if actor is self.enemy:
                     damage += self.support_bonus
                 self.player.take_damage(damage, damage_type=actor.melee_damage_type)
@@ -504,13 +505,21 @@ class MeleeScene:
                 self.combat_popup = (label, self.player_x, FLOOR - 109, 0.0)
                 result = '치명타!' if critical else '명중'
                 self.record(f'{actor.melee_name} {direction} 공격 {result}  ·  용병 HP -{damage}')
-                self.enemy_elapsed = self.enemy_impact_time
-                self.hit_stop_left = IMPACT_HIT_STOP
-                if actor is self.enemy:
-                    self.support_bonus = 0
-                return
+                if not self.enemy_uses_focus():
+                    self.enemy_elapsed = self.enemy_impact_time
+                    self.hit_stop_left = IMPACT_HIT_STOP
+                    if actor is self.enemy:
+                        self.support_bonus = 0
+                    return
             if actor is self.enemy:
                 self.support_bonus = 0
+            if self.enemy_uses_focus():
+                self.enemy_impact_elapsed = 0.0
+                self.enemy_elapsed = self.enemy_impact_time
+                if not self.enemy_attack_evaded:
+                    self.hit_stop_left = (PLAYER_BLOCK_STOP if guarded else .18
+                                          if self.enemy_impact_critical else PLAYER_HIT_STOP)
+                return
         if self.enemy_elapsed >= self.enemy_attack_duration:
             self.enemy_elapsed = None
             if self.player.hp == 0:
@@ -525,6 +534,8 @@ class MeleeScene:
         # Camera shake advances during hit stop; combat animation stays frozen.
         if self.player_impact_elapsed is not None:
             self.player_impact_elapsed += dt
+        if self.enemy_impact_elapsed is not None:
+            self.enemy_impact_elapsed += dt
         if self.combat_popup is not None:
             label, x, y, elapsed = self.combat_popup
             elapsed += dt
@@ -630,14 +641,46 @@ class MeleeScene:
         return 1 - progress * progress * (3 - 2 * progress)
 
     def render_zoom(self, actor, zoom):
-        if self.player_focus_strength() and actor is not self.player and actor is not self.enemy:
+        if self.melee_focus_strength() and actor is not self.player and actor is not self.focus_actor():
             return 1.0
         return zoom
+
+    def enemy_uses_focus(self):
+        return (self.enemy_elapsed is not None and self.active_enemy is not None
+                and getattr(self.active_enemy, 'melee_attack_style', 'contact') == 'contact')
+
+    def enemy_focus_strength(self):
+        if not self.enemy_uses_focus():
+            return 0.0
+        if self.enemy_elapsed < PLAYER_FOCUS_ENTER_SECONDS:
+            progress = self.enemy_elapsed / PLAYER_FOCUS_ENTER_SECONDS
+            return progress * progress * (3 - 2 * progress)
+        release_start = self.enemy_attack_duration - PLAYER_FOCUS_EXIT_SECONDS
+        if self.enemy_elapsed <= release_start:
+            return 1.0
+        progress = min(1.0, (self.enemy_elapsed - release_start) / PLAYER_FOCUS_EXIT_SECONDS)
+        return 1 - progress * progress * (3 - 2 * progress)
+
+    def melee_focus_strength(self):
+        return self.player_focus_strength() if self.attack_elapsed is not None else self.enemy_focus_strength()
+
+    def focus_actor(self):
+        return self.enemy if self.attack_elapsed is not None else self.active_enemy
+
+    def enemy_draw_x(self, actor):
+        home_x = self.enemy_x(actor)
+        if self.enemy_uses_focus() and actor is self.active_enemy:
+            target_x = self.player_x + ENEMY_FOCUS_DISTANCE
+            return home_x + (target_x - home_x) * self.enemy_focus_strength()
+        return home_x
 
     def impact_zoom(self):
         if self.attack_elapsed is not None:
             amount = PLAYER_FOCUS_ZOOM + (.06 if self.player_impact_critical else 0)
             return 1 + amount * self.player_focus_strength()
+        elif self.enemy_uses_focus():
+            amount = PLAYER_FOCUS_ZOOM + (.06 if self.enemy_impact_critical else 0)
+            return 1 + amount * self.enemy_focus_strength()
         elif (self.enemy_elapsed is not None and self.selected != self.enemy_direction
               and not self.enemy_attack_evaded):
             elapsed = self.enemy_elapsed - self.enemy_impact_time
@@ -651,6 +694,8 @@ class MeleeScene:
     def zoom_point(self, x, y, zoom):
         if self.attack_elapsed is not None:
             focus_x, focus_y = (STRIKE_X + self.enemy_x(self.enemy)) / 2, FLOOR
+        elif self.enemy_uses_focus():
+            focus_x, focus_y = self.player_x + ENEMY_FOCUS_DISTANCE / 2, FLOOR
         elif self.enemy_elapsed is None:
             focus_x, focus_y = SLASH_ZOOM_FOCUS
         elif isinstance(self.active_enemy, Lich):
@@ -664,11 +709,18 @@ class MeleeScene:
             amount = (1 if self.attack_blocked else 4 if self.player_impact_critical else 3) * (1 - elapsed / .18)
             shake_x = round(amount) * (1 if int(elapsed * 60) % 2 else -1)
             shake_y = round(amount / 2) * (1 if int(elapsed * 45) % 2 else -1)
+        elif (self.enemy_uses_focus() and self.enemy_impact_elapsed is not None
+              and self.enemy_impact_elapsed < .18 and not self.enemy_attack_evaded):
+            elapsed = self.enemy_impact_elapsed
+            guarded = self.selected == self.enemy_direction
+            amount = (1 if guarded else 4 if self.enemy_impact_critical else 3) * (1 - elapsed / .18)
+            shake_x = round(amount) * (1 if int(elapsed * 60) % 2 else -1)
+            shake_y = round(amount / 2) * (1 if int(elapsed * 45) % 2 else -1)
         return (focus_x + (x - focus_x) * zoom + shake_x,
                 focus_y + (y - focus_y) * zoom + shake_y)
 
     def actor_x(self, actor):
-        return self.enemy_x(actor)
+        return self.enemy_draw_x(actor)
 
     def draw_slime(self, art, zoom=1.0, actor=None, slot=0):
         actor = self.enemy if actor is None else actor
@@ -693,7 +745,6 @@ class MeleeScene:
                 hit_elapsed = None
         pose = self.slime_pose
         home_x = self.enemy_x(actor)
-        strike_x = self.player_x + 31
         pose.x, pose.y, pose.frame, pose.facing, pose.scale = home_x, FLOOR, 0, -1, 2
         motion = self.enemy_motions.get(actor)
         if motion is not None:
@@ -704,27 +755,20 @@ class MeleeScene:
         attack_elapsed = None
         if casting:
             elapsed = self.enemy_elapsed
-            if elapsed < SLIME_RETURN_TIME:
-                attack_elapsed = min(1.0, elapsed / SLIME_LAND_TIME) * art.ATTACK_DURATION
-                if elapsed < SLIME_IMPACT_TIME:
-                    flight = max(0.0, (elapsed - SLIME_LAUNCH_TIME)
-                                 / (SLIME_IMPACT_TIME - SLIME_LAUNCH_TIME))
-                    pose.x += (strike_x - home_x) * flight
-                    height = SLIME_IMPACT_HEIGHT * flight + 4 * SLIME_ARC_HEIGHT * flight * (1 - flight)
+            pose.x = self.enemy_draw_x(actor)
+            end = self.enemy_attack_duration - PLAYER_FOCUS_EXIT_SECONDS
+            if PLAYER_FOCUS_ENTER_SECONDS <= elapsed < end:
+                # The existing contact time still applies damage once. Retiming
+                # the attack frames aligns the striking pose with that contact.
+                contact_pose = min(art.ATTACK_DURATION, art.ATTACK_CONTACT_FRAME / art.ATTACK_FPS)
+                if elapsed <= self.enemy_impact_time:
+                    progress = ((elapsed - PLAYER_FOCUS_ENTER_SECONDS)
+                                / max(.001, self.enemy_impact_time - PLAYER_FOCUS_ENTER_SECONDS))
+                    attack_elapsed = contact_pose * progress
                 else:
-                    pose.x = strike_x
-                    fall = min(1.0, (elapsed - SLIME_IMPACT_TIME) / (SLIME_LAND_TIME - SLIME_IMPACT_TIME))
-                    height = SLIME_IMPACT_HEIGHT * (1 - fall**2)
-                pose.y -= height
-            else:
-                retreat = elapsed - SLIME_RETURN_TIME
-                progress = retreat / (SLIME_ATTACK_DURATION - SLIME_RETURN_TIME)
-                pose.x = strike_x + (home_x - strike_x) * progress
-                pose.facing = 1
-                motion = art.motion
-                pose.frame = int(retreat * motion['fps'] * 2) % motion['frameCount']
-                # Keep each return frame's actual foot edge on the floor.
-                pose.y += (motion['pivot'][1] - motion['frames'][pose.frame]['footY']) * pose.scale
+                    progress = ((elapsed - self.enemy_impact_time)
+                                / max(.001, end - self.enemy_impact_time))
+                    attack_elapsed = contact_pose + (art.ATTACK_DURATION - contact_pose) * progress
         pose.x, pose.y = self.zoom_point(pose.x, pose.y, zoom)
         pose.scale *= zoom
         art.draw(pose, 0, SCALE, NATIVE_WIDTH, hit_elapsed=hit_elapsed,
@@ -820,7 +864,9 @@ class MeleeScene:
                 and not self.enemy_attack_evaded):
             since_contact = self.enemy_elapsed - self.enemy_impact_time
             guarded = self.selected == self.enemy_direction
-            elapsed = since_contact if guarded else since_contact + IMPACT_HIT_STOP - self.hit_stop_left
+            contact_stop = ((.18 if self.enemy_impact_critical else PLAYER_HIT_STOP)
+                            if self.enemy_uses_focus() else IMPACT_HIT_STOP)
+            elapsed = since_contact if guarded else max(0.0, since_contact + contact_stop - self.hit_stop_left)
             if elapsed < MERCENARY_REACTION_DURATION:
                 x, y = self.zoom_point(self.player_x, FLOOR, zoom)
                 self.field.assets.draw_mercenary_hit(x, y, 1, 0, elapsed,
@@ -925,10 +971,10 @@ class MeleeScene:
         else:
             self.draw_slime(self.field.assets.slime_art, zoom, actor, slot)
 
-    def draw_enemies(self, zoom, *, include_front=True):
+    def draw_enemies(self, zoom, *, exclude=None):
         for slot in (2, 1, 0):
             actor = self.enemy_slots[slot]
-            if actor is None or (not include_front and actor is self.enemy):
+            if actor is None or actor is exclude:
                 continue
             self.draw_enemy_actor(actor, zoom, slot)
 
@@ -1123,18 +1169,23 @@ class MeleeScene:
 
     def draw(self):
         zoom = self.impact_zoom()
-        focus = self.player_focus_strength()
+        focus = self.melee_focus_strength()
         background_zoom = 1 + .035 * focus if focus else zoom
         draw_battle_background(self.background, zoom=background_zoom, transform=self.zoom_point)
         if focus:
             # Reserve actors stay in the arena, behind the darkened focus layer.
             self.draw_companion(1.0)
-            self.draw_enemies(1.0, include_front=False)
+            focused_enemy = self.focus_actor()
+            self.draw_enemies(1.0, exclude=focused_enemy)
             drawing.black_overlay(.64 * focus)
             drawing.rectangle((0, 44, NATIVE_WIDTH - 1, 44 + round(9 * focus)), (9, 10, 15), filled=True)
             drawing.rectangle((0, FLOOR + 2, NATIVE_WIDTH - 1, FLOOR + 2 + round(9 * focus)), (9, 10, 15), filled=True)
-            self.draw_enemy_actor(self.enemy, zoom, 0)
-            self.draw_mercenary(zoom)
+            if self.enemy_uses_focus():
+                self.draw_mercenary(zoom)
+                self.draw_enemy_actor(focused_enemy, zoom, self.enemy_slots.index(focused_enemy))
+            else:
+                self.draw_enemy_actor(focused_enemy, zoom, self.enemy_slots.index(focused_enemy))
+                self.draw_mercenary(zoom)
         elif self.attack_elapsed is not None:
             self.draw_companion(zoom)
             self.draw_enemies(zoom)
@@ -1169,8 +1220,10 @@ class MeleeScene:
                     else (self.enemy_home_x - 13, FLOOR - 26))
             for step in range(5):
                 left, top = self.zoom_point(x + 3 * step, y + 3 * step, zoom)
+                color = ((170, 210, 255) if self.enemy_uses_focus()
+                         and self.selected == self.enemy_direction else (255, 221, 165))
                 drawing.rectangle((left, top, left + 4 * zoom, top + 2 * zoom),
-                                  (255, 221, 165), filled=True)
+                                  color, filled=True)
 
         small, normal = self.app.resources.small, self.app.resources.normal
         if self.combat_popup is not None:
@@ -1179,7 +1232,7 @@ class MeleeScene:
             x, y = self.zoom_point(x, y - 20 * progress, zoom)
             alpha = round(255 * min(1.0, (1 - progress) / .75))
             color = (195, 226, 255) if label in ('MISS', '방어') else (255, 139, 108)
-            font = self.app.resources.heading if self.attack_elapsed is not None else normal
+            font = self.app.resources.heading if self.attack_elapsed is not None or self.enemy_uses_focus() else normal
             if label.endswith('!'):
                 color = (255, 72, 65)
                 font = self.app.resources.heading

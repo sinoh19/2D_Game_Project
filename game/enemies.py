@@ -24,6 +24,7 @@ def segment_box_time(x1, y1, x2, y2, box):
 
 class Slime(Vitals):
     melee_name = '슬라임'
+    melee_attack_style = 'contact'
     melee_damage_type = 'physical'
     melee_home_x = 425
     melee_impact_time = .42
@@ -92,6 +93,7 @@ class Slime(Vitals):
 class SlimeArt:
     ATTACK_FPS = 16
     ATTACK_FRAMES = 9
+    ATTACK_CONTACT_FRAME = 6
     ATTACK_DURATION = ATTACK_FRAMES / ATTACK_FPS
     HIT_FPS = 12
     HIT_FRAMES = 5
@@ -164,6 +166,7 @@ class Lich(Vitals):
     """Floating patrol that charges and fires when the player enters range."""
 
     melee_name = '리치'
+    melee_attack_style = 'projectile'
     melee_damage_type = 'magic'
     melee_home_x = 425
     melee_impact_time = 1.50
