@@ -13,6 +13,7 @@ class TutorialBird:
     WAKE_FRAMES = 17
     WAKE_COLUMNS = 5
     WAKE_FPS = 12
+    SHAKE_SECONDS = .35
     FLY_FRAMES = 9
     FLY_COLUMNS = 3
     FPS = 24
@@ -52,7 +53,7 @@ class TutorialBird:
     def reset(self):
         if self.state == 'hidden':
             return
-        if self.state in ('awakening', 'following'):
+        if self.state in ('shaking', 'awakening', 'following'):
             self.state = 'following'
             self.x, self.y = self.target()
             self.facing = self.field.player.facing
@@ -79,20 +80,25 @@ class TutorialBird:
         return True
 
     def begin_awakening(self):
-        self.state = 'awakening'
+        self.state = 'shaking'
         self.elapsed = 0.0
         self.save()
 
     def save(self):
         if self.state != 'hidden':
             self.field.app.storage.write('tutorial-bird.json', {
-                'scene': self.map_id, 'activated': self.state in ('awakening', 'following')})
+                'scene': self.map_id, 'activated': self.state in ('shaking', 'awakening', 'following')})
 
     def update(self, dt):
         if self.state in ('hidden', 'perched'):
             return
         dt = max(0.0, dt)
         self.elapsed += dt
+        if self.state == 'shaking':
+            if self.elapsed >= self.SHAKE_SECONDS:
+                self.state = 'awakening'
+                self.elapsed = 0.0
+            return
         if self.state == 'awakening':
             if self.elapsed >= self.WAKE_FRAMES / self.WAKE_FPS:
                 self.state = 'following'
@@ -120,11 +126,12 @@ class TutorialBird:
             sheet, columns = self.wake_sheet, self.WAKE_COLUMNS
             frame = min(self.WAKE_FRAMES - 1, int(self.elapsed * self.WAKE_FPS)) if self.state == 'awakening' else 0
         scale = self.field.assets.scale
+        shake_x = (1 if int(self.elapsed * 30) % 2 else -1) if self.state == 'shaking' else 0
         sheet.clip_composite_draw(
             (frame % columns) * self.FRAME_SIZE,
             sheet.h - (frame // columns + 1) * self.FRAME_SIZE,
             self.FRAME_SIZE, self.FRAME_SIZE, 0, 'h' if self.facing < 0 else '',
-            round((self.x - camera) * scale), round(WINDOW_HEIGHT - self.y * scale),
+            round((self.x + shake_x - camera) * scale), round(WINDOW_HEIGHT - self.y * scale),
             round(size * scale), round(size * scale))
 
     def draw_hint(self, camera):

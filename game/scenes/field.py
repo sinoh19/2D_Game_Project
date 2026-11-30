@@ -289,6 +289,11 @@ class FieldScene:
     def update(self, dt):
         if self.dialogue.active:
             self.dialogue.update(dt)
+            if self.dialogue.phase == 'reaction':
+                # Only the chosen statue event runs while the field is paused.
+                self.tutorial_bird.update(dt)
+                if self.tutorial_bird.state == 'following':
+                    self.dialogue.close()
             return
         if self.status.is_open:
             self.status.idle_elapsed += max(0.0, dt)
