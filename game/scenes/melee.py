@@ -16,6 +16,7 @@ from game.loot_ui import panel
 from game.pixel_style import simplify
 from game.quick_slot_ui import draw_bag_quick_slots
 from game.lighting import WorldDarkness
+from game.battle_allies import RavenCombatant
 
 DIRECTIONS = ('상단', '중단', '하단')
 COMBAT_POPUP_SECONDS = .85
@@ -98,13 +99,13 @@ class MeleeScene:
         self.field = field
         self.player = field.player
         self.enemy = enemy
-        self.inspected_enemy = enemy
+        self.inspected_actor = enemy
         self.encounter_enemy = enemy
         self.active_enemy = None
         self.enemy_slots = [enemy, None, None]
         self.player_slot = 2
         guide = field.tutorial_bird
-        self.companion = guide if guide.state == 'following' else None
+        self.companion = RavenCombatant(guide, COMPANION_SLOT) if guide.state == 'following' else None
         # Slot occupancy is separate from turn order: the guide has no action.
         self.ally_slots = [None, self.companion, self.player]
         self.move_elapsed = None
@@ -245,8 +246,8 @@ class MeleeScene:
         self.enemy_slots[0] = None
         self.death_elapsed = None
         self.set_front()
-        if self.inspected_enemy is fallen:
-            self.inspected_enemy = self.enemy_slots[0]
+        if self.inspected_actor is fallen:
+            self.inspected_actor = self.enemy_slots[0]
         if self.enemy_slots[0] is not None or self.reserve:
             if self.enemy_motions:
                 self.enemy_motion_next = 'start_turn'
@@ -281,7 +282,31 @@ class MeleeScene:
                 return actor
         return None
 
+    def ally_at(self, x, y):
+        zoom = self.impact_zoom()
+        for actor in reversed(self.ally_slots):
+            if actor is None:
+                continue
+            center, half, top, bottom = self.selection_bounds(actor)
+            center, top = self.zoom_point(center, top, zoom)
+            _, bottom = self.zoom_point(0, bottom, zoom)
+            if abs(x - center) <= half * zoom and top <= y <= bottom:
+                return actor
+        return None
+
+    def selection_bounds(self, actor):
+        if actor is self.player:
+            return self.player_draw_x(), 32, FLOOR - 105, FLOOR - 13
+        if actor is self.companion:
+            return PLAYER_SLOTS[actor.slot], 34, FLOOR - 88, FLOOR - 20
+        return (self.enemy_x(actor), 46 if isinstance(actor, Lich) else 29,
+                FLOOR - (136 if isinstance(actor, Lich) else 68), FLOOR - 13)
+
     def enemy_status(self, actor):
+        if actor is self.companion:
+            return ' · '.join(actor.statuses)
+        if actor is self.player:
+            return '상태 없음'
         statuses = []
         if actor in self.recovering_slimes and actor in self.enemy_slots[1:]:
             statuses.append('후열 회복 +4 HP/턴')
@@ -503,6 +528,8 @@ class MeleeScene:
             self.hit_stop_left -= paused
             dt -= paused
         self.idle_elapsed += dt
+        if self.companion is not None:
+            self.companion.update(dt)
         if self.death_elapsed is not None:
             self.death_elapsed += dt
         if self.move_elapsed is not None:
@@ -748,15 +775,15 @@ class MeleeScene:
     def draw_companion(self, zoom=1.0):
         if self.companion is None:
             return
-        guide = self.companion
-        frame = int(self.idle_elapsed * guide.FPS) % guide.FLY_FRAMES
-        sheet = guide.fly_sheet
-        x, y = self.zoom_point(PLAYER_SLOTS[COMPANION_SLOT], FLOOR - 54, zoom)
-        size = guide.FRAME_SIZE * guide.DRAW_SCALE * 2 * zoom
+        actor = self.companion
+        frame = actor.frame
+        sheet = actor.sheet
+        x, y = self.zoom_point(PLAYER_SLOTS[actor.slot], FLOOR - 54, zoom)
+        size = actor.frame_size * actor.DRAW_SCALE * zoom
         sheet.clip_composite_draw(
-            (frame % guide.FLY_COLUMNS) * guide.FRAME_SIZE,
-            sheet.h - (frame // guide.FLY_COLUMNS + 1) * guide.FRAME_SIZE,
-            guide.FRAME_SIZE, guide.FRAME_SIZE, 0, '',
+            (frame % actor.columns) * actor.frame_size,
+            sheet.h - (frame // actor.columns + 1) * actor.frame_size,
+            actor.frame_size, actor.frame_size, 0, '',
             round(x * SCALE), round((NATIVE_HEIGHT - y) * SCALE),
             round(size * SCALE), round(size * SCALE))
 
@@ -860,9 +887,9 @@ class MeleeScene:
                     self.app.battle_speed = speed
                     return
             if y < FLOOR:
-                actor = self.enemy_at(x, y)
+                actor = self.ally_at(x, y) or self.enemy_at(x, y)
                 if actor is not None:
-                    self.inspected_enemy = actor
+                    self.inspected_actor = actor
                     return
             if drawing.contains(ITEM_BUTTON, x, y) and self.can_act():
                 self.item_page = not self.item_page
@@ -887,16 +914,14 @@ class MeleeScene:
                 self.draw_slime(self.field.assets.slime_art, zoom, actor, slot)
 
     def draw_selection(self, zoom):
-        actor = self.inspected_enemy
-        if actor is None or actor not in self.enemy_slots:
+        actor = self.inspected_actor
+        if actor is None or (actor not in self.enemy_slots and actor not in self.ally_slots):
             return
-        x = self.enemy_x(actor)
+        x, half, top, bottom = self.selection_bounds(actor)
         if x < -48 or x > NATIVE_WIDTH + 48:
             return
-        half = 46 if isinstance(actor, Lich) else 29
-        top = FLOOR - (136 if isinstance(actor, Lich) else 68)
         for side in (-1, 1):
-            for edge_y, vertical in ((top, 1), (FLOOR - 13, -1)):
+            for edge_y, vertical in ((top, 1), (bottom, -1)):
                 corner_x, corner_y = self.zoom_point(x + side * half, edge_y, zoom)
                 inner_x = corner_x - side * 8 * zoom
                 drawing.rectangle((min(corner_x, inner_x), corner_y,
@@ -922,7 +947,7 @@ class MeleeScene:
             half = 27
             top, bottom = y - 7, y + 7
             drawing.rectangle((x - half, top, x + half, bottom),
-                              GOLD if actor is self.inspected_enemy else (90, 80, 80), filled=True)
+                              GOLD if actor is self.inspected_actor else (90, 80, 80), filled=True)
             drawing.rectangle((x - half + 1, top + 1, x + half - 1, bottom - 1),
                               (69, 37, 43), filled=True)
             fill = (2 * half - 4) * max(0, actor.hp) / actor.max_hp
@@ -1040,21 +1065,24 @@ class MeleeScene:
             text_width = self.app.resources.compact.measure(value)[0]
             self.hud_text(324 - min(208, text_width), y, value, 208, ivory, compact=True)
 
-        actor = self.inspected_enemy
-        if actor is None or actor not in self.enemy_slots:
+        actor = self.inspected_actor
+        if actor is None or (actor not in self.enemy_slots and actor not in self.ally_slots):
             actor = self.enemy_slots[0]
-            self.inspected_enemy = actor
+            self.inspected_actor = actor
         if actor is None:
             return
-        self.hud_text(489, 285, actor.melee_name, 260, ivory, center=True)
+        self.hud_text(489, 285, '용병' if actor is self.player else actor.melee_name, 260, ivory, center=True)
         self.hud_text(352, 317, 'HP', 22, ivory, compact=True)
-        if actor.hp > 0:
+        drawing.rectangle((377, 313, 621, 319), (40, 33, 43), filled=True)
+        has_hp = actor.hp is not None and actor.max_hp is not None and actor.max_hp > 0
+        if has_hp and actor.hp > 0:
             drawing.rectangle((377, 313, 377 + 244 * actor.hp / actor.max_hp, 319),
                               (156, 54, 70), filled=True)
-        self.hud_text(500, 316, f'{actor.hp}/{actor.max_hp}', 236, ivory, center=True, compact=True)
+        self.hud_text(500, 316, f'{actor.hp}/{actor.max_hp}' if has_hp else '—', 236, ivory, center=True, compact=True)
         for cx, name, attribute in ((382, '힘', 'strength'), (451, '민첩', 'agility'),
                                     (520, '지능', 'intelligence'), (589, '운', 'luck')):
-            value = getattr(actor, attribute, '—')
+            value = self.player.stat_value(attribute) if actor is self.player else getattr(actor, attribute, None)
+            value = '—' if value is None else value
             self.hud_text(cx, 331, f'{name} {value}', 60, ivory, center=True, compact=True)
         self.hud_text(353, 345, '상태·버프', 64, GOLD, compact=True)
         self.hud_text(422, 345, self.enemy_status(actor), 128, (168, 211, 169), compact=True)
@@ -1075,7 +1103,7 @@ class MeleeScene:
             self.draw_enemies(zoom)
         lights = [(self.player_draw_x(), FLOOR - 55, 180, 148)]
         if self.companion is not None:
-            lights.append((PLAYER_SLOTS[COMPANION_SLOT], FLOOR - 54, 100, 120))
+            lights.append((PLAYER_SLOTS[self.companion.slot], FLOOR - 54, 100, 120))
         lights.extend((self.actor_x(actor), FLOOR - 45, 155, 148)
                       for actor in self.enemy_slots if actor is not None)
         sources = []
