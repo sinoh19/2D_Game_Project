@@ -40,7 +40,7 @@ class FieldScene:
         self.encounter = None
         self.camera_x = 0.0
         self.scenery_time = 0.0
-        self.footstep_distance = 0.0
+        self.walk_sound_active = False
         self.footstep_index = 0
         self.map_notice = ""
         self.map_notice_time = 0.0
@@ -273,6 +273,40 @@ class FieldScene:
         elif self.player.start_pickup(target.x):
             self.pickup_target = target
 
+    def update_walk_audio(self, dt, previous_x, was_grounded):
+        player = self.player
+        walking = player.clip[0] == 'walk' and abs(player.x - previous_x) > 1e-6
+        if player.grounded and not was_grounded:
+            play_sound(self.app, 'step0')
+        if not walking:
+            self.walk_sound_active = False
+            player.walk_time = 0.0
+            return
+        if not self.walk_sound_active:
+            self.walk_sound_active = True
+            player.walk_time = 0.0
+            self.footstep_index = 0
+            play_sound(self.app, 'step0')
+            return
+        previous = player.walk_time
+        walk = self.assets.animations['clips']['walk']
+        player.walk_time += dt
+        # Keep exact contact boundaries exact across floating-point loop wrap,
+        # so the sound and renderer agree on frame 0 at 1.0, 2.0, ... seconds.
+        half_cycle = walk['duration'] / 2
+        boundary = round(player.walk_time / half_cycle) * half_cycle
+        if abs(player.walk_time - boundary) < 1e-8:
+            player.walk_time = boundary
+        # The two planted-foot poses are source frames 0 and 4. Use the same
+        # animation clock as rendering, including loop wrap, rather than speed.
+        for frame_index in (0, 4):
+            contact = walk['frames'][frame_index]['time']
+            before = math.floor((previous - contact + 1e-8) / walk['duration'])
+            after = math.floor((player.walk_time - contact + 1e-8) / walk['duration'])
+            if after > before:
+                self.footstep_index = 1 - self.footstep_index
+                play_sound(self.app, 'step' + str(self.footstep_index))
+
     def update_pickup(self, dt):
         if self.player.pickup_time is None:
             self.pickup_target = None
@@ -333,17 +367,8 @@ class FieldScene:
                                    if impact.update(dt/steps)]
             old_x, was_grounded = self.player.x, self.player.grounded
             self.player.step(dt/steps, direction)
-            if self.player.grounded and self.player.dash_time is None:
-                if not was_grounded:
-                    play_sound(self.app, 'step0')
-                    self.footstep_distance = 0.0
-                elif self.player.moving:
-                    self.footstep_distance += abs(self.player.x - old_x)
-                    if self.footstep_distance >= 36:
-                        play_sound(self.app, 'step' + str(self.footstep_index))
-                        self.footstep_index = 1 - self.footstep_index
-                        self.footstep_distance %= 36
             self.passages.restrict_before_guide()
+            self.update_walk_audio(dt / steps, old_x, was_grounded)
             self.tutorial_bird.update(dt/steps)
             if self.passages.reached_exit():
                 from game.scenes.stage_end import StageEndScene

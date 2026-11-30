@@ -29,20 +29,30 @@
       "author": "Paul Wortmann",
       "license": "CC0-1.0",
       "url": "https://opengameart.org/content/dark-cavern-ambient"
+    },
+    "stone_steps": {
+      "author": "Fission9",
+      "license": "CC0-1.0",
+      "url": "https://freesound.org/people/Fission9/sounds/521590/"
+    },
+    "armor_steps": {
+      "author": "HaelDB",
+      "license": "CC0-1.0",
+      "url": "https://opengameart.org/content/footsteps-leather-cloth-armor"
     }
   },
   "sounds": {
     "step0": {
-      "file": "step0.wav",
-      "volume": 27,
+      "file": "armored-step0.wav",
+      "volume": 35,
       "cooldown": 0.12,
-      "duration": 0.3
+      "duration": 0.294
     },
     "step1": {
-      "file": "step1.wav",
-      "volume": 27,
+      "file": "armored-step1.wav",
+      "volume": 35,
       "cooldown": 0.12,
-      "duration": 0.322
+      "duration": 0.294
     },
     "swing": {
       "file": "greatsword-swing-heavy.wav",

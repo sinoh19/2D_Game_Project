@@ -320,6 +320,7 @@ class Knight(Vitals):
         self.facing = 1
         self.grounded = self.supported()
         self.clock = 0.0
+        self.walk_time = 0.0
         self.air_phase = None
         self.air_time = 0.0
         self.attack_time = None
@@ -395,7 +396,7 @@ class Knight(Vitals):
             return 'apex', self.air_time
         if self.land_time is not None:
             return 'land', self.land_time
-        return ('walk' if self.moving else 'idle'), self.clock
+        return ('walk', self.walk_time) if self.moving else ('idle', self.clock)
 
     def step(self, dt, direction):
         self.clock += dt

@@ -1,0 +1,18 @@
+{
+  "source": "https://cdn.freesound.org/previews/521/521590_9395330-hq.mp3",
+  "sha256": "62a89ab50b329495d917a553846795f967c76391aaed5a28419781adcd41efdf",
+  "approval": "Candidate 2: stone footsteps with restrained armor layer",
+  "edits": "Same bass EQ and armor level as approved audition; footfall pre-roll reduced from 45ms to 10ms; mono PCM16/44100Hz, short fades.",
+  "walk_contacts": {
+    "source": "native640/character/walk.png",
+    "frames": [
+      0,
+      4
+    ],
+    "times": [
+      0,
+      0.5
+    ],
+    "cycle_seconds": 1
+  }
+}
