@@ -18,3 +18,11 @@ Create ONE production-ready small SLIME MONSTER sprite for a640x360 native resol
 - 제자리 눌림 → 도약 → 작은 점프 → 착지 → 회복입니다. 실제 좌우 이동은 게임이 별도로 처리합니다.
 - PixelLab animate_image의 움직임 초안을 검토한 뒤, 분리된 바닥 그림자와 모양 변화를 없애기 위해 승인된 idle 이미지 기반의 발 고정 키포즈로 다듬었습니다. 첫·끝 자세는 원본 idle과 같습니다.
 - 애니메이션 생성 요청: squash low and wide, stretch on takeoff, small airborne hop, fall and soft landing, recover to the exact first pose; horizontal center fixed, baseline30, no particles/background.
+
+## 근접 전투의 3단계 내려찍기
+
+- `attack-stages.png`: PixelLab 작업 `c8f4c48a-9189-4dae-a0ba-945019398075`에서 0기준 12번(준비), 0번(타격), 8번(복귀)을 그대로 추출한 96×32 투명 시트. 기존 공격 원본들은 유지합니다.
+- 준비 0.36초: 확대와 함께 낮은 자세에서 도약하며, 마지막 위치는 바닥보다 46px 위입니다.
+- 타격: 0.20초 동안 대각선 아래로 낙하한 뒤 피해를 적용하고 하이라이트를 0.40초 유지합니다. 기존 타격 정지 시간은 별도로 적용됩니다. 타격 크기는 기본의 2.4배, 기울기는 약 15도입니다.
+- 복귀 0.38초: 회복 자세에서 준비 자세로 연결하며 원래 위치·크기로 돌아오고 확대를 해제합니다.
+- 이 좌표는 전투 표시용입니다. 필드 위치나 진영 칸을 바꾸지 않으며, 선택 범위와 조명도 표시 위치를 따릅니다.

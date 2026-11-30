@@ -27,8 +27,12 @@ class Slime(Vitals):
     melee_attack_style = 'contact'
     melee_damage_type = 'physical'
     melee_home_x = 425
-    melee_impact_time = .42
-    melee_attack_duration = 1.40
+    melee_prep_time = .36
+    melee_dive_time = .20
+    melee_highlight_time = .40
+    melee_return_time = .38
+    melee_impact_time = melee_prep_time + melee_dive_time
+    melee_attack_duration = melee_impact_time + melee_highlight_time + melee_return_time
 
     def __init__(self, spec, motion):
         super().__init__(max_hp=20)
@@ -111,8 +115,11 @@ class SlimeArt:
         self.hit_image = p2d.load_image(str(folder/'hit.png'))
         self.attack_image = p2d.load_image(str(folder/'attack.png'))
         self.attack_highlight_image = p2d.load_image(str(folder/'attack-highlight.png'))
+        self.attack_stages_image = p2d.load_image(str(folder/'attack-stages.png'))
         self.death_image = p2d.load_image(str(folder/'death.png'))
         m = self.motion
+        if (self.attack_stages_image.w, self.attack_stages_image.h) != (m['frameWidth'] * 3, m['frameHeight']):
+            raise ValueError('슬라임 3단계 공격 시트 크기가 잘못되었습니다.')
         if (self.attack_highlight_image.w, self.attack_highlight_image.h) != (m['frameWidth'], m['frameHeight']):
             raise ValueError('슬라임 타격 하이라이트 이미지 크기가 잘못되었습니다.')
         if (self.death_image.w, self.death_image.h) != (m['frameWidth'] * self.DEATH_FRAMES, m['frameHeight']):
@@ -125,7 +132,7 @@ class SlimeArt:
             raise ValueError('슬라임 애니메이션 시트 크기가 잘못되었습니다.')
 
     def draw(self, enemy, camera, world_scale, view_width, *, hit_elapsed=None, hit_facing=None,
-             attack_elapsed=None, attack_highlight=False, attack_angle=0.0,
+             attack_elapsed=None, attack_highlight=False, attack_angle=0.0, attack_pose=None,
              death_elapsed=None, guarded=False, alpha=255):
         import pico2d as p2d
         from math import cos, sin
@@ -144,6 +151,8 @@ class SlimeArt:
             frame = min(self.HIT_FRAMES - 1, int(hit_elapsed * self.HIT_FPS))
             if hit_facing is not None:
                 facing = hit_facing
+        elif attack_pose is not None:
+            image, frame = self.attack_stages_image, attack_pose
         elif attack_highlight:
             image, frame = self.attack_highlight_image, 0
         elif attack_elapsed is not None:
@@ -156,7 +165,7 @@ class SlimeArt:
             p2d.SDL_SetTextureColorMod(image.texture, *tint)
         if alpha != 255:
             p2d.SDL_SetTextureAlphaMod(image.texture, alpha)
-        angle = attack_angle if attack_highlight and image is self.attack_highlight_image else 0.0
+        angle = attack_angle if image in (self.attack_highlight_image, self.attack_stages_image) else 0.0
         # Rotate around the ground pivot rather than lifting the feet as size changes.
         center_x = enemy.x - camera
         center_y = top + h / 2
