@@ -15,6 +15,9 @@ RAISE_SECONDS = .70
 CIRCLE_FRAME_SECONDS = .10
 CIRCLE_FRAME_COUNT = 17
 CIRCLE_HOLD_SECONDS = .50
+CONTRACT_SECONDS = .15
+SHATTER_SECONDS = .45
+BURST_SECONDS = .42
 COMPLETE_SECONDS = CIRCLE_FRAME_COUNT * CIRCLE_FRAME_SECONDS + CIRCLE_HOLD_SECONDS
 LOWER_SECONDS = .40
 FLOOR = 245
@@ -29,6 +32,7 @@ class LichRituals:
         self.player_attacks = 0
         self.action = None
         self.impact_age = None
+        self.shatters = []
 
     @property
     def busy(self):
@@ -84,9 +88,12 @@ class LichRituals:
         self.battle.record('리치가 피해를 받아 마법진 연성이 끊겼다!')
 
     def tick_impact(self, dt):
+        for shard in self.shatters:
+            shard.age += dt
+        self.shatters = [shard for shard in self.shatters if shard.age < SHATTER_SECONDS]
         if self.impact_age is not None:
             self.impact_age += dt
-            if self.impact_age >= LichImpact.DURATION:
+            if self.impact_age >= max(LichImpact.DURATION, BURST_SECONDS):
                 self.impact_age = None
 
     def update(self, dt):
@@ -129,6 +136,7 @@ class LichRituals:
                 self.battle.combat_popup = (f'-{damage}', self.battle.player_x, FLOOR - 110, 0.0)
                 self.battle.hit_stop_left = .18
                 self.impact_age = 0.0
+                self.shatters.append(SimpleNamespace(x=self.battle.enemy_x(actor), age=0.0))
                 if state is not None:
                     state.phase, state.elapsed = 'lowering', 0.0
                     state.completed = True
@@ -217,11 +225,9 @@ class LichRituals:
             completing = (action is not None and action.actor is actor
                           and action.kind == 'complete' and not action.hit
                           and state.phase == 'holding')
-            if not completing and not (state.completed and state.phase == 'lowering'
-                                        and state.elapsed < .18):
+            if not completing:
                 continue
-            frame = (min(CIRCLE_FRAME_COUNT - 1, int(action.elapsed / CIRCLE_FRAME_SECONDS))
-                     if completing else CIRCLE_FRAME_COUNT - 1)
+            frame = min(CIRCLE_FRAME_COUNT - 1, int(action.elapsed / CIRCLE_FRAME_SECONDS))
             sprite = art.ritual_circle_frames[frame]
             actor_zoom = self.battle.render_zoom(actor, zoom)
             # Approved preview: lich at (181,-1), circle at (159,65), size 108.
@@ -232,14 +238,100 @@ class LichRituals:
             cx = self.battle.enemy_x(actor) - 32 * sx
             cy = FLOOR - 72 + (119 - 45 - 171 / 2) * sy
             x, y = self.battle.zoom_point(cx, cy, actor_zoom)
+            contraction = max(0.0, min(1.0,
+                (action.elapsed - (COMPLETE_SECONDS - CONTRACT_SECONDS)) / CONTRACT_SECONDS))
+            size = 1 - .22 * contraction
             sprite.clip_composite_draw(0, 0, sprite.w, sprite.h, 0, '',
                                        round(x * SCALE), round((NATIVE_HEIGHT - y) * SCALE),
-                                       round(108 * sx * actor_zoom * SCALE),
-                                       round(108 * sy * actor_zoom * SCALE))
+                                       round(108 * sx * actor_zoom * SCALE * size),
+                                       round(108 * sy * actor_zoom * SCALE * size))
+            if contraction:
+                # Additive redraw brightens the actual glyph lines, leaving
+                # their transparent interior empty. Restore texture state.
+                previous = ctypes.c_int()
+                alpha = ctypes.c_ubyte()
+                p2d.SDL_GetTextureBlendMode(sprite.texture, ctypes.byref(previous))
+                p2d.SDL_GetTextureAlphaMod(sprite.texture, ctypes.byref(alpha))
+                p2d.SDL_SetTextureBlendMode(sprite.texture, p2d.SDL_BLENDMODE_ADD)
+                p2d.SDL_SetTextureAlphaMod(sprite.texture, round(210 * contraction))
+                try:
+                    sprite.clip_composite_draw(0, 0, sprite.w, sprite.h, 0, '',
+                        round(x * SCALE), round((NATIVE_HEIGHT - y) * SCALE),
+                        round(108 * sx * actor_zoom * SCALE * size),
+                        round(108 * sy * actor_zoom * SCALE * size))
+                finally:
+                    p2d.SDL_SetTextureBlendMode(sprite.texture, previous.value)
+                    p2d.SDL_SetTextureAlphaMod(sprite.texture, alpha.value)
+        self.draw_shatters(zoom)
+
+    def draw_shatters(self, zoom):
+        if not self.shatters:
+            return
+        art = self.battle.field.assets.lich_art
+        sprite = art.ritual_circle_frames[-1]
+        alpha = ctypes.c_ubyte()
+        p2d.SDL_GetTextureAlphaMod(sprite.texture, ctypes.byref(alpha))
+        try:
+            for shatter in self.shatters:
+                progress = shatter.age / SHATTER_SECONDS
+                p2d.SDL_SetTextureAlphaMod(sprite.texture, round(255 * (1 - progress) ** 1.5))
+                sx, sy = art.FRAME_WIDTH * 2 / 128, art.FRAME_HEIGHT * 2 / 171
+                cx = shatter.x - 32 * sx
+                cy = FLOOR - 72 + (119 - 45 - 171 / 2) * sy
+                # Break the approved glyph itself into tiles, not a filled disk.
+                for row in range(8):
+                    for col in range(8):
+                        dx, dy = col * 8 + 4 - 32, row * 8 + 4 - 32
+                        angle = math.atan2(dy, dx)
+                        travel = (28 + (row * 7 + col * 11) % 19) * progress
+                        px = cx + dx * 108 / 64 * sx * .78 + math.cos(angle) * travel
+                        py = cy + dy * 108 / 64 * sy * .78 + math.sin(angle) * travel + 13 * progress ** 2
+                        x, y = self.battle.zoom_point(px, py, zoom)
+                        size = 108 / 8 * .78 * (1 - .35 * progress) * zoom * SCALE
+                        sprite.clip_composite_draw(col * 8, 64 - (row + 1) * 8, 8, 8,
+                            (1 if (row + col) % 2 else -1) * progress * .9, '',
+                            round(x * SCALE), round((NATIVE_HEIGHT - y) * SCALE),
+                            round(size * sx), round(size * sy))
+        finally:
+            p2d.SDL_SetTextureAlphaMod(sprite.texture, alpha.value)
 
     def draw_impact(self, zoom):
         if self.impact_age is None:
             return
         x, y = self.battle.zoom_point(self.battle.player_x + 5, FLOOR - 60, zoom)
-        effect = SimpleNamespace(x=x, y=y, elapsed=self.impact_age, DURATION=LichImpact.DURATION)
-        self.battle.field.assets.lich_art.draw_impact(effect, 0, SCALE, NATIVE_WIDTH)
+        if self.impact_age < LichImpact.DURATION:
+            effect = SimpleNamespace(x=x, y=y, elapsed=self.impact_age, DURATION=LichImpact.DURATION)
+            self.battle.field.assets.lich_art.draw_impact(effect, 0, SCALE, NATIVE_WIDTH)
+        previous = ctypes.c_int()
+        p2d.SDL_GetRenderDrawBlendMode(backend.renderer, ctypes.byref(previous))
+        p2d.SDL_SetRenderDrawBlendMode(backend.renderer, p2d.SDL_BLENDMODE_BLEND)
+        try:
+            progress = min(1.0, self.impact_age / BURST_SECONDS)
+            fading = round(230 * (1 - progress))
+            # An expanding broken ring and sharp chunky rays erupt at the
+            # mercenary's torso at the exact damage frame, without a projectile.
+            for index in range(24):
+                angle = index * math.tau / 24
+                radius = 9 + 42 * (1 - (1 - progress) ** 2)
+                px = self.battle.player_x + 5 + math.cos(angle) * radius
+                py = FLOOR - 60 + math.sin(angle) * radius * .85
+                bx, by = self.battle.zoom_point(round(px / 2) * 2, round(py / 2) * 2, zoom)
+                size = (3 if index % 3 else 5) * zoom
+                drawing.rectangle((bx, by, bx + size, by + size),
+                                  (181, 112, 226, fading), filled=True)
+            for index in range(8):
+                angle = index * math.tau / 8 + .2
+                for step in range(5):
+                    radius = 5 + step * 5 + progress * 20
+                    px = self.battle.player_x + 5 + math.cos(angle) * radius
+                    py = FLOOR - 60 + math.sin(angle) * radius * 1.2
+                    bx, by = self.battle.zoom_point(round(px / 2) * 2, round(py / 2) * 2, zoom)
+                    size = (5 - step * .65) * zoom
+                    color = (237, 199, 255, fading) if step < 2 else (153, 75, 205, fading)
+                    drawing.rectangle((bx, by, bx + size, by + size), color, filled=True)
+            if self.impact_age < .09:
+                size = (12 * (1 - self.impact_age / .09) + 2) * zoom
+                drawing.rectangle((x - size, y - size, x + size, y + size),
+                                  (243, 215, 255, 225), filled=True)
+        finally:
+            p2d.SDL_SetRenderDrawBlendMode(backend.renderer, previous.value)
