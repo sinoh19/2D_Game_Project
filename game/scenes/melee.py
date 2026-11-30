@@ -172,6 +172,8 @@ class MeleeScene:
         }
         self.slime_pose = SimpleNamespace(x=SLIME_HOME_X, y=FLOOR, scale=2, facing=-1, frame=0)
         self.dialogue = FieldDialogue(app)
+        self.tutorial_turn = 0
+        self.tutorial_events = set()
 
     @property
     def player_x(self):
@@ -375,6 +377,7 @@ class MeleeScene:
         self.record(f'{DIRECTIONS[index]} 공격!')
 
     def start_enemy_turn(self):
+        self.tutorial_turn += 1
         self.item_page = False
         self.pointer = None
         if self.enemy_slots[0] is None:
@@ -386,6 +389,7 @@ class MeleeScene:
             healed = min(RETREAT_HEAL, slime.max_hp - slime.hp)
             if healed > 0:
                 slime.hp += healed
+                self.tutorial_events.add('slime_healed')
                 self.record(f'뒤로 물러난 슬라임 HP +{healed}  ({slime.hp}/{slime.max_hp})')
         if (self.prepared_rear is not None and self.prepared_rear is self.enemy_slots[2]
                 and self.enemy_slots[0] is not None

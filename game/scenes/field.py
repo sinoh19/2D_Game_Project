@@ -309,7 +309,7 @@ class FieldScene:
         self.chests.update(dt)
         if self.chests.active is not None:
             return
-        if self.tutorial.update_field():
+        if self.tutorial.update_field(dt):
             return
         self.scenery_time += dt
         self.trap_hit_time = max(0.0, self.trap_hit_time - dt)
