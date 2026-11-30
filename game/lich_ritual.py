@@ -37,13 +37,17 @@ class LichRituals:
         self.tutorial_stage = 'pending'
         self.tutorial_direction = None
 
+    def tutorial_force_guard(self, actor):
+        state = self.states.get(actor)
+        return (actor is self.tutorial_actor and state is not None
+                and state.phase == 'holding'
+                and self.tutorial_stage in ('guarding', 'help_pending'))
+
     def tutorial_attack_chance(self, actor, direction):
         """The guide opens one direction during the first tutorial ritual."""
         state = self.states.get(actor)
         if actor is not self.tutorial_actor or state is None or state.phase != 'holding':
             return None
-        if self.tutorial_stage in ('guarding', 'help_pending'):
-            return 0.0
         if self.tutorial_stage == 'assisted' and direction == self.tutorial_direction:
             return 1.0
         return None

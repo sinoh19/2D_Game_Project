@@ -381,8 +381,10 @@ class MeleeScene:
         self.pointer = None
         self.attack_blocked = not self.debug_critical_pending and index == randrange(len(DIRECTIONS))
         guided_chance = self.rituals.tutorial_attack_chance(self.enemy, index)
-        if guided_chance is not None:
-            self.attack_blocked = guided_chance == 0.0
+        if self.rituals.tutorial_force_guard(self.enemy):
+            self.attack_blocked = True
+        elif guided_chance is not None:
+            self.attack_blocked = False
         self.player_attack_landed = False
         self.player_attack_evaded = False
         self.record(f'{DIRECTIONS[index]} 공격!')
