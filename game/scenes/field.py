@@ -327,6 +327,7 @@ class FieldScene:
             self.lich_impacts[:] = [impact for impact in self.lich_impacts
                                    if impact.update(dt/steps)]
             self.player.step(dt/steps, direction)
+            self.passages.restrict_before_guide()
             self.tutorial_bird.update(dt/steps)
             if self.passages.reached_exit():
                 from game.scenes.stage_end import StageEndScene

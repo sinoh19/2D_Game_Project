@@ -4,6 +4,9 @@ from game import drawing
 from game.config import SCALE, WINDOW_HEIGHT
 from game.items import ITEMS
 
+INTERACTION_DISTANCE = 76
+GUIDE_BLOCK_NOTICE = '문 앞에 무언가가 막고 있는 것 같다.'
+
 
 class LiftGate:
     def __init__(self, spec, opened=False):
@@ -55,11 +58,48 @@ class SidePassages:
 
     def nearby(self):
         player=self.scene.player
-        candidates=[g for g in self.gates if abs(player.x-(g.spec['gateX']+g.spec['gateWidth']/2))<=76
+        candidates=[g for g in self.gates if abs(player.x-(g.spec['gateX']+g.spec['gateWidth']/2))<=INTERACTION_DISTANCE
                     and abs(player.y-g.spec['bottom'])<=24]
         return min(candidates,key=lambda g:abs(player.x-g.spec['gateX'])) if candidates else None
 
+    def guide_blocked_gate(self):
+        guide = getattr(self.scene, 'tutorial_bird', None)
+        if guide is None or guide.state in ('hidden', 'following'):
+            return None
+        gate = min((gate for gate in self.gates if gate.spec.get('requiredKey')
+                    and not gate.spec.get('isExit', False)),
+                   key=lambda gate: gate.spec['gateX'], default=None)
+        return gate if gate is not None and gate.state == 'closed' else None
+
+    def guide_stop_x(self, gate):
+        center = gate.spec['gateX'] + gate.spec['gateWidth'] / 2
+        # Stop the player's leading edge before the normal interaction range.
+        return center - INTERACTION_DISTANCE - self.scene.player.HALF_WIDTH - 1
+
+    def guide_block_notice(self):
+        self.scene.map_notice = GUIDE_BLOCK_NOTICE
+        self.scene.map_notice_time = 2.5
+
+    def restrict_before_guide(self):
+        gate = self.guide_blocked_gate()
+        if gate is None:
+            return
+        player = self.scene.player
+        limit = self.guide_stop_x(gate)
+        if player.x > limit:
+            # Player-only restriction: jumps and dashes cannot bypass it, and
+            # no invisible collider is added to props, monsters or projectiles.
+            player.x = limit
+            player.dash_time = None
+            player.moving = False
+            player.grounded = player.supported()
+            self.guide_block_notice()
+
     def interact(self):
+        blocked = self.guide_blocked_gate()
+        if blocked is not None and self.scene.player.x >= self.guide_stop_x(blocked) - 18:
+            self.guide_block_notice()
+            return True
         gate=self.nearby()
         if gate is None or not self.scene.player.grounded or gate.state!='closed':
             return False
