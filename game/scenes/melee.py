@@ -174,6 +174,7 @@ class MeleeScene:
         self.dialogue = FieldDialogue(app)
         self.tutorial_turn = 0
         self.tutorial_events = set()
+        self.field.tutorial.begin_battle(self)
 
     @property
     def player_x(self):
@@ -360,6 +361,7 @@ class MeleeScene:
     def start_attack(self, index):
         if not self.can_act():
             return
+        self.field.tutorial.battle_action(self, 'first_attack')
         self.selected = index
         self.preview_index = index
         self.attack_frames = self.field.assets.animations['clips']['attack']['frames']
@@ -479,6 +481,7 @@ class MeleeScene:
             else:
                 self.start_attack(index)
         elif self.enemy_elapsed is None:
+            self.field.tutorial.battle_action(self, 'first_defense')
             self.selected = index
             self.preview_index = index
             self.enemy_elapsed = 0.0
@@ -543,6 +546,7 @@ class MeleeScene:
                 self.next_enemy_action()
 
     def update(self, dt):
+        self.field.tutorial.tick(dt)
         if self.dialogue.active:
             self.dialogue.update(dt)
             if self.companion is not None:
@@ -606,6 +610,7 @@ class MeleeScene:
                     self.player.stat_value('strength'), self.player.stat_value('luck'),
                     base_attack=self.player.base_attack, force_critical=force_critical)
                 self.enemy.take_damage(damage)
+                self.field.tutorial.preserve_first_practice(self)
                 if self.enemy.hp == 0 and not self.is_lich:
                     self.death_elapsed = -SlimeArt.HIT_DURATION
                 elif self.enemy.hp == 0:
@@ -1351,5 +1356,7 @@ class MeleeScene:
                   GOLD if highlighted else (76, 75, 86))
             centered(small, (left + right) / 2, (top + bottom) / 2, f'x{speed}')
         draw_hp_bar(small, 20, 22, self.player.hp, self.player.max_hp)
+        if not self.dialogue.active:
+            self.field.tutorial.draw_objective(self)
         if self.dialogue.active:
             self.dialogue.draw()

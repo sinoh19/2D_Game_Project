@@ -290,6 +290,8 @@ class FieldScene:
             self.player.pickup_time = None
 
     def update(self, dt):
+        self.tutorial.tick(dt)
+        self.tutorial.observe_inventory()
         if self.dialogue.active:
             self.dialogue.update(dt)
             if self.dialogue.phase == 'reaction':
@@ -422,3 +424,4 @@ class FieldScene:
             self.inventory.draw()
         if self.status.is_open:
             self.status.draw()
+        self.tutorial.draw_objective()

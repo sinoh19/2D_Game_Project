@@ -4,6 +4,14 @@ import json
 from game.config import ROOT
 from game.enemies import Lich, Slime
 from game.items import KEY, POTION
+from game import drawing
+
+PRACTICE_ACTIONS = {
+    'potion_registered': '물약 등록 완료',
+    'first_attack': '공격 선택 완료',
+    'first_defense': '방어 선택 완료',
+    'first_battle': '첫 전투 완료',
+}
 
 
 class TutorialProgress:
@@ -21,6 +29,9 @@ class TutorialProgress:
         self.wins = set(wins).intersection(('single', 'group', 'lich')) if isinstance(wins, list) and all(isinstance(v, str) for v in wins) else set()
         self.field_pause = 0.0
         self.last_battle_context = None
+        actions = data.get('actions', [])
+        self.actions = {key for key in actions if isinstance(key, str) and key in PRACTICE_ACTIONS} if isinstance(actions, list) else set()
+        self.action_notice = None
 
     @property
     def ready(self):
@@ -29,8 +40,84 @@ class TutorialProgress:
     def save(self):
         if self.enabled:
             self.field.app.storage.write('tutorial-progress.json', {
-                'version': 1, 'scene': self.map_id,
-                'seen': sorted(self.seen), 'wins': sorted(self.wins)})
+                'version': 2, 'scene': self.map_id,
+                'seen': sorted(self.seen), 'wins': sorted(self.wins),
+                'actions': sorted(self.actions)})
+
+    def tick(self, dt):
+        if self.action_notice is not None:
+            label, remaining = self.action_notice
+            remaining -= max(0.0, dt)
+            self.action_notice = (label, remaining) if remaining > 0 else None
+
+    def complete_action(self, key):
+        if not self.ready or key in self.actions:
+            return
+        self.actions.add(key)
+        self.action_notice = (PRACTICE_ACTIONS[key], 2.5)
+        self.save()
+
+    def observe_inventory(self):
+        if self.ready and POTION in self.field.chests.quick_slots:
+            self.complete_action('potion_registered')
+
+    def begin_battle(self, battle):
+        battle.tutorial_first = (self.ready and battle.cause != 'debug'
+                                 and battle.companion is not None
+                                 and isinstance(battle.enemy, Slime) and not battle.reserve
+                                 and 'single' not in self.wins and 'first_battle' not in self.actions)
+        if battle.tutorial_first and battle.enemy.hp <= 0:
+            # A strong field opening must not skip the first attack/guard practice.
+            battle.enemy.hp = 1
+            battle.death_elapsed = None
+
+    def battle_action(self, battle, key):
+        if battle.tutorial_first:
+            self.complete_action(key)
+
+    def preserve_first_practice(self, battle):
+        if battle.tutorial_first and 'first_defense' not in self.actions:
+            battle.enemy.hp = max(1, battle.enemy.hp)
+
+    def objective(self, battle=None):
+        if battle is not None:
+            if not battle.tutorial_first:
+                return None
+            if battle.enemy_direction is not None and 'first_defense' not in self.actions:
+                return '방어 방향 고르기  1 / 2 / 3'
+            if 'first_attack' not in self.actions:
+                return '공격 방향 고르기  1 / 2 / 3'
+            if 'first_defense' not in self.actions:
+                return '공격 후 상대 턴에서 방어해 보기'
+            return '슬라임을 쓰러뜨려 첫 전투 끝내기'
+        field = self.field
+        if ('potion_registered' not in self.actions
+                and (POTION in field.chests.bag or 'potion_register' in self.seen)):
+            return '물약을 주머니에 등록하기  I · 드래그'
+        if 'single' in self.wins or 'first_battle' in self.actions:
+            return None
+        locked = [gate for gate in field.passages.gates if gate.spec.get('requiredKey')]
+        if KEY not in field.chests.bag and any(gate.state == 'closed' for gate in locked):
+            return '상자에서 열쇠와 물약 챙기기  F'
+        if any(gate.state == 'closed' for gate in locked):
+            return '열쇠로 잠긴 문 열기  F'
+        return '앞의 슬라임과 전투하기  C 공격'
+
+    def draw_objective(self, battle=None):
+        if not self.ready or (battle is not None and not battle.tutorial_first):
+            return
+        label = self.objective(battle)
+        complete = self.action_notice is not None
+        if complete:
+            label = self.action_notice[0]
+        if label is None:
+            return
+        color = (159, 214, 166) if complete else (227, 193, 130)
+        drawing.rectangle((340, 8, 630, 42), (18, 19, 26), filled=True)
+        drawing.rectangle((340, 8, 630, 42), (99, 104, 88) if complete else (135, 107, 68))
+        font = self.field.app.resources.compact
+        drawing.text(font, 350, 18, '튜토리얼 · 완료' if complete else '튜토리얼 · 목표', color)
+        drawing.text(font, 350, 33, label, (233, 231, 220))
 
     def show(self, dialogue, key):
         if not self.ready or key in self.seen or dialogue.active:
@@ -147,6 +234,8 @@ class TutorialProgress:
     def battle_won(self, battle):
         if not self.ready or battle.cause == 'debug':
             return
+        if battle.tutorial_first:
+            self.complete_action('first_battle')
         if any(isinstance(actor, Lich) for actor in battle.defeated):
             self.wins.add('lich')
         if any(isinstance(actor, Slime) for actor in battle.defeated):
