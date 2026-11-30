@@ -1171,9 +1171,11 @@ class MeleeScene:
         if self.player.hp == 0:
             return '전투 패배', 'ESC를 눌러 메인으로 이동'
         if self.rituals.busy:
-            if self.rituals.action.kind == 'complete':
-                return '마법진 완성', '강력한 마법 발동 중'
-            return '마법진 연성', '리치가 지팡이를 들어 올린다'
+            if self.rituals.action.kind == 'complete' and self.rituals.action.hit:
+                return '마법 공격', '강력한 마법 발동 중'
+            if self.rituals.action.kind == 'cancel':
+                return '시전 중단', '리치의 집중이 끊겼다'
+            return '집중', '리치가 주문을 외운다'
         if self.enemy_direction is not None:
             probability = (self.enemy_forecast[index] if self.enemy_forecast else 1 / 3)
             return f'{DIRECTIONS[index]} 방어', f'방어 확률 {probability:.1%}'

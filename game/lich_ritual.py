@@ -44,7 +44,7 @@ class LichRituals:
                 return False
             state.remaining = 0
             kind = 'complete'
-            self.battle.record('리치가 두 번째 차례에도 마법진 연성을 이어간다.')
+            self.battle.record('리치가 집중하며 주문을 이어간다.')
         else:
             # First exchange uses the usual projectile attack. The ritual
             # replaces a later action; it never grants an extra enemy action.
@@ -57,7 +57,7 @@ class LichRituals:
                                     hp=actor.hp, completed=False)
             self.states[actor] = state
             kind = 'start'
-            self.battle.record('리치가 지팡이를 들었다. 마법진 연성 1/2 · 피해를 주면 중단')
+            self.battle.record('리치가 지팡이를 들고 집중하기 시작했다.')
         self.battle.active_enemy = actor
         self.battle.enemy_direction = None
         self.battle.enemy_forecast = None
@@ -152,7 +152,7 @@ class LichRituals:
         state = self.states.get(actor)
         if state is None or state.phase == 'lowering':
             return None
-        return f'마법진 연성 {2 - state.remaining}/2 · 피해 시 중단'
+        return '집중'
 
     def draw_circles(self, zoom):
         for actor, state in self.states.items():
@@ -160,31 +160,23 @@ class LichRituals:
                 continue
             if state.phase == 'lowering' and (not state.completed or state.elapsed >= .18):
                 continue
-            progress = .5
-            if state.completed:
-                progress = 1.0
-            elif state.phase == 'raising':
-                progress *= min(1.0, state.elapsed / RAISE_SECONDS)
-            elif state.remaining == 0 and self.action is not None:
-                progress += .5 * min(1.0, self.action.elapsed / COMPLETE_SECONDS)
             actor_zoom = self.battle.render_zoom(actor, zoom)
             cx = self.battle.enemy_x(actor)
-            for index in range(max(1, int(32 * progress))):
-                angle = index * math.tau / 32
+            # The same ring and runes are visible throughout concentration.
+            # Rotation is decorative and never encodes remaining channel turns.
+            rotation = self.battle.idle_elapsed * .25
+            for index in range(32):
+                angle = index * math.tau / 32 + rotation
                 x, y = self.battle.zoom_point(cx + 42 * math.cos(angle),
                                              FLOOR - 8 + 8 * math.sin(angle), actor_zoom)
                 drawing.rectangle((x, y, x + 2 * actor_zoom, y + 2 * actor_zoom),
                                   (173, 114, 208), filled=True)
-            for index in range(int(6 * progress)):
-                angle = index * math.tau / 6
+            for index in range(6):
+                angle = index * math.tau / 6 - rotation
                 x, y = self.battle.zoom_point(cx + 29 * math.cos(angle),
                                              FLOOR - 8 + 4 * math.sin(angle), actor_zoom)
                 drawing.rectangle((x, y - 3 * actor_zoom, x + 3 * actor_zoom, y + 3 * actor_zoom),
                                   (211, 166, 234), filled=True)
-            x, y = self.battle.zoom_point(cx, FLOOR - 153, actor_zoom)
-            font = self.battle.app.resources.compact
-            label = '마법진 완성' if state.completed else f'연성 {2 - state.remaining}/2'
-            drawing.text(font, x - font.measure(label)[0] / 2, y, label, (218, 177, 237))
 
     def draw_impact(self, zoom):
         if self.impact_age is None:
