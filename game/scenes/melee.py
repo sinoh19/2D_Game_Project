@@ -37,11 +37,8 @@ JOIN_SPEED = 240
 RETREAT_HEAL = 4
 REINFORCEMENT_RANGE = 224
 STRIKE_X = 350
-DASH_APPROACH_SECONDS = .28
-RETURN_SECONDS = .28
-BACKHOP_FRAME_SIZE = 56
-BACKHOP_FRAME_COUNT = 9
-BACKHOP_FEET = (53, 53, 53, 53, 52, 53, 52, 53, 53)
+PLAYER_FOCUS_ENTER_SECONDS = .28
+PLAYER_FOCUS_EXIT_SECONDS = .28
 UPPER_ATTACK = 0
 MIDDLE_ATTACK = 1
 LOWER_ATTACK = 2
@@ -55,9 +52,6 @@ SLASH_HIGHLIGHT_SECONDS = .20
 SLASH_ZOOM_FACTOR = .18
 SLASH_ZOOM_FOCUS = (388, 194)
 IMPACT_HIT_STOP = .075
-PLAYER_FOCUS_LEAD = .12
-PLAYER_FOCUS_HOLD = .16
-PLAYER_FOCUS_RELEASE = .26
 PLAYER_FOCUS_ZOOM = .32
 PLAYER_HIT_STOP = .13
 PLAYER_BLOCK_STOP = .10
@@ -169,7 +163,6 @@ class MeleeScene:
         self.hud = p2d.load_image(str(ASSETS / 'ui' / 'pixellab-melee-hud.png'))
         self.switch_icon = p2d.load_image(str(ASSETS / 'ui' / 'battle-switch.png'))
         character_art = ASSETS / 'dungeon' / 'character'
-        self.backhop = p2d.load_image(str(character_art / 'melee-backhop.png'))
         self.slash_highlights = {
             direction: (simplify(p2d.load_image(str(character_art / filename)), block=1, preserve_white=True),
                         pivot)
@@ -364,7 +357,7 @@ class MeleeScene:
         self.attack_frames = self.field.assets.animations['clips']['attack']['frames']
         self.slash_prep_duration = self.attack_frames[SLASH_PREP_FRAMES]['time']
         self.attack_duration = 2 * self.slash_prep_duration + SLASH_HIGHLIGHT_SECONDS
-        self.impact_time = DASH_APPROACH_SECONDS + self.slash_prep_duration
+        self.impact_time = PLAYER_FOCUS_ENTER_SECONDS + self.slash_prep_duration
         self.attack_elapsed = 0.0
         self.player_impact_elapsed = None
         self.player_impact_critical = False
@@ -601,7 +594,7 @@ class MeleeScene:
                 self.hit_stop_left = .18 if self.player_impact_critical else PLAYER_HIT_STOP
             return
 
-        if self.attack_elapsed >= DASH_APPROACH_SECONDS + self.attack_duration + RETURN_SECONDS:
+        if self.attack_elapsed >= PLAYER_FOCUS_ENTER_SECONDS + self.attack_duration + PLAYER_FOCUS_EXIT_SECONDS:
             self.attack_elapsed = None
             if self.enemy.hp == 0:
                 self.record(f'{self.enemy_name}를 쓰러뜨렸다!')
@@ -626,15 +619,14 @@ class MeleeScene:
     def player_focus_strength(self):
         if self.attack_elapsed is None:
             return 0.0
-        elapsed = self.attack_elapsed - self.impact_time
-        if elapsed < -PLAYER_FOCUS_LEAD:
-            return 0.0
-        if elapsed < 0:
-            progress = (elapsed + PLAYER_FOCUS_LEAD) / PLAYER_FOCUS_LEAD
+        elapsed = self.attack_elapsed
+        if elapsed < PLAYER_FOCUS_ENTER_SECONDS:
+            progress = elapsed / PLAYER_FOCUS_ENTER_SECONDS
             return progress * progress * (3 - 2 * progress)
-        if elapsed <= PLAYER_FOCUS_HOLD:
+        release_start = PLAYER_FOCUS_ENTER_SECONDS + self.attack_duration
+        if elapsed <= release_start:
             return 1.0
-        progress = min(1.0, (elapsed - PLAYER_FOCUS_HOLD) / PLAYER_FOCUS_RELEASE)
+        progress = min(1.0, (elapsed - release_start) / PLAYER_FOCUS_EXIT_SECONDS)
         return 1 - progress * progress * (3 - 2 * progress)
 
     def render_zoom(self, actor, zoom):
@@ -805,18 +797,8 @@ class MeleeScene:
         return self.enemy_elapsed is not None and self.hit_stop_left > 0
 
     def player_draw_x(self):
-        elapsed = self.attack_elapsed
-        if elapsed is None:
-            return self.player_x
-        if elapsed < DASH_APPROACH_SECONDS:
-            progress = elapsed / DASH_APPROACH_SECONDS
-            progress = 1 - (1 - progress) ** 2
-            return self.player_x + (STRIKE_X - self.player_x) * progress
-        if elapsed < DASH_APPROACH_SECONDS + self.attack_duration:
-            return STRIKE_X
-        progress = min(1.0, (elapsed - DASH_APPROACH_SECONDS - self.attack_duration) / RETURN_SECONDS)
-        progress = 1 - (1 - progress) ** 2
-        return STRIKE_X + (self.player_x - STRIKE_X) * progress
+        # Presentation-only spacing follows the zoom; the party slot never moves.
+        return self.player_x + (STRIKE_X - self.player_x) * self.player_focus_strength()
 
     def draw_companion(self, zoom=1.0):
         if self.companion is None:
@@ -852,25 +834,13 @@ class MeleeScene:
                 facing = 1 if self.move_to > self.move_from else -1
             else:
                 clip, time, facing = 'idle', self.idle_elapsed, 1
-        elif elapsed < DASH_APPROACH_SECONDS:
-            clip, facing = 'dash', 1
-            time = (self.field.assets.animations['clips']['dash']['duration']
-                    * elapsed / DASH_APPROACH_SECONDS)
-        elif elapsed < DASH_APPROACH_SECONDS + self.attack_duration:
+        elif elapsed < PLAYER_FOCUS_ENTER_SECONDS:
+            clip, time, facing = 'idle', self.idle_elapsed, 1
+        elif elapsed < PLAYER_FOCUS_ENTER_SECONDS + self.attack_duration:
             clip = 'attack'
-            time, facing = self.slash_attack_time(elapsed - DASH_APPROACH_SECONDS), 1
+            time, facing = self.slash_attack_time(elapsed - PLAYER_FOCUS_ENTER_SECONDS), 1
         else:
-            time = elapsed - DASH_APPROACH_SECONDS - self.attack_duration
-            frame = min(BACKHOP_FRAME_COUNT - 1, int(time / RETURN_SECONDS * BACKHOP_FRAME_COUNT))
-            x, y = self.zoom_point(x, FLOOR, zoom)
-            scale = 2 * zoom
-            # Keep facing the enemy and anchor each frame's feet to the floor.
-            self.backhop.clip_draw(frame * BACKHOP_FRAME_SIZE, 0, BACKHOP_FRAME_SIZE, BACKHOP_FRAME_SIZE,
-                                   round(x * SCALE),
-                                   round((NATIVE_HEIGHT - y + (BACKHOP_FEET[frame] - 28) * scale) * SCALE),
-                                   round(BACKHOP_FRAME_SIZE * scale * SCALE),
-                                   round(BACKHOP_FRAME_SIZE * scale * SCALE))
-            return
+            clip, time, facing = 'idle', self.idle_elapsed, 1
         x, y = self.zoom_point(x, FLOOR, zoom)
         if time is None:
             if self.selected != UPPER_ATTACK:
