@@ -302,6 +302,8 @@ class FieldScene:
             elif self.dialogue.phase in ('after', 'guide'):
                 self.tutorial_bird.update(dt)
             return
+        if self.encounter is None and self.tutorial.show_potion_intro():
+            return
         if self.status.is_open:
             self.status.idle_elapsed += max(0.0, dt)
             return
