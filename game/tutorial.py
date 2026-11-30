@@ -138,6 +138,17 @@ class TutorialProgress:
         if not self.ready:
             return False
         self.field_pause = max(0.0, self.field_pause - dt)
+        # Explain ranged hazards before stepping under the last trap before a lich.
+        # This proximity cue takes priority over optional follow-up chatter.
+        living_liches = [lich for lich in field.liches if lich.hp > 0]
+        approach_traps = [trap for trap in field.spike_traps
+                          if any(lich.x > trap.x for lich in living_liches)]
+        trap = max(approach_traps, key=lambda candidate: candidate.x, default=None)
+        if (trap is not None and trap.x - trap.width / 2 - 96 <= field.x
+                <= trap.x + trap.width / 2 + 16
+                and field.y >= trap.start_y - 16):
+            if self.show(field.dialogue, 'lich_projectile'):
+                return True
         if self.field_pause > 0:
             return False
         if self.show(field.dialogue, 'keys'):
@@ -157,13 +168,16 @@ class TutorialProgress:
                 enemy.hp > 0 and abs(enemy.x - field.x) <= 150 for enemy in field.enemies):
             if self.show(field.dialogue, 'first_strike'):
                 return True
-        if field.lich_projectiles and self.show(field.dialogue, 'lich_projectile'):
-            return True
         for lich in field.liches:
             if (lich.hp > 0 and abs(lich.x - field.x) <= Lich.ATTACK_RANGE + 80
                     and abs(lich.y - field.y) <= 72):
                 if self.show(field.dialogue, 'lich_field'):
                     return True
+                # Retain the explanation when a map has no trap, or a save
+                # resumes beyond it, without waiting for an incoming projectile.
+                if (trap is None or field.x > trap.x + trap.width / 2 + 16):
+                    if self.show(field.dialogue, 'lich_projectile'):
+                        return True
                 if abs(lich.x - field.x) <= 100:
                     return self.show(field.dialogue, 'lich_approach')
         return False
