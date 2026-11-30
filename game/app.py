@@ -200,7 +200,7 @@ class App:
                          or self.scene.chests.active is not None)):
                 self.scene.handle_event(event)
                 return
-            if isinstance(self.scene, MeleeScene) and self.scene.item_page:
+            if isinstance(self.scene, MeleeScene) and (self.scene.dialogue.active or self.scene.item_page):
                 self.scene.handle_event(event)
                 return
             if isinstance(self.scene, (FieldScene, MeleeScene, StageEndScene,

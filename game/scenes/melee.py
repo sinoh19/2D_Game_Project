@@ -17,6 +17,7 @@ from game.pixel_style import simplify
 from game.quick_slot_ui import draw_bag_quick_slots
 from game.lighting import WorldDarkness
 from game.battle_allies import RavenCombatant
+from game.field_dialogue import FieldDialogue
 
 DIRECTIONS = ('상단', '중단', '하단')
 COMBAT_POPUP_SECONDS = .85
@@ -170,6 +171,7 @@ class MeleeScene:
             for direction, (filename, pivot) in SLASH_HIGHLIGHTS.items()
         }
         self.slime_pose = SimpleNamespace(x=SLIME_HOME_X, y=FLOOR, scale=2, facing=-1, frame=0)
+        self.dialogue = FieldDialogue(app)
 
     @property
     def player_x(self):
@@ -260,6 +262,7 @@ class MeleeScene:
             self.app.show_title()
             destination = self.app.scene
         else:
+            self.field.tutorial.battle_won(self)
             self.field.resume_after_victory(self.encounter_enemy, self.defeated)
             destination = self.field
         self.fade_to(destination)
@@ -536,6 +539,14 @@ class MeleeScene:
                 self.next_enemy_action()
 
     def update(self, dt):
+        if self.dialogue.active:
+            self.dialogue.update(dt)
+            if self.companion is not None:
+                self.companion.update(max(0.0, dt))
+            return
+        if self.field.tutorial.update_battle(self):
+            self.pointer = None
+            return
         dt = max(0.0, dt) * self.app.battle_speed
         # Camera shake advances during hit stop; combat animation stays frozen.
         if self.player_impact_elapsed is not None:
@@ -984,6 +995,10 @@ class MeleeScene:
             self.start_enemy_turn()
 
     def handle_event(self, event):
+        if self.dialogue.active:
+            self.dialogue.handle_event(event)
+            self.pointer = None
+            return
         if event.type == p2d.SDL_MOUSEMOTION:
             self.pointer = (event.x / SCALE, event.y / SCALE)
         elif (event.type == p2d.SDL_WINDOWEVENT
@@ -1332,3 +1347,5 @@ class MeleeScene:
                   GOLD if highlighted else (76, 75, 86))
             centered(small, (left + right) / 2, (top + bottom) / 2, f'x{speed}')
         draw_hp_bar(small, 20, 22, self.player.hp, self.player.max_hp)
+        if self.dialogue.active:
+            self.dialogue.draw()

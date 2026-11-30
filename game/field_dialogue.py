@@ -103,11 +103,22 @@ class FieldDialogue:
         self.index = 0
         self.progress = 0.0
 
+    def open_lines(self, entries, on_complete=None):
+        """Use the same dialogue window for field and battle guide lessons."""
+        self.pages = self.build_pages(entries)
+        self.index = 0
+        self.progress = 0.0
+        self.active = True
+        self.phase = 'guide'
+        self.held.clear()
+        self.on_complete = None
+        self.on_after_complete = on_complete
+
     def close(self):
         # The chosen awakening must finish before its follow-up conversation.
         if self.phase == 'reaction':
             return
-        callback = self.on_after_complete if self.phase == 'after' else None
+        callback = self.on_after_complete if self.phase in ('after', 'guide') else None
         self.active = False
         self.phase = 'closed'
         self.held.clear()
@@ -117,7 +128,7 @@ class FieldDialogue:
             callback()
 
     def advance(self):
-        if self.phase not in ('intro', 'after'):
+        if self.phase not in ('intro', 'after', 'guide'):
             return
         if self.progress < self.character_count:
             self.progress = float(self.character_count)
@@ -208,6 +219,6 @@ class FieldDialogue:
                              f'{index + 1}. {choice["text"]}',
                              (246, 231, 202) if highlighted else (185, 180, 172))
             drawing.text(self.app.resources.compact, 384, 337, '1 / 2 선택 · 방향키 / SPACE / 클릭', (190, 177, 151))
-        elif self.phase in ('intro', 'after') and self.progress >= self.character_count:
-            label = '대화 끝' if self.phase == 'after' and self.index + 1 == len(self.pages) else '다음'
+        elif self.phase in ('intro', 'after', 'guide') and self.progress >= self.character_count:
+            label = '대화 끝' if self.phase in ('after', 'guide') and self.index + 1 == len(self.pages) else '다음'
             drawing.text(self.app.resources.compact, 390, 337, f'F / SPACE / 클릭  {label}', (190, 177, 151))

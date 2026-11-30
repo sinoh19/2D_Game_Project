@@ -977,38 +977,39 @@
          "name":"\ubaac\uc2a4\ud130",
          "objects":[
                 {
-                 "gid":51,
-                 "height":32,
-                 "id":60,
-                 "name":"\ud29c\ud1a0\ub9ac\uc5bc \uc2ac\ub77c\uc784",
-                 "opacity":1,
-                 "properties":[
-                        {
-                         "name":"direction",
-                         "type":"string",
-                         "value":"left"
-                        }, 
-                        {
-                         "name":"patrolLeft",
-                         "type":"float",
-                         "value":832
-                        }, 
-                        {
-                         "name":"patrolRight",
-                         "type":"float",
-                         "value":992
-                        }, 
-                        {
-                         "name":"speed",
-                         "type":"float",
-                         "value":48
-                        }],
-                 "rotation":0,
-                 "type":"Slime",
-                 "visible":true,
-                 "width":32,
-                 "x":896,
-                 "y":288
+                 "gid": 51,
+                 "height": 32,
+                 "id": 60,
+                 "name": "\ud29c\ud1a0\ub9ac\uc5bc \uc2ac\ub77c\uc784",
+                 "opacity": 1,
+                 "properties": [
+                  {
+                   "name": "direction",
+                   "type": "string",
+                   "value": "left"
+                  },
+                  {
+                   "name": "patrolLeft",
+                   "type": "float",
+                   "value": 1024
+                  },
+                  {
+                   "name": "patrolRight",
+                   "type": "float",
+                   "value": 1056
+                  },
+                  {
+                   "name": "speed",
+                   "type": "float",
+                   "value": 24
+                  }
+                 ],
+                 "rotation": 0,
+                 "type": "Slime",
+                 "visible": true,
+                 "width": 32,
+                 "x": 1024,
+                 "y": 288
                 },
                 {
                  "gid":51,
@@ -1045,72 +1046,109 @@
                  "y":288
                 },
                 {
-                 "gid":51,
-                 "height":32,
-                 "id":159,
-                 "name":"\ud29c\ud1a0\ub9ac\uc5bc \uc2ac\ub77c\uc784 3",
-                 "opacity":1,
-                 "properties":[
-                        {
-                         "name":"direction",
-                         "type":"string",
-                         "value":"left"
-                        },
-                        {
-                         "name":"patrolLeft",
-                         "type":"float",
-                         "value":800
-                        },
-                        {
-                         "name":"patrolRight",
-                         "type":"float",
-                         "value":832
-                        },
-                        {
-                         "name":"speed",
-                         "type":"float",
-                         "value":24
-                        }],
-                 "rotation":0,
-                 "type":"Slime",
-                 "visible":true,
-                 "width":32,
-                 "x":800,
-                 "y":288
+                 "gid": 51,
+                 "height": 32,
+                 "id": 159,
+                 "name": "\ud29c\ud1a0\ub9ac\uc5bc \uc2ac\ub77c\uc784 3",
+                 "opacity": 1,
+                 "properties": [
+                  {
+                   "name": "direction",
+                   "type": "string",
+                   "value": "left"
+                  },
+                  {
+                   "name": "patrolLeft",
+                   "type": "float",
+                   "value": 1056
+                  },
+                  {
+                   "name": "patrolRight",
+                   "type": "float",
+                   "value": 1088
+                  },
+                  {
+                   "name": "speed",
+                   "type": "float",
+                   "value": 24
+                  }
+                 ],
+                 "rotation": 0,
+                 "type": "Slime",
+                 "visible": true,
+                 "width": 32,
+                 "x": 1056,
+                 "y": 288
                 },
                 {
-                 "gid":54,
-                 "height":64,
-                 "id":157,
-                 "name":"\ud29c\ud1a0\ub9ac\uc5bc \ub9ac\uce58",
-                 "opacity":1,
-                 "properties":[
-                        {
-                         "name":"direction",
-                         "type":"string",
-                         "value":"left"
-                        },
-                        {
-                         "name":"patrolLeft",
-                         "type":"float",
-                         "value":1248
-                        },
-                        {
-                         "name":"patrolRight",
-                         "type":"float",
-                         "value":1392
-                        },
-                        {
-                         "name":"speed",
-                         "type":"float",
-                         "value":24
-                        }],
-                 "rotation":0,
-                 "type":"Lich",
-                 "visible":true,
-                 "width":48,
-                 "x":1312,
-                 "y":288
+                 "gid": 51,
+                 "height": 32,
+                 "id": 163,
+                 "name": "\ud29c\ud1a0\ub9ac\uc5bc \uc2ac\ub77c\uc784 \ubb34\ub9ac 3",
+                 "opacity": 1,
+                 "properties": [
+                  {
+                   "name": "direction",
+                   "type": "string",
+                   "value": "left"
+                  },
+                  {
+                   "name": "patrolLeft",
+                   "type": "float",
+                   "value": 1088
+                  },
+                  {
+                   "name": "patrolRight",
+                   "type": "float",
+                   "value": 1120
+                  },
+                  {
+                   "name": "speed",
+                   "type": "float",
+                   "value": 24
+                  }
+                 ],
+                 "rotation": 0,
+                 "type": "Slime",
+                 "visible": true,
+                 "width": 32,
+                 "x": 1088,
+                 "y": 288
+                },
+                {
+                 "gid": 54,
+                 "height": 64,
+                 "id": 157,
+                 "name": "\ud29c\ud1a0\ub9ac\uc5bc \ub9ac\uce58",
+                 "opacity": 1,
+                 "properties": [
+                  {
+                   "name": "direction",
+                   "type": "string",
+                   "value": "left"
+                  },
+                  {
+                   "name": "patrolLeft",
+                   "type": "float",
+                   "value": 1392
+                  },
+                  {
+                   "name": "patrolRight",
+                   "type": "float",
+                   "value": 1424
+                  },
+                  {
+                   "name": "speed",
+                   "type": "float",
+                   "value": 24
+                  }
+                 ],
+                 "rotation": 0,
+                 "type": "Lich",
+                 "visible": true,
+                 "width": 48,
+                 "x": 1376,
+                 "y": 288
                 }],
          "opacity":1,
          "type":"objectgroup",
@@ -1119,7 +1157,7 @@
          "y":0
         }],
  "nextlayerid":18,
- "nextobjectid":163,
+ "nextobjectid":164,
  "orientation":"orthogonal",
  "properties":[
         {

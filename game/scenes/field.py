@@ -18,6 +18,7 @@ from game.terrain import slope_surfaces, inside_slope
 from game.lighting import WorldDarkness
 from game.tutorial_bird import TutorialBird
 from game.field_dialogue import FieldDialogue
+from game.tutorial import TutorialProgress
 
 FIELD_QUICK_SLOTS = tuple((8 + index * 41, 281, 43 + index * 41, 316)
                           for index in range(3))
@@ -71,6 +72,7 @@ class FieldScene:
         self.liches = [Lich(spec) for spec in self.layout.get('liches', [])]
         self.lich_projectiles = []
         self.lich_impacts = []
+        self.tutorial = TutorialProgress(self)
         self.camera_x = round(max(0.0, min(self.width-self.view_width, self.x-self.view_width*0.375)))
 
     @property
@@ -125,6 +127,7 @@ class FieldScene:
         self.passages.save()
         self.chests.save()
         self.tutorial_bird.save()
+        self.tutorial.save()
 
     def resume_after_victory(self, enemy, defeated=None):
         for fallen in (defeated if defeated is not None else (enemy,)):
@@ -294,7 +297,7 @@ class FieldScene:
                 self.tutorial_bird.update(dt)
                 if self.tutorial_bird.state == 'hovering':
                     self.dialogue.start_after_awakening()
-            elif self.dialogue.phase == 'after':
+            elif self.dialogue.phase in ('after', 'guide'):
                 self.tutorial_bird.update(dt)
             return
         if self.status.is_open:
@@ -305,6 +308,8 @@ class FieldScene:
         dt = max(0.0, min(1.0, dt))
         self.chests.update(dt)
         if self.chests.active is not None:
+            return
+        if self.tutorial.update_field():
             return
         self.scenery_time += dt
         self.trap_hit_time = max(0.0, self.trap_hit_time - dt)
