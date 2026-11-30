@@ -56,6 +56,8 @@ PLAYER_FOCUS_ZOOM = .32
 PLAYER_HIT_STOP = .13
 PLAYER_BLOCK_STOP = .10
 ENEMY_FOCUS_DISTANCE = 70
+SLIME_HIGHLIGHT_SECONDS = .40
+SLIME_HIGHLIGHT_SCALE = 1.25
 SLASH_RECOIL_SECONDS = .24
 SLASH_RECOIL_PIXELS = 12
 GOLD = (190, 145, 82)
@@ -760,8 +762,10 @@ class MeleeScene:
             # Hold two distinct poses instead of playing the full attack clip.
             # Damage and hit stop still begin at the original contact time.
             highlighting = (self.enemy_impact_time <= elapsed
-                            < self.enemy_impact_time + SLASH_HIGHLIGHT_SECONDS)
+                            < self.enemy_impact_time + SLIME_HIGHLIGHT_SECONDS)
             attack_elapsed = art.ATTACK_PREP_FRAME / art.ATTACK_FPS
+        if highlighting:
+            pose.scale *= SLIME_HIGHLIGHT_SCALE
         pose.x, pose.y = self.zoom_point(pose.x, pose.y, zoom)
         pose.scale *= zoom
         art.draw(pose, 0, SCALE, NATIVE_WIDTH, hit_elapsed=hit_elapsed,
