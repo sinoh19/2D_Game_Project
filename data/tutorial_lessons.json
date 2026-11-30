@@ -1,4 +1,17 @@
 {
+  "lich_channel_guard": [
+    {"speaker": "해골 새", "text": "지팡이를 들었군. 강한 마법을 준비하고 있어."},
+    {"speaker": "해골 새", "text": "빈틈까지 막았어. 지금은 어느 쪽을 노려도 막힐 거야."}
+  ],
+  "lich_channel_help": [
+    {"speaker": "해골 새", "text": "이대로 두면 마법이 완성되겠군."},
+    {"speaker": "해골 새", "text": "이번 한 번은 도와주지."},
+    {"speaker": "해골 새", "text": "{direction}에 빈틈을 만들었어. 거길 맞히면 집중을 끊을 수 있어."}
+  ],
+  "lich_interrupt_success": [
+    {"speaker": "해골 새", "text": "좋아. 상처를 입히니 집중이 끊겼군."},
+    {"speaker": "해골 새", "text": "다음부턴 스스로 빈틈을 노려. 내 도움은 여기까지야."}
+  ],
   "lich_channel": [
     {"speaker": "해골 새", "text": "지팡이를 들었군. 강한 마법을 준비하는 거야."},
     {"speaker": "해골 새", "text": "완성되기 전에 상처를 입혀. 집중이 흐트러지면 마법진도 사라져."}

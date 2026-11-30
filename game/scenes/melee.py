@@ -380,6 +380,9 @@ class MeleeScene:
         self.hit_stop_left = 0.0
         self.pointer = None
         self.attack_blocked = not self.debug_critical_pending and index == randrange(len(DIRECTIONS))
+        guided_chance = self.rituals.tutorial_attack_chance(self.enemy, index)
+        if guided_chance is not None:
+            self.attack_blocked = guided_chance == 0.0
         self.player_attack_landed = False
         self.player_attack_evaded = False
         self.record(f'{DIRECTIONS[index]} 공격!')
@@ -1160,7 +1163,11 @@ class MeleeScene:
             self.hud_text(x + 1, y + 1, label, 48, (30, 17, 23), center=True, compact=True)
             self.hud_text(x, y, label, 48, (250, 240, 223), center=True, compact=True)
 
-    def attack_hit_chance(self):
+    def attack_hit_chance(self, index=None):
+        index = self.preview_index if index is None else index
+        guided_chance = self.rituals.tutorial_attack_chance(self.enemy, index)
+        if guided_chance is not None:
+            return guided_chance
         if self.player.base_attack == 0:
             return 0.0
         if self.debug_critical_pending:
@@ -1196,7 +1203,7 @@ class MeleeScene:
                 return '아이템 선택', self.item_message or '등록된 아이템이 없습니다'
             item = ITEMS[item_id]
             return item.name, self.item_message or item.description
-        return f'{DIRECTIONS[index]} 공격', f'적중 확률 {self.attack_hit_chance():.1%}'
+        return f'{DIRECTIONS[index]} 공격', f'적중 확률 {self.attack_hit_chance(index):.1%}'
 
     def draw_combat_hud(self):
         ivory = (240, 231, 207)
@@ -1231,6 +1238,15 @@ class MeleeScene:
                 self.hud_text((left + right) / 2, top + 21,
                               f'{self.enemy_forecast[index]:.1%}', right - left - 6,
                               GOLD, center=True, compact=True)
+            elif self.rituals.tutorial_attack_chance(self.enemy, index) is not None:
+                chance = self.attack_hit_chance(index)
+                if chance == 1.0:
+                    drawing.rectangle(bounds, GOLD)
+                self.hud_text((left + right) / 2, top + 10, direction,
+                              right - left - 6, color, center=True, compact=True)
+                self.hud_text((left + right) / 2, top + 21,
+                              f'{chance:.0%}', right - left - 6,
+                              GOLD if chance == 1.0 else muted, center=True, compact=True)
             else:
                 self.hud_text((left + right) / 2, top + 17, direction,
                               right - left - 6, color, center=True)

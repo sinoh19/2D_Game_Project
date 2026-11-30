@@ -33,6 +33,20 @@ class LichRituals:
         self.action = None
         self.impact_age = None
         self.shatters = []
+        self.tutorial_actor = None
+        self.tutorial_stage = 'pending'
+        self.tutorial_direction = None
+
+    def tutorial_attack_chance(self, actor, direction):
+        """The guide opens one direction during the first tutorial ritual."""
+        state = self.states.get(actor)
+        if actor is not self.tutorial_actor or state is None or state.phase != 'holding':
+            return None
+        if self.tutorial_stage in ('guarding', 'help_pending'):
+            return 0.0
+        if self.tutorial_stage == 'assisted':
+            return 1.0 if direction == self.tutorial_direction else 0.0
+        return None
 
     @property
     def busy(self):
@@ -53,8 +67,15 @@ class LichRituals:
         if state is not None:
             if state.phase != 'holding':
                 return False
-            state.remaining = 0
-            kind = 'complete'
+            if actor is self.tutorial_actor and self.tutorial_stage == 'guarding':
+                # One tutorial-only guarded round precedes the final chance.
+                # Other encounters retain their normal two-action ritual.
+                state.remaining = 1
+                self.tutorial_stage = 'help_pending'
+                kind = 'tutorial_hold'
+            else:
+                state.remaining = 0
+                kind = 'complete'
             self.battle.record('리치가 집중하며 주문을 이어간다.')
         else:
             # First exchange uses the usual projectile attack. The ritual
@@ -67,6 +88,10 @@ class LichRituals:
             state = SimpleNamespace(phase='raising', elapsed=0.0, remaining=1,
                                     hp=actor.hp, completed=False)
             self.states[actor] = state
+            if (self.battle.tutorial_lich and self.tutorial_stage == 'pending'
+                    and actor is self.battle.enemy):
+                self.tutorial_actor = actor
+                self.tutorial_stage = 'guarding'
             kind = 'start'
             self.battle.record('리치가 지팡이를 들고 집중하기 시작했다.')
         self.battle.active_enemy = actor
@@ -82,6 +107,10 @@ class LichRituals:
         if state is None or state.phase not in ('raising', 'holding'):
             return
         state.phase, state.elapsed = 'lowering', 0.0
+        if actor is self.tutorial_actor:
+            self.tutorial_stage = 'done'
+            self.tutorial_direction = None
+            self.battle.tutorial_events.add('lich_interrupted')
         self.cooldowns[actor] = 1
         if self.action is not None and self.action.actor is actor:
             self.action.kind, self.action.elapsed = 'cancel', 0.0
@@ -125,6 +154,8 @@ class LichRituals:
                 self.finish_action()
         elif action.kind == 'cancel' and action.elapsed >= LOWER_SECONDS:
             self.finish_action()
+        elif action.kind == 'tutorial_hold' and action.elapsed >= .35:
+            self.finish_action()
         elif action.kind == 'complete':
             if not action.hit and action.elapsed >= COMPLETE_SECONDS:
                 action.hit = True
@@ -137,6 +168,9 @@ class LichRituals:
                 self.battle.hit_stop_left = .18
                 self.impact_age = 0.0
                 self.shatters.append(SimpleNamespace(x=self.battle.enemy_x(actor), age=0.0))
+                if actor is self.tutorial_actor:
+                    self.tutorial_stage = 'done'
+                    self.tutorial_direction = None
                 if state is not None:
                     state.phase, state.elapsed = 'lowering', 0.0
                     state.completed = True

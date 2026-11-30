@@ -1,5 +1,6 @@
 """Once-per-run guide lessons driven by real field and battle events."""
 import json
+from random import randrange
 
 from game.config import ROOT
 from game.enemies import Lich, Slime
@@ -72,6 +73,9 @@ class TutorialProgress:
             self.complete_action('potion_registered')
 
     def begin_battle(self, battle):
+        battle.tutorial_lich = (self.ready and battle.cause != 'debug'
+                               and battle.companion is not None and 'lich' not in self.wins
+                               and any(isinstance(actor, Lich) for actor in [battle.enemy, *battle.reserve]))
         battle.tutorial_first = (self.ready and battle.cause != 'debug'
                                  and battle.companion is not None
                                  and isinstance(battle.enemy, Slime) and not battle.reserve
@@ -79,6 +83,9 @@ class TutorialProgress:
         if battle.tutorial_first and battle.enemy.hp <= 0:
             # A strong field opening must not skip the first attack/guard practice.
             battle.enemy.hp = 1
+            battle.death_elapsed = None
+        if battle.tutorial_lich and isinstance(battle.enemy, Lich) and battle.enemy.hp < 2:
+            battle.enemy.hp = 2
             battle.death_elapsed = None
 
     def battle_action(self, battle, key):
@@ -88,6 +95,12 @@ class TutorialProgress:
     def preserve_first_practice(self, battle):
         if battle.tutorial_first and 'first_defense' not in self.actions:
             battle.enemy.hp = max(1, battle.enemy.hp)
+        if (battle.tutorial_lich and isinstance(battle.enemy, Lich)
+                and battle.rituals.tutorial_stage != 'done'):
+            # Keep one real point of HP available for the assisted interrupt,
+            # even if opening damage would otherwise leave the lich at 1 HP.
+            minimum = 1 if battle.rituals.tutorial_stage == 'assisted' else 2
+            battle.enemy.hp = max(minimum, battle.enemy.hp)
 
     def objective(self, battle=None):
         if battle is not None:
@@ -193,7 +206,36 @@ class TutorialProgress:
                 return True
             return False
 
-        if battle.rituals.charging and explain('lich_channel'):
+        rituals = battle.rituals
+        if (battle.tutorial_lich and rituals.tutorial_stage == 'help_pending'
+                and battle.enemy_direction is None and not battle.pending_enemy_actions):
+            direction = randrange(3)
+            names = ('상단', '중단', '하단')
+            entries = [dict(entry, text=entry['text'].replace('{direction}', names[direction]))
+                       for entry in self.lessons['lich_channel_help']]
+
+            def help_player():
+                state = rituals.states.get(rituals.tutorial_actor)
+                if state is not None and state.phase == 'holding':
+                    rituals.tutorial_direction = direction
+                    rituals.tutorial_stage = 'assisted'
+                    battle.item_page = False
+                    battle.preview_index = direction
+                self.seen.add('lich_channel_help')
+                self.save()
+
+            self.field.keys.clear()
+            self.field.player.moving = False
+            battle.dialogue.open_lines(entries, help_player)
+            self.last_battle_context = context
+            return True
+        if ('lich_interrupted' in battle.tutorial_events
+                and explain('lich_interrupt_success')):
+            return True
+        if (battle.tutorial_lich and rituals.tutorial_stage == 'guarding'
+                and battle.enemy_direction is None and explain('lich_channel_guard')):
+            return True
+        if not battle.tutorial_lich and battle.rituals.charging and explain('lich_channel'):
             return True
         if battle.item_page:
             return explain('battle_items')
