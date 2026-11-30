@@ -420,6 +420,11 @@ class LichArt:
                                         sorted((folder / 'projectile_source_frames').glob('frame-*.png'))]
         self.melee_ritual_frames = [p2d.load_image(str(path)) for path in
                                    sorted((folder / 'ritual_source_frames').glob('frame-*.png'))]
+        self.ritual_circle_frames = [p2d.load_image(str(path)) for path in
+                                     sorted((folder / 'ritual_circle_frames').glob('frame-*.png'))]
+        if (len(self.ritual_circle_frames) != 17
+                or any((frame.w, frame.h) != (64, 64) for frame in self.ritual_circle_frames)):
+            raise ValueError('리치 마법진 애니메이션 프레임 크기 또는 수가 잘못되었습니다.')
         if (len(self.melee_ritual_frames) != 13
                 or any((frame.w, frame.h) != (128, 224) for frame in self.melee_ritual_frames)):
             raise ValueError('리치 연성 애니메이션 프레임 크기 또는 수가 잘못되었습니다.')

@@ -8,11 +8,14 @@ from pico2d import pico2d as backend
 
 from game import drawing
 from game.enemies import Lich, LichImpact
-from game.config import SCALE, NATIVE_WIDTH
+from game.config import SCALE, NATIVE_WIDTH, NATIVE_HEIGHT
 
 RITUAL_DAMAGE = 30
 RAISE_SECONDS = .70
-COMPLETE_SECONDS = .65
+CIRCLE_FRAME_SECONDS = .10
+CIRCLE_FRAME_COUNT = 17
+CIRCLE_HOLD_SECONDS = .50
+COMPLETE_SECONDS = CIRCLE_FRAME_COUNT * CIRCLE_FRAME_SECONDS + CIRCLE_HOLD_SECONDS
 LOWER_SECONDS = .40
 FLOOR = 245
 
@@ -200,28 +203,33 @@ class LichRituals:
             p2d.SDL_SetRenderDrawBlendMode(backend.renderer, previous.value)
 
     def draw_circles(self, zoom):
+        art = self.battle.field.assets.lich_art
         for actor, state in self.states.items():
             if actor.hp <= 0:
                 continue
-            if state.phase == 'lowering' and (not state.completed or state.elapsed >= .18):
+            action = self.action
+            completing = (action is not None and action.actor is actor
+                          and action.kind == 'complete' and not action.hit
+                          and state.phase == 'holding')
+            if not completing and not (state.completed and state.phase == 'lowering'
+                                        and state.elapsed < .18):
                 continue
+            frame = (min(CIRCLE_FRAME_COUNT - 1, int(action.elapsed / CIRCLE_FRAME_SECONDS))
+                     if completing else CIRCLE_FRAME_COUNT - 1)
+            sprite = art.ritual_circle_frames[frame]
             actor_zoom = self.battle.render_zoom(actor, zoom)
-            cx = self.battle.enemy_x(actor)
-            # The same ring and runes are visible throughout concentration.
-            # Rotation is decorative and never encodes remaining channel turns.
-            rotation = self.battle.idle_elapsed * .25
-            for index in range(32):
-                angle = index * math.tau / 32 + rotation
-                x, y = self.battle.zoom_point(cx + 42 * math.cos(angle),
-                                             FLOOR - 8 + 8 * math.sin(angle), actor_zoom)
-                drawing.rectangle((x, y, x + 2 * actor_zoom, y + 2 * actor_zoom),
-                                  (173, 114, 208), filled=True)
-            for index in range(6):
-                angle = index * math.tau / 6 - rotation
-                x, y = self.battle.zoom_point(cx + 29 * math.cos(angle),
-                                             FLOOR - 8 + 4 * math.sin(angle), actor_zoom)
-                drawing.rectangle((x, y - 3 * actor_zoom, x + 3 * actor_zoom, y + 3 * actor_zoom),
-                                  (211, 166, 234), filled=True)
+            # Approved preview: lich at (181,-1), circle at (159,65), size 108.
+            # Match its offset against the padded 128x224 ritual source, using
+            # exactly the same body scale and floor anchor as draw_lich.
+            sx = art.FRAME_WIDTH * 2 / 128
+            sy = art.FRAME_HEIGHT * 2 / 171
+            cx = self.battle.enemy_x(actor) - 32 * sx
+            cy = FLOOR - 72 + (119 - 45 - 171 / 2) * sy
+            x, y = self.battle.zoom_point(cx, cy, actor_zoom)
+            sprite.clip_composite_draw(0, 0, sprite.w, sprite.h, 0, '',
+                                       round(x * SCALE), round((NATIVE_HEIGHT - y) * SCALE),
+                                       round(108 * sx * actor_zoom * SCALE),
+                                       round(108 * sy * actor_zoom * SCALE))
 
     def draw_impact(self, zoom):
         if self.impact_age is None:
