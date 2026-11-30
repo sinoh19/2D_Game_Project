@@ -27,6 +27,7 @@ FLOOR = 245
 HUD_TOP = 264
 HOME_X = 215
 PLAYER_SLOTS = (125, 170, HOME_X)
+COMPANION_SLOT = 1
 ENEMY_SLOTS = (425, 485, 545)
 MOVE_SECONDS = .28
 ENEMY_STEP_SECONDS = .42
@@ -102,6 +103,10 @@ class MeleeScene:
         self.active_enemy = None
         self.enemy_slots = [enemy, None, None]
         self.player_slot = 2
+        guide = field.tutorial_bird
+        self.companion = guide if guide.state == 'following' else None
+        # Slot occupancy is separate from turn order: the guide has no action.
+        self.ally_slots = [None, self.companion, self.player]
         self.move_elapsed = None
         self.move_from = HOME_X
         self.move_to = HOME_X
@@ -220,8 +225,13 @@ class MeleeScene:
         target = max(0, min(2, self.player_slot + step))
         if target == self.player_slot:
             return
+        if self.ally_slots[target] is not None:
+            self.record('해골 새가 있는 칸으로는 이동할 수 없습니다.')
+            return
         self.move_from = PLAYER_SLOTS[self.player_slot]
         self.move_to = PLAYER_SLOTS[target]
+        self.ally_slots[self.player_slot] = None
+        self.ally_slots[target] = self.player
         self.player_slot = target
         self.move_elapsed = 0.0
         self.record(f'용병 {target + 1}번 칸으로 이동')
@@ -735,6 +745,21 @@ class MeleeScene:
         progress = 1 - (1 - progress) ** 2
         return STRIKE_X + (self.player_x - STRIKE_X) * progress
 
+    def draw_companion(self, zoom=1.0):
+        if self.companion is None:
+            return
+        guide = self.companion
+        frame = int(self.idle_elapsed * guide.FPS) % guide.FLY_FRAMES
+        sheet = guide.fly_sheet
+        x, y = self.zoom_point(PLAYER_SLOTS[COMPANION_SLOT], FLOOR - 54, zoom)
+        size = guide.FRAME_SIZE * guide.DRAW_SCALE * 2 * zoom
+        sheet.clip_composite_draw(
+            (frame % guide.FLY_COLUMNS) * guide.FRAME_SIZE,
+            sheet.h - (frame // guide.FLY_COLUMNS + 1) * guide.FRAME_SIZE,
+            guide.FRAME_SIZE, guide.FRAME_SIZE, 0, '',
+            round(x * SCALE), round((NATIVE_HEIGHT - y) * SCALE),
+            round(size * SCALE), round(size * SCALE))
+
     def draw_mercenary(self, zoom=1.0):
         if (self.enemy_elapsed is not None and self.enemy_elapsed >= self.enemy_impact_time
                 and not self.enemy_attack_evaded):
@@ -1041,6 +1066,7 @@ class MeleeScene:
                   else self.slash_impact_strength())
         if impact:
             drawing.black_overlay(.38 * impact)
+        self.draw_companion(zoom)
         if self.attack_elapsed is not None:
             self.draw_enemies(zoom)
             self.draw_mercenary(zoom)
@@ -1048,6 +1074,8 @@ class MeleeScene:
             self.draw_mercenary(zoom)
             self.draw_enemies(zoom)
         lights = [(self.player_draw_x(), FLOOR - 55, 180, 148)]
+        if self.companion is not None:
+            lights.append((PLAYER_SLOTS[COMPANION_SLOT], FLOOR - 54, 100, 120))
         lights.extend((self.actor_x(actor), FLOOR - 45, 155, 148)
                       for actor in self.enemy_slots if actor is not None)
         sources = []
