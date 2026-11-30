@@ -293,7 +293,9 @@ class FieldScene:
                 # Only the chosen statue event runs while the field is paused.
                 self.tutorial_bird.update(dt)
                 if self.tutorial_bird.state == 'following':
-                    self.dialogue.close()
+                    self.dialogue.start_after_awakening()
+            elif self.dialogue.phase == 'after':
+                self.tutorial_bird.update(dt)
             return
         if self.status.is_open:
             self.status.idle_elapsed += max(0.0, dt)

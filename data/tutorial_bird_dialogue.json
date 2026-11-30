@@ -4,5 +4,14 @@
     {"text": "새를 만진다.", "action": "awaken"},
     {"text": "만지지 않는다.", "action": "cancel"}
   ],
-  "reaction": {"speaker": "", "text": "석상이 떨리기 시작한다."}
+  "reaction": {"speaker": "", "text": "석상이 떨리기 시작한다."},
+  "afterAwakening": [
+    {"speaker": "해골 새", "text": "…누가 내 잠을 깨운 거지?"},
+    {"speaker": "용병", "text": "석상인 줄 알았는데."},
+    {"speaker": "해골 새", "text": "석상이면 함부로 만져도 되나?"},
+    {"speaker": "해골 새", "text": "…뭐, 덕분에 눈은 떴군. 넌 이곳이 처음인가?"},
+    {"speaker": "용병", "text": "나가는 길을 찾고 있어."},
+    {"speaker": "해골 새", "text": "그럼 저 상자부터 살펴봐. 잠긴 문을 지나려면 열쇠가 필요할 테니."},
+    {"speaker": "해골 새", "text": "나도 따라가지. 다시 돌처럼 앉아 있는 건 지겨워서 말이야."}
+  ]
 }

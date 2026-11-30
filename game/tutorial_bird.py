@@ -24,11 +24,14 @@ class TutorialBird:
     FOLLOW_DISTANCE = 30
     FOLLOW_HEIGHT = 58
     FOLLOW_RATE = 7
+    JOIN_RATE = 2.5
+    JOIN_SECONDS = 1.6
 
     def __init__(self, field):
         self.field = field
         self.map_id = field.layout.get('mapId', 'dungeon_01')
         self.elapsed = 0.0
+        self.join_elapsed = self.JOIN_SECONDS
         spec = field.layout.get('tutorialBird')
         self.state = 'hidden'
         if spec is None:
@@ -57,6 +60,7 @@ class TutorialBird:
             self.state = 'following'
             self.x, self.y = self.target()
             self.facing = self.field.player.facing
+            self.join_elapsed = self.JOIN_SECONDS
         else:
             self.x = self.home_x
             # Anchor the visible bone toes after the block treatment, ignoring
@@ -103,13 +107,17 @@ class TutorialBird:
             if self.elapsed >= self.WAKE_FRAMES / self.WAKE_FPS:
                 self.state = 'following'
                 self.elapsed = 0.0
+                self.join_elapsed = 0.0
             return
         target_x, target_y = self.target()
         self.facing = self.field.player.facing
         if math.hypot(target_x - self.x, target_y - self.y) > 160:
             self.reset()
             return
-        blend = 1 - math.exp(-self.FOLLOW_RATE * dt)
+        # Only the initial approach is slower; regular following stays responsive.
+        self.join_elapsed = min(self.JOIN_SECONDS, self.join_elapsed + dt)
+        rate = self.JOIN_RATE if self.join_elapsed < self.JOIN_SECONDS else self.FOLLOW_RATE
+        blend = 1 - math.exp(-rate * dt)
         self.x += (target_x - self.x) * blend
         self.y += (target_y - self.y) * blend
 

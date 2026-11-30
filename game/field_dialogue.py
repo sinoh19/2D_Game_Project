@@ -18,17 +18,9 @@ class FieldDialogue:
         script = ROOT / 'data' / 'tutorial_bird_dialogue.json'
         data = json.loads(script.read_text(encoding='utf-8-sig'))
         entries = data.get('intro') if isinstance(data, dict) else None
-        if not isinstance(entries, list) or not entries:
-            raise ValueError('해골 새 대사 파일에는 하나 이상의 대사가 필요합니다.')
-        self.pages = []
-        for entry in entries:
-            if (not isinstance(entry, dict) or not all(
-                    isinstance(entry.get(key), str) and entry[key].strip()
-                    for key in ('speaker', 'text'))):
-                raise ValueError('해골 새 대사는 speaker와 text 문자열로 지정하세요.')
-            rows = self.wrap(entry['text'])
-            for start in range(0, len(rows), self.ROWS_PER_PAGE):
-                self.pages.append((entry['speaker'], rows[start:start + self.ROWS_PER_PAGE]))
+        self.intro_pages = self.build_pages(entries)
+        self.after_pages = self.build_pages(data.get('afterAwakening'))
+        self.pages = self.intro_pages
         self.choices = data.get('choices')
         if (not isinstance(self.choices, list) or len(self.choices) != 2
                 or any(not isinstance(choice, dict)
@@ -50,6 +42,20 @@ class FieldDialogue:
         self.progress = 0.0
         self.held = set()
         self.on_complete = None
+
+    def build_pages(self, entries):
+        if not isinstance(entries, list) or not entries:
+            raise ValueError('해골 새 대사 파일에는 하나 이상의 대사가 필요합니다.')
+        pages = []
+        for entry in entries:
+            if (not isinstance(entry, dict) or not all(
+                    isinstance(entry.get(key), str) and entry[key].strip()
+                    for key in ('speaker', 'text'))):
+                raise ValueError('해골 새 대사는 speaker와 text 문자열로 지정하세요.')
+            rows = self.wrap(entry['text'])
+            for start in range(0, len(rows), self.ROWS_PER_PAGE):
+                pages.append((entry['speaker'], rows[start:start + self.ROWS_PER_PAGE]))
+        return pages
 
     def wrap(self, text):
         rows = []
@@ -79,6 +85,7 @@ class FieldDialogue:
         return sum(len(row) for row in self.current_page[1])
 
     def open(self, on_complete):
+        self.pages = self.intro_pages
         self.index = 0
         self.progress = 0.0
         self.active = True
@@ -88,6 +95,12 @@ class FieldDialogue:
         # The opening F press must be released before it advances dialogue.
         self.held = {p2d.SDLK_f}
 
+    def start_after_awakening(self):
+        self.pages = self.after_pages
+        self.phase = 'after'
+        self.index = 0
+        self.progress = 0.0
+
     def close(self):
         self.active = False
         self.phase = 'closed'
@@ -95,15 +108,17 @@ class FieldDialogue:
         self.on_complete = None
 
     def advance(self):
-        if self.phase != 'intro':
+        if self.phase not in ('intro', 'after'):
             return
         if self.progress < self.character_count:
             self.progress = float(self.character_count)
         elif self.index + 1 < len(self.pages):
             self.index += 1
             self.progress = 0.0
-        else:
+        elif self.phase == 'intro':
             self.phase = 'choices'
+        else:
+            self.close()
 
     def choose(self, index):
         if self.phase != 'choices':
@@ -184,5 +199,6 @@ class FieldDialogue:
                              f'{index + 1}. {choice["text"]}',
                              (246, 231, 202) if highlighted else (185, 180, 172))
             drawing.text(self.app.resources.compact, 384, 337, '1 / 2 선택 · 방향키 / SPACE / 클릭', (190, 177, 151))
-        elif self.phase == 'intro' and self.progress >= self.character_count:
-            drawing.text(self.app.resources.compact, 390, 337, 'F / SPACE / 클릭  다음', (190, 177, 151))
+        elif self.phase in ('intro', 'after') and self.progress >= self.character_count:
+            label = '대화 끝' if self.phase == 'after' and self.index + 1 == len(self.pages) else '다음'
+            drawing.text(self.app.resources.compact, 390, 337, f'F / SPACE / 클릭  {label}', (190, 177, 151))
