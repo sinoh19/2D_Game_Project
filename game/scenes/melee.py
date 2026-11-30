@@ -56,10 +56,8 @@ PLAYER_FOCUS_ZOOM = .32
 PLAYER_HIT_STOP = .13
 PLAYER_BLOCK_STOP = .10
 ENEMY_FOCUS_DISTANCE = 70
-SLIME_HIGHLIGHT_SCALE = 2.4
 SLIME_HIGHLIGHT_ANGLE = .26  # Lean toward the player by approximately 15 degrees.
 SLIME_JUMP_HEIGHT = 46
-SLIME_AIR_SCALE = 1.6
 SLASH_RECOIL_SECONDS = .24
 SLASH_RECOIL_PIXELS = 12
 GOLD = (190, 145, 82)
@@ -703,22 +701,22 @@ class MeleeScene:
             jump = 1 - (1 - jump) ** 2
             return SimpleNamespace(x=home_x + (apex_x - home_x) * jump,
                                    y=FLOOR - SLIME_JUMP_HEIGHT * jump,
-                                   scale=1 + (SLIME_AIR_SCALE - 1) * jump,
+                                   scale=1.0,
                                    angle=0.0, frame=0)
         if elapsed < self.enemy_impact_time:
             fall = min(1.0, (elapsed - actor.melee_prep_time) / actor.melee_dive_time)
             fall *= fall
             return SimpleNamespace(x=apex_x + (landing_x - apex_x) * fall,
                                    y=FLOOR - SLIME_JUMP_HEIGHT * (1 - fall),
-                                   scale=SLIME_AIR_SCALE + (SLIME_HIGHLIGHT_SCALE - SLIME_AIR_SCALE) * fall,
+                                   scale=1.0,
                                    angle=SLIME_HIGHLIGHT_ANGLE * fall, frame=1)
         if elapsed < release_start:
-            return SimpleNamespace(x=landing_x, y=FLOOR, scale=SLIME_HIGHLIGHT_SCALE,
+            return SimpleNamespace(x=landing_x, y=FLOOR, scale=1.0,
                                    angle=SLIME_HIGHLIGHT_ANGLE, frame=1)
         progress = min(1.0, (elapsed - release_start) / actor.melee_return_time)
         smooth = progress * progress * (3 - 2 * progress)
         return SimpleNamespace(x=landing_x + (home_x - landing_x) * smooth, y=FLOOR,
-                               scale=SLIME_HIGHLIGHT_SCALE + (1 - SLIME_HIGHLIGHT_SCALE) * smooth,
+                               scale=1.0,
                                angle=SLIME_HIGHLIGHT_ANGLE * (1 - smooth),
                                frame=2 if progress < .65 else 0)
 
