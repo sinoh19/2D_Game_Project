@@ -44,8 +44,8 @@ class LichRituals:
             return None
         if self.tutorial_stage in ('guarding', 'help_pending'):
             return 0.0
-        if self.tutorial_stage == 'assisted':
-            return 1.0 if direction == self.tutorial_direction else 0.0
+        if self.tutorial_stage == 'assisted' and direction == self.tutorial_direction:
+            return 1.0
         return None
 
     @property
