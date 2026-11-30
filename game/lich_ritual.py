@@ -149,7 +149,7 @@ class LichRituals:
         if state.phase == 'raising':
             return min(6, int(state.elapsed / RAISE_SECONDS * 7))
         if state.phase == 'holding':
-            return 6 + int(state.elapsed * 6) % 3
+            return 6
         return min(12, 9 + int(state.elapsed / LOWER_SECONDS * 4))
 
     def status(self, actor):
