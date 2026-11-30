@@ -756,19 +756,12 @@ class MeleeScene:
         if casting:
             elapsed = self.enemy_elapsed
             pose.x = self.enemy_draw_x(actor)
-            end = self.enemy_attack_duration - PLAYER_FOCUS_EXIT_SECONDS
-            if PLAYER_FOCUS_ENTER_SECONDS <= elapsed < end:
-                # The existing contact time still applies damage once. Retiming
-                # the attack frames aligns the striking pose with that contact.
-                contact_pose = min(art.ATTACK_DURATION, art.ATTACK_CONTACT_FRAME / art.ATTACK_FPS)
-                if elapsed <= self.enemy_impact_time:
-                    progress = ((elapsed - PLAYER_FOCUS_ENTER_SECONDS)
-                                / max(.001, self.enemy_impact_time - PLAYER_FOCUS_ENTER_SECONDS))
-                    attack_elapsed = contact_pose * progress
-                else:
-                    progress = ((elapsed - self.enemy_impact_time)
-                                / max(.001, end - self.enemy_impact_time))
-                    attack_elapsed = contact_pose + (art.ATTACK_DURATION - contact_pose) * progress
+            # Hold two distinct poses instead of playing the full attack clip.
+            # Damage and hit stop still begin at the original contact time.
+            highlighting = (self.enemy_impact_time <= elapsed
+                            < self.enemy_impact_time + SLASH_HIGHLIGHT_SECONDS)
+            frame = art.ATTACK_CONTACT_FRAME if highlighting else art.ATTACK_PREP_FRAME
+            attack_elapsed = frame / art.ATTACK_FPS
         pose.x, pose.y = self.zoom_point(pose.x, pose.y, zoom)
         pose.scale *= zoom
         art.draw(pose, 0, SCALE, NATIVE_WIDTH, hit_elapsed=hit_elapsed,

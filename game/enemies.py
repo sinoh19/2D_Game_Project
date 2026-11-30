@@ -93,6 +93,7 @@ class Slime(Vitals):
 class SlimeArt:
     ATTACK_FPS = 16
     ATTACK_FRAMES = 9
+    ATTACK_PREP_FRAME = 0
     ATTACK_CONTACT_FRAME = 6
     ATTACK_DURATION = ATTACK_FRAMES / ATTACK_FPS
     HIT_FPS = 12
