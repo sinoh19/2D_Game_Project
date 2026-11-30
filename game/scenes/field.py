@@ -333,7 +333,7 @@ class FieldScene:
             self.tutorial_bird.update(dt/steps)
             if self.passages.reached_exit():
                 from game.scenes.stage_end import StageEndScene
-                self.app.scene = StageEndScene(self.app)
+                self.app.scene = StageEndScene(self.app, self)
                 return
             for trap in self.spike_traps:
                 if trap.update(dt/steps, self.player):

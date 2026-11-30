@@ -33,6 +33,7 @@ class TutorialProgress:
         self.seen = {key for key in seen if isinstance(key, str) and key in self.lessons} if isinstance(seen, list) else set()
         wins = data.get('wins', [])
         self.wins = set(wins).intersection(('single', 'group', 'lich')) if isinstance(wins, list) and all(isinstance(v, str) for v in wins) else set()
+        self.completed = data.get('completed') is True and 'lich' in self.wins
         self.field_pause = 0.0
         self.last_battle_context = None
         actions = data.get('actions', [])
@@ -51,9 +52,18 @@ class TutorialProgress:
     def save(self):
         if self.enabled:
             self.field.app.storage.write('tutorial-progress.json', {
-                'version': 2, 'scene': self.map_id,
+                'version': 3, 'scene': self.map_id, 'completed': self.completed,
                 'seen': sorted(self.seen), 'wins': sorted(self.wins),
                 'actions': sorted(self.actions)})
+
+    @property
+    def can_finish(self):
+        return self.enabled and 'lich' in self.wins and 'after_lich' in self.seen
+
+    def finish(self):
+        if self.can_finish:
+            self.completed = True
+            self.save()
 
     def tick(self, dt):
         if self.action_notice is not None:
@@ -114,6 +124,10 @@ class TutorialProgress:
                 return '공격 후 상대 턴에서 방어해 보기'
             return '슬라임을 쓰러뜨려 첫 전투 끝내기'
         field = self.field
+        if self.completed:
+            return None
+        if 'lich' in self.wins and 'after_lich' in self.seen:
+            return '출구를 지나 다음 여정으로  F 문 열기'
         if ('potion_registered' not in self.actions
                 and (POTION in field.chests.bag or 'potion_register' in self.seen)):
             return '물약을 주머니에 등록하기  I · 드래그'
@@ -167,6 +181,8 @@ class TutorialProgress:
         field = self.field
         if not self.ready:
             return False
+        if 'lich' in self.wins and self.show(field.dialogue, 'after_lich'):
+            return True
         # Owning a potion and having the guide are the only intro conditions.
         # Do not delay it behind door distance, other lessons or field pauses.
         if self.show_potion_intro():
