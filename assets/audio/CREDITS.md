@@ -1,0 +1,35 @@
+# Audio sources
+
+All bundled source recordings are released under CC0 1.0. No paid or restricted library is included. Original download pages were checked on 2026-12-01.
+
+| Author | Original collection | License | Used for |
+| --- | --- | --- | --- |
+| Kenney Vleugels / Kenney.nl | [50 RPG Sound Effects](https://opengameart.org/content/50-rpg-sound-effects), [official RPG Audio](https://kenney.nl/assets/rpg-audio) | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) | Footsteps, blade swish, cloth/dash, body hit, chest, inventory, page turn, quiet interface click |
+| rubberduck | [100 CC0 metal and wood SFX](https://opengameart.org/content/100-cc0-metal-and-wood-sfx) | CC0 | Heavy gate, metal guard, slam, statue cracking |
+| JaggedStone | [Magic Spell SFX](https://opengameart.org/content/magic-spell-sfx) | CC0 | Lich projectile, concentration, interruption, ritual burst, item use, completion |
+| yd | [Dungeon Ambience](https://opengameart.org/content/dungeon-ambience) | CC0 | Field music: `dungeon002_0.ogg`, bundled as `dungeon.ogg` |
+| Paul Wortmann | [Dark Cavern Ambient](https://opengameart.org/content/dark-cavern-ambient) | CC0 | Battle ambience: continuous-loop `dark_cavern_ambient_002.ogg`, bundled as `battle.ogg` |
+
+## Adaptation
+
+Music OGG files are unmodified. SFX are edited for the game's darker mix: mono PCM16 at 44.1 kHz, silence trimmed, pitch lowered, treble softened, normalized to 0.82 peak with short entrance/exit fades. Layered cues combine only the above CC0 recordings.
+
+| Cue | Source files |
+| --- | --- |
+| step0 / step1 | Kenney `footstep00.ogg` / `footstep01.ogg` |
+| swing / dash | Kenney `knifeSlice.ogg` / `cloth2.ogg` |
+| hit | Kenney `chop.ogg` + rubberduck `metal_hit_02.ogg` |
+| guard | rubberduck `metal_hit_01.ogg` |
+| slam | rubberduck `metal_slam_01.ogg` + Kenney `chop.ogg` |
+| cast / spell_hit | JaggedStone `magical_1_0.ogg` / `magical_6_0.ogg` |
+| charge / interrupt | JaggedStone `magical_4.ogg` / `magical_2.ogg` |
+| ritual_burst | JaggedStone `magical_5.ogg` + rubberduck `metal_slam_01.ogg` |
+| chest | Kenney `creak2.ogg` + `metalLatch.ogg` |
+| loot | Kenney `handleCoins.ogg` |
+| item | Kenney `cloth1.ogg` + JaggedStone `magical_7_0.ogg` |
+| gate | rubberduck `metal_open_01.ogg` lowered to 78% pitch, with `metal_slam_01.ogg` at 1.32s |
+| stone | rubberduck `wood_cracking_01.ogg` lowered to 65% pitch |
+| complete | JaggedStone `magical_3.ogg` |
+| book / ui | Kenney `bookFlip2.ogg` / `metalClick.ogg` |
+
+The manifest includes original file SHA-256 hashes, cue durations, playback levels and retrigger cooldowns. CC0 adaptations do not restrict reuse of the underlying recordings.

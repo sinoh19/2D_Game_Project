@@ -6,6 +6,7 @@ import pico2d as p2d
 from pico2d import pico2d as backend
 from game.config import ROOT, WINDOW_WIDTH, WINDOW_HEIGHT, TARGET_FPS, NATIVE_WIDTH, NATIVE_HEIGHT, SCALE
 from game.resources import Resources
+from game.audio import GameAudio
 from game.storage import Storage
 from game.config import DEFAULT_TILED_MAP
 from game import drawing
@@ -40,9 +41,11 @@ class App:
         self.debug_skip_hovered = False
         self.scene = None
         self.resources = None
+        self.audio = None
         try:
             self.resources = Resources()
             self.resources.map_path = self.map_path
+            self.audio = GameAudio()
             self.show_title()
         except Exception:
             self.close()
@@ -249,6 +252,7 @@ class App:
                 if not self.running:
                     break
                 self.scene.update(dt)
+                self.audio.update(self.scene, dt)
                 p2d.clear_canvas()
                 self.draw()
                 self.present()
@@ -269,6 +273,9 @@ class App:
             if self.scene is not None and hasattr(self.scene, "close"):
                 self.scene.close()
             self.scene = None
+            if self.audio is not None:
+                self.audio.close()
+                self.audio = None
             if self.resources is not None:
                 self.resources.close()
             gc.collect()

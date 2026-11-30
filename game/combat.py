@@ -111,6 +111,9 @@ def resolve_encounter(scene, *, player_attack_only=False):
             scene.player.stat_value('strength'), scene.player.stat_value('luck'),
             base_attack=scene.player.base_attack)
         enemy.take_damage(damage)
+        if damage > 0:
+            from game.audio import play_sound
+            play_sound(scene.app, 'hit')
     else:
         damage, _ = enemy.roll_damage()
         scene.player.take_damage(damage)

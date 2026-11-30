@@ -19,6 +19,7 @@ from game.lighting import WorldDarkness
 from game.tutorial_bird import TutorialBird
 from game.field_dialogue import FieldDialogue
 from game.tutorial import TutorialProgress
+from game.audio import play_sound
 
 FIELD_QUICK_SLOTS = tuple((8 + index * 41, 281, 43 + index * 41, 316)
                           for index in range(3))
@@ -39,6 +40,8 @@ class FieldScene:
         self.encounter = None
         self.camera_x = 0.0
         self.scenery_time = 0.0
+        self.footstep_distance = 0.0
+        self.footstep_index = 0
         self.map_notice = ""
         self.map_notice_time = 0.0
         self.new_game = new_game
@@ -328,7 +331,18 @@ class FieldScene:
         for _ in range(steps):
             self.lich_impacts[:] = [impact for impact in self.lich_impacts
                                    if impact.update(dt/steps)]
+            old_x, was_grounded = self.player.x, self.player.grounded
             self.player.step(dt/steps, direction)
+            if self.player.grounded and self.player.dash_time is None:
+                if not was_grounded:
+                    play_sound(self.app, 'step0')
+                    self.footstep_distance = 0.0
+                elif self.player.moving:
+                    self.footstep_distance += abs(self.player.x - old_x)
+                    if self.footstep_distance >= 36:
+                        play_sound(self.app, 'step' + str(self.footstep_index))
+                        self.footstep_index = 1 - self.footstep_index
+                        self.footstep_distance %= 36
             self.passages.restrict_before_guide()
             self.tutorial_bird.update(dt/steps)
             if self.passages.reached_exit():
@@ -336,8 +350,14 @@ class FieldScene:
                 self.app.scene = StageEndScene(self.app, self)
                 return
             for trap in self.spike_traps:
+                previous_state = trap.state
                 if trap.update(dt/steps, self.player):
                     self.trap_hit_time = .30
+                if previous_state != trap.state:
+                    if trap.state == 'falling':
+                        play_sound(self.app, 'dash', x=trap.x)
+                    elif trap.state == 'landed':
+                        play_sound(self.app, 'slam', x=trap.x)
             self.update_pickup(dt/steps)
             for enemy in self.enemies:
                 enemy.update(dt/steps, self)

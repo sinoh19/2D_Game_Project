@@ -3,6 +3,7 @@ import math
 from game import drawing
 from game.config import SCALE, WINDOW_HEIGHT
 from game.items import ITEMS
+from game.audio import play_sound
 
 INTERACTION_DISTANCE = 76
 GUIDE_BLOCK_NOTICE = '문 앞에 무언가가 막고 있는 것 같다.'
@@ -110,6 +111,7 @@ class SidePassages:
             return True
         if not gate.begin():
             return False
+        play_sound(self.scene.app, 'gate', x=gate.spec['gateX'])
         if required_key:
             self.scene.map_notice=f'{ITEMS[required_key].name}로 문을 열었습니다.'
             self.scene.map_notice_time=2.5

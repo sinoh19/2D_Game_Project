@@ -26,6 +26,8 @@ class TitleScene:
         self.notice_time = max(0.0, self.notice_time - dt)
 
     def activate(self, index):
+        from game.audio import play_sound
+        play_sound(self.app, 'ui')
         if index == 0:
             self.app.start_opening(self.elapsed)
         elif index == 1:

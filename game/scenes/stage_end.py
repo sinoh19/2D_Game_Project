@@ -17,6 +17,7 @@ class StageEndScene:
         self.field = field
         self.elapsed = 0.0
         self.hovered = False
+        self.completion_sound_played = False
         # A future stage provides factory(app, field) to carry the expedition
         # forward. Until then, the only visible destination is the title.
         self.next_scene_factory = next_scene_factory
@@ -27,6 +28,11 @@ class StageEndScene:
 
     def update(self, dt):
         self.elapsed += max(0.0, dt)
+        if (self.tutorial_complete and not self.completion_sound_played
+                and self.elapsed >= FADE_OUT_SECONDS + BLACK_SECONDS):
+            from game.audio import play_sound
+            play_sound(self.app, 'complete')
+            self.completion_sound_played = True
 
     def save(self):
         if self.field is not None:

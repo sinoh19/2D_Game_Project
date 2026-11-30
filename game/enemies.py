@@ -248,6 +248,9 @@ class Lich(Vitals):
             if self.cast_elapsed >= self.CAST_DURATION:
                 self.cast_elapsed = None
                 self.attack_cooldown = self.ATTACK_COOLDOWN
+                if scene is not None:
+                    from game.audio import play_sound
+                    play_sound(scene.app, 'cast', x=self.x)
                 return LichProjectile(self, *self.aim)
             return None
         if scene is not None and self.sees_player(scene):
@@ -317,6 +320,8 @@ class LichProjectile:
 
     def update(self, dt, scene):
         if self.distance >= self.RANGE:
+            from game.audio import play_sound
+            play_sound(scene.app, 'spell_hit', x=self.x)
             scene.lich_impacts.append(LichImpact(self.x, self.y))
             return False
         time_to_range = (self.RANGE-self.distance)/self.SPEED
@@ -338,6 +343,8 @@ class LichProjectile:
                  player.x+player.HALF_WIDTH+self.HALF_WIDTH,
                  player.y+self.HALF_HEIGHT))
         if player_hit is not None and (obstacle_hit is None or player_hit < obstacle_hit):
+            from game.audio import play_sound
+            play_sound(scene.app, 'spell_hit', x=player.x)
             scene.lich_impacts.append(LichImpact(
                 self.x + (end_x - self.x) * player_hit,
                 self.y + (end_y - self.y) * player_hit))
@@ -349,6 +356,8 @@ class LichProjectile:
                 scene.app.start_melee(scene, self.owner, 'lich_projectile')
             return False
         if obstacle_hit is not None:
+            from game.audio import play_sound
+            play_sound(scene.app, 'spell_hit', x=self.x + (end_x - self.x) * obstacle_hit)
             scene.lich_impacts.append(LichImpact(
                 self.x + (end_x - self.x) * obstacle_hit,
                 self.y + (end_y - self.y) * obstacle_hit))
@@ -357,6 +366,8 @@ class LichProjectile:
         self.distance += self.SPEED * dt
         self.age += dt
         if reached_range:
+            from game.audio import play_sound
+            play_sound(scene.app, 'spell_hit', x=self.x)
             scene.lich_impacts.append(LichImpact(self.x, self.y))
             return False
         return True

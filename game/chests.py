@@ -158,6 +158,8 @@ class TreasureChests:
             return False
         if chest.elapsed is None:
             chest.elapsed = 0.0
+            from game.audio import play_sound
+            play_sound(self.field.app, 'chest', x=chest.x)
         self.active = chest
         self.message = '상자가 비어 있습니다.' if chest.looted else self.item_label(chest)
         return True
@@ -243,6 +245,8 @@ class TreasureChests:
         self.bag[index] = item_id
         self.contents[str(chest.id)] = items
         chest.looted = not items
+        from game.audio import play_sound
+        play_sound(self.field.app, 'loot')
         self.save()
         self.message = f'{ITEMS[item_id].name}을(를) 가방에 옮겼습니다.'
 
@@ -292,6 +296,8 @@ class TreasureChests:
             return False, '등록된 아이템이 없습니다.'
         consumed, message = ITEMS[item_id].use(self.field.player)
         if consumed:
+            from game.audio import play_sound
+            play_sound(self.field.app, 'item')
             self.quick_slots[index] = None
             if persist:
                 self.save()

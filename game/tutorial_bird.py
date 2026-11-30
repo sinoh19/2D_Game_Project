@@ -84,6 +84,8 @@ class TutorialBird:
         return True
 
     def begin_awakening(self):
+        from game.audio import play_sound
+        play_sound(self.field.app, 'stone')
         self.state = 'shaking'
         self.elapsed = 0.0
         self.save()

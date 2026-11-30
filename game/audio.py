@@ -1,0 +1,121 @@
+"""Quiet dungeon ambience and event-driven, rate-limited SDL sound cues."""
+import json
+import time
+import pico2d as p2d
+from pico2d import pico2d as backend
+from game.config import ASSETS
+
+
+def play_sound(app, cue, *, x=None):
+    audio = getattr(app, 'audio', None)
+    if audio is not None:
+        return audio.play(cue, x=x)
+
+
+def stop_sound(app, token):
+    audio = getattr(app, 'audio', None)
+    if audio is not None:
+        audio.stop(token)
+
+
+class GameAudio:
+    def __init__(self):
+        self.enabled = bool(backend.audio_on)
+        self.sounds = {}
+        self.music = {}
+        self.last_played = {}
+        self.channel_tokens = {}
+        self.serial = 0
+        self.current_music = None
+        self.music_volume = 0.0
+        self.field = None
+        self.missing = []
+        self.manifest = json.loads((ASSETS / 'audio/manifest.json').read_text(encoding='utf-8'))
+        if not self.enabled:
+            return
+        p2d.Mix_AllocateChannels(24)
+        for name, spec in self.manifest['sounds'].items():
+            try:
+                sound = p2d.load_wav(str(ASSETS / 'audio' / spec['file']))
+                sound.set_volume(spec['volume'])
+                self.sounds[name] = sound
+            except (OSError, RuntimeError):
+                self.missing.append(name)
+        for name, spec in self.manifest['music'].items():
+            try:
+                self.music[name] = p2d.load_music(str(ASSETS / 'audio' / spec['file']))
+            except (OSError, RuntimeError):
+                self.missing.append(name)
+        if self.missing:
+            print('Audio unavailable:', ', '.join(self.missing))
+
+    def play(self, cue, *, x=None):
+        sound = self.sounds.get(cue)
+        if not self.enabled or sound is None:
+            return
+        now = time.monotonic()
+        cooldown = self.manifest['sounds'][cue]['cooldown']
+        if now - self.last_played.get(cue, -999) < cooldown:
+            return
+        gain = 1.0
+        if x is not None and self.field is not None:
+            distance = abs(x - self.field.player.x)
+            if distance > 560:
+                return
+            gain = max(.16, 1 - max(0, distance - 70) / 500)
+        self.last_played[cue] = now
+        channel = p2d.Mix_PlayChannel(-1, sound.wav, 0)
+        if channel >= 0:
+            p2d.Mix_Volume(channel, round(128 * gain))
+            self.serial += 1
+            token = (channel, self.serial)
+            self.channel_tokens[channel] = token
+            return token
+
+    def stop(self, token):
+        # A finished voice's channel may have been reused for another cue.
+        if token is not None and self.channel_tokens.get(token[0]) == token:
+            p2d.Mix_HaltChannel(token[0])
+            self.channel_tokens.pop(token[0], None)
+
+    def update(self, scene, dt):
+        if not self.enabled:
+            return
+        paused = False
+        # Menu overlays retain the underlying ambience; transitions switch at
+        # their existing scene handoff instead of restarting music every frame.
+        while type(scene).__name__ in ('PauseScene', 'SettingsScene'):
+            paused = True
+            scene = scene.previous
+        name = type(scene).__name__
+        if name in ('MeleeTransitionScene', 'MeleeExitScene'):
+            scene = scene.destination
+            name = type(scene).__name__
+        self.field = scene if name == 'FieldScene' else getattr(scene, 'field', None)
+        desired = 'dungeon' if name == 'FieldScene' else 'battle' if name == 'MeleeScene' else None
+        if desired not in self.music:
+            desired = None
+        dialogue = getattr(scene, 'dialogue', None)
+        duck = .5 if paused else .62 if dialogue is not None and dialogue.active else 1.0
+        target = self.manifest['music'][desired]['volume'] * duck if desired is not None else 0
+        if desired != self.current_music:
+            target = 0
+        step = max(0.0, dt) * 100
+        self.music_volume += max(-step, min(step, target - self.music_volume))
+        p2d.Mix_VolumeMusic(round(self.music_volume))
+        if self.music_volume <= .01 and desired != self.current_music:
+            p2d.Mix_HaltMusic()
+            self.current_music = desired
+            if desired is not None:
+                self.music[desired].repeat_play()
+                self.music[desired].set_volume(0)
+
+    def close(self):
+        if self.enabled:
+            p2d.Mix_HaltMusic()
+            p2d.Mix_HaltChannel(-1)
+        self.field = None
+        self.channel_tokens.clear()
+        self.sounds.clear()
+        self.music.clear()
+        self.enabled = False

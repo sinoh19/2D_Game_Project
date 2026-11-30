@@ -19,6 +19,7 @@ from game.lighting import WorldDarkness
 from game.battle_allies import RavenCombatant
 from game.field_dialogue import FieldDialogue
 from game.lich_ritual import LichRituals
+from game.audio import play_sound
 
 DIRECTIONS = ('상단', '중단', '하단')
 COMBAT_POPUP_SECONDS = .85
@@ -495,6 +496,7 @@ class MeleeScene:
             else:
                 self.start_attack(index)
         elif self.enemy_elapsed is None:
+            play_sound(self.app, 'ui')
             self.field.tutorial.battle_action(self, 'first_defense')
             self.selected = index
             self.preview_index = index
@@ -508,6 +510,9 @@ class MeleeScene:
     def update_enemy_attack(self, dt):
         previous = self.enemy_elapsed
         self.enemy_elapsed += dt
+        if (isinstance(self.active_enemy, Lich)
+                and previous < LICH_PROJECTILE_LAUNCH_TIME <= self.enemy_elapsed):
+            play_sound(self.app, 'cast')
         if previous < self.enemy_impact_time <= self.enemy_elapsed:
             actor = self.active_enemy
             direction = DIRECTIONS[self.enemy_direction]
@@ -518,13 +523,16 @@ class MeleeScene:
             if force_dodge or (not guarded and dodge_weight > 0
                                and randrange(1000) < dodge_weight):
                 self.enemy_attack_evaded = True
+                play_sound(self.app, 'dash')
                 self.combat_popup = ('MISS', self.player_x, FLOOR - 109, 0.0)
                 self.record(f'{actor.melee_name} {direction} 공격 회피  ·  피해 0')
             elif guarded:
+                play_sound(self.app, 'guard')
                 if self.enemy_uses_focus():
                     self.combat_popup = ('방어', self.player_x, FLOOR - 109, 0.0)
                 self.record(f'{actor.melee_name} {direction} 공격 방어 성공  ·  피해 0')
             else:
+                play_sound(self.app, 'slam' if isinstance(actor, Slime) else 'spell_hit')
                 hp_before = self.player.hp
                 damage, critical = actor.roll_damage()
                 self.enemy_impact_critical = critical
@@ -612,16 +620,20 @@ class MeleeScene:
             return
         previous = self.attack_elapsed
         self.attack_elapsed += dt
+        if previous < self.impact_time - .08 <= self.attack_elapsed:
+            play_sound(self.app, 'swing')
         if previous < self.impact_time <= self.attack_elapsed:
             force_critical = self.debug_critical_pending
             self.debug_critical_pending = False
             if self.attack_blocked:
+                play_sound(self.app, 'guard')
                 self.combat_popup = ('방어', self.enemy_home_x, FLOOR - 58, 0.0)
                 self.record(f'{self.enemy_name}이(가) {DIRECTIONS[self.selected]} 공격을 막았다  ·  피해 0')
             elif (not force_critical
                   and not self.is_lich
                   and randrange(1000) < min(250, 5 * self.enemy.agility + self.enemy.luck)):
                 self.player_attack_evaded = True
+                play_sound(self.app, 'dash')
                 self.combat_popup = ('MISS', self.enemy_home_x, FLOOR - 58, 0.0)
                 self.record(f'{self.enemy_name}이(가) {DIRECTIONS[self.selected]} 공격을 피했다  ·  피해 0')
             else:
@@ -638,6 +650,7 @@ class MeleeScene:
                 damage = hp_before - self.enemy.hp
                 self.player_attack_landed = damage > 0
                 if damage > 0:
+                    play_sound(self.app, 'hit')
                     self.rituals.interrupt(self.enemy)
                 self.player_impact_critical = critical
                 label = f'-{damage}!' if critical else f'-{damage}'

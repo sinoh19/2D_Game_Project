@@ -38,6 +38,9 @@ class BookScene:
 
     def update(self, dt):
         next_time = self.elapsed + max(0.0, dt)
+        if self.elapsed < self.opening_start <= next_time:
+            from game.audio import play_sound
+            play_sound(self.app, 'book')
         self.elapsed = min(self.transition_start, next_time)
         if next_time >= self.transition_start:
             self.app.start_book_to_field(self)

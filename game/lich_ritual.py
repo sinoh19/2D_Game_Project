@@ -7,6 +7,7 @@ import pico2d as p2d
 from pico2d import pico2d as backend
 
 from game import drawing
+from game.audio import play_sound, stop_sound
 from game.enemies import Lich, LichImpact
 from game.config import SCALE, NATIVE_WIDTH, NATIVE_HEIGHT
 
@@ -97,6 +98,7 @@ class LichRituals:
                 self.tutorial_actor = actor
                 self.tutorial_stage = 'guarding'
             kind = 'start'
+            state.charge_sound = play_sound(self.battle.app, 'charge')
             self.battle.record('리치가 지팡이를 들고 집중하기 시작했다.')
         self.battle.active_enemy = actor
         self.battle.enemy_direction = None
@@ -111,6 +113,8 @@ class LichRituals:
         if state is None or state.phase not in ('raising', 'holding'):
             return
         state.phase, state.elapsed = 'lowering', 0.0
+        stop_sound(self.battle.app, getattr(state, 'charge_sound', None))
+        play_sound(self.battle.app, 'interrupt')
         if actor is self.tutorial_actor:
             self.tutorial_stage = 'done'
             self.tutorial_direction = None
@@ -136,6 +140,7 @@ class LichRituals:
             state.hp = actor.hp
             state.elapsed += dt
             if actor.hp <= 0 or (state.phase == 'lowering' and state.elapsed >= LOWER_SECONDS):
+                stop_sound(self.battle.app, getattr(state, 'charge_sound', None))
                 self.states.pop(actor, None)
         action = self.action
         if action is None:
@@ -171,6 +176,9 @@ class LichRituals:
                 self.battle.combat_popup = (f'-{damage}', self.battle.player_x, FLOOR - 110, 0.0)
                 self.battle.hit_stop_left = .18
                 self.impact_age = 0.0
+                if state is not None:
+                    stop_sound(self.battle.app, getattr(state, 'charge_sound', None))
+                play_sound(self.battle.app, 'ritual_burst')
                 self.shatters.append(SimpleNamespace(x=self.battle.enemy_x(actor), age=0.0))
                 if actor is self.tutorial_actor:
                     self.tutorial_stage = 'done'

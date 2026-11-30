@@ -298,8 +298,12 @@ class Knight(Vitals):
         return self.armor.magic_defense if self.armor else 0
 
     def take_damage(self, damage=HIT_DAMAGE, *, damage_type='physical'):
+        hp_before = self.hp
         defense = {'physical': self.physical_defense, 'magic': self.magic_defense}[damage_type]
         super().take_damage(max(1, damage - defense) if damage > 0 else 0)
+        if self.hp < hp_before:
+            from game.audio import play_sound
+            play_sound(self.scene.app, 'hit')
 
     def __init__(self, scene, position):
         super().__init__()
@@ -346,6 +350,8 @@ class Knight(Vitals):
         self.facing = direction or self.facing
         self.dash_time = 0.0
         self.dash_cooldown = self.DASH_REUSE_DELAY
+        from game.audio import play_sound
+        play_sound(self.scene.app, 'dash')
         self.jump_buffer = 0.0
 
     def attack(self):
@@ -353,6 +359,8 @@ class Knight(Vitals):
                 and self.land_time is None and self.dash_time is None
                 and self.pickup_time is None):
             self.attack_time = 0.0
+            from game.audio import play_sound
+            play_sound(self.scene.app, 'swing')
 
     def start_pickup(self, item_x):
         if (not self.grounded or self.pickup_time is not None or self.dash_time is not None
