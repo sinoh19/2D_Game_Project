@@ -207,7 +207,13 @@ def load_map(map_path,base_layout,asset_root):
                     continue
                 if klass=='SpikeTrap':
                     if shown:
-                        layout['spikeTraps'].append({'x':x,'y':y,'width':w,'height':h})
+                        auto_cycle=props.get('autoCycle',False)
+                        idle_seconds=float(props.get('idleSeconds',1.2))
+                        if (not isinstance(auto_cycle,bool) or not math.isfinite(idle_seconds)
+                                or not .2<=idle_seconds<=60):
+                            raise ValueError('가시 함정 autoCycle은 bool, idleSeconds는 0.2~60초로 지정하세요.')
+                        layout['spikeTraps'].append({'x':x,'y':y,'width':w,'height':h,
+                            'autoCycle':auto_cycle,'idleSeconds':idle_seconds})
                         layout['tiledDrawOrder'].append({'kind':'spike_trap','index':len(layout['spikeTraps'])-1})
                     continue
                 if klass=='Slime':

@@ -51,11 +51,15 @@
                  "id":155,
                  "name":"\ub099\ud558 \uac00\uc2dc \ud568\uc815",
                  "opacity":1,
+                 "properties":[
+                    {"name":"autoCycle","type":"bool","value":true},
+                    {"name":"idleSeconds","type":"float","value":1.2}
+                 ],
                  "rotation":0,
                  "type":"SpikeTrap",
                  "visible":true,
                  "width":48,
-                 "x":1088,
+                 "x":1184,
                  "y":160
                 }],
          "opacity":1,
@@ -1130,12 +1134,12 @@
                   {
                    "name": "patrolLeft",
                    "type": "float",
-                   "value": 1392
+                   "value": 1424
                   },
                   {
                    "name": "patrolRight",
                    "type": "float",
-                   "value": 1424
+                   "value": 1456
                   },
                   {
                    "name": "speed",
@@ -1147,7 +1151,7 @@
                  "type": "Lich",
                  "visible": true,
                  "width": 48,
-                 "x": 1376,
+                 "x": 1408,
                  "y": 288
                 }],
          "opacity":1,
@@ -1155,9 +1159,30 @@
          "visible":true,
          "x":0,
          "y":0
+        },
+        {
+         "id":18,
+         "name":"튜토리얼 엄폐물",
+         "type":"objectgroup",
+         "draworder":"topdown",
+         "opacity":1,
+         "visible":true,
+         "x":0,
+         "y":0,
+         "objects":[
+            {"id":164,"name":"리치 투사체 엄폐 책장","type":"Decoration","gid":32,
+             "x":1264,"y":288,"width":48,"height":80,"rotation":0,"visible":true,
+             "properties":[{"name":"blocksProjectiles","type":"bool","value":true}]},
+            {"id":165,"name":"엄폐 상자 첫 발판","type":"Solid","gid":39,
+             "x":1328,"y":288,"width":32,"height":32,"rotation":0,"visible":true},
+            {"id":166,"name":"엄폐 상자 하단","type":"Solid","gid":39,
+             "x":1360,"y":288,"width":32,"height":32,"rotation":0,"visible":true},
+            {"id":167,"name":"엄폐 상자 상단","type":"Solid","gid":39,
+             "x":1360,"y":256,"width":32,"height":32,"rotation":0,"visible":true}
+         ]
         }],
- "nextlayerid":18,
- "nextobjectid":164,
+ "nextlayerid":19,
+ "nextobjectid":168,
  "orientation":"orthogonal",
  "properties":[
         {

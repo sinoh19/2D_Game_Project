@@ -24,10 +24,22 @@ class SpikeTrap:
         self.state = 'idle'
         self.clock = 0.0
         self.hit = False
+        self.auto_cycle = spec.get('autoCycle', False)
+        self.idle_seconds = spec.get('idleSeconds', 1.2)
 
     def update(self, dt, player):
         if self.state == 'idle':
-            if abs(player.x - self.x) <= self.width / 2 + 12 and player.y > self.start_y + self.height:
+            nearby = (abs(player.x - self.x) <= 320
+                      and player.y > self.start_y + self.height)
+            if self.auto_cycle:
+                # Start while visible from a safe distance, so the first trap
+                # can be observed without stepping beneath the spikes.
+                self.clock = self.clock + dt if nearby else 0.0
+                trigger = self.clock >= self.idle_seconds
+            else:
+                trigger = (abs(player.x - self.x) <= self.width / 2 + 12
+                           and player.y > self.start_y + self.height)
+            if trigger:
                 self.state = 'warning'
                 self.clock = 0.0
         elif self.state == 'warning':

@@ -16,7 +16,9 @@
       "imagewidth": 48,
       "imageheight": 24,
       "properties": [
-        {"name": "label", "type": "string", "value": "낙하 가시 함정"}
+        {"name": "label", "type": "string", "value": "낙하 가시 함정"},
+        {"name": "autoCycle", "type": "bool", "value": false},
+        {"name": "idleSeconds", "type": "float", "value": 1.2}
       ]
     }
   ]
