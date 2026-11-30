@@ -56,7 +56,7 @@ class TutorialBird:
     def reset(self):
         if self.state == 'hidden':
             return
-        if self.state in ('shaking', 'awakening', 'following'):
+        if self.state in ('shaking', 'awakening', 'hovering', 'following'):
             self.state = 'following'
             self.x, self.y = self.target()
             self.facing = self.field.player.facing
@@ -80,7 +80,7 @@ class TutorialBird:
             return False
         self.field.keys.clear()
         self.field.player.moving = False
-        self.field.dialogue.open(self.begin_awakening)
+        self.field.dialogue.open(self.begin_awakening, self.begin_following)
         return True
 
     def begin_awakening(self):
@@ -88,10 +88,18 @@ class TutorialBird:
         self.elapsed = 0.0
         self.save()
 
+    def begin_following(self):
+        if self.state != 'hovering':
+            return
+        self.state = 'following'
+        self.elapsed = 0.0
+        self.join_elapsed = 0.0
+        self.save()
+
     def save(self):
         if self.state != 'hidden':
             self.field.app.storage.write('tutorial-bird.json', {
-                'scene': self.map_id, 'activated': self.state in ('shaking', 'awakening', 'following')})
+                'scene': self.map_id, 'activated': self.state in ('shaking', 'awakening', 'hovering', 'following')})
 
     def update(self, dt):
         if self.state in ('hidden', 'perched'):
@@ -105,9 +113,11 @@ class TutorialBird:
             return
         if self.state == 'awakening':
             if self.elapsed >= self.WAKE_FRAMES / self.WAKE_FPS:
-                self.state = 'following'
+                self.state = 'hovering'
                 self.elapsed = 0.0
-                self.join_elapsed = 0.0
+            return
+        if self.state == 'hovering':
+            # Dialogue holds the bird above its pedestal; only wingbeats advance.
             return
         target_x, target_y = self.target()
         self.facing = self.field.player.facing
@@ -127,7 +137,7 @@ class TutorialBird:
         size = self.FRAME_SIZE * self.DRAW_SCALE
         if self.x + size / 2 < camera or self.x - size / 2 > camera + self.field.view_width:
             return
-        if self.state == 'following':
+        if self.state in ('hovering', 'following'):
             sheet, columns = self.fly_sheet, self.FLY_COLUMNS
             frame = int(self.elapsed * self.FPS) % self.FLY_FRAMES
         else:

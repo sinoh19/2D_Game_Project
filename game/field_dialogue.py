@@ -42,6 +42,7 @@ class FieldDialogue:
         self.progress = 0.0
         self.held = set()
         self.on_complete = None
+        self.on_after_complete = None
 
     def build_pages(self, entries):
         if not isinstance(entries, list) or not entries:
@@ -84,7 +85,7 @@ class FieldDialogue:
     def character_count(self):
         return sum(len(row) for row in self.current_page[1])
 
-    def open(self, on_complete):
+    def open(self, on_complete, on_after_complete=None):
         self.pages = self.intro_pages
         self.index = 0
         self.progress = 0.0
@@ -92,6 +93,7 @@ class FieldDialogue:
         self.phase = 'intro'
         self.selected_choice = 0
         self.on_complete = on_complete
+        self.on_after_complete = on_after_complete
         # The opening F press must be released before it advances dialogue.
         self.held = {p2d.SDLK_f}
 
@@ -102,10 +104,17 @@ class FieldDialogue:
         self.progress = 0.0
 
     def close(self):
+        # The chosen awakening must finish before its follow-up conversation.
+        if self.phase == 'reaction':
+            return
+        callback = self.on_after_complete if self.phase == 'after' else None
         self.active = False
         self.phase = 'closed'
         self.held.clear()
         self.on_complete = None
+        self.on_after_complete = None
+        if callback is not None:
+            callback()
 
     def advance(self):
         if self.phase not in ('intro', 'after'):

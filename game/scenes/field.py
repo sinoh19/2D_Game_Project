@@ -292,7 +292,7 @@ class FieldScene:
             if self.dialogue.phase == 'reaction':
                 # Only the chosen statue event runs while the field is paused.
                 self.tutorial_bird.update(dt)
-                if self.tutorial_bird.state == 'following':
+                if self.tutorial_bird.state == 'hovering':
                     self.dialogue.start_after_awakening()
             elif self.dialogue.phase == 'after':
                 self.tutorial_bird.update(dt)
