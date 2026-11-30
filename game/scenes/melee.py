@@ -59,7 +59,7 @@ ENEMY_FOCUS_DISTANCE = 70
 SLIME_HIGHLIGHT_ANGLE = .26  # Lean toward the player by approximately 15 degrees.
 SLIME_JUMP_HEIGHT = 32
 SLIME_CONTACT_HEIGHT = 66
-SLIME_CONTACT_OFFSET_X = 18
+SLIME_CONTACT_OFFSET_X = 42
 SLIME_SHAKE_SECONDS = .28
 SLASH_RECOIL_SECONDS = .24
 SLASH_RECOIL_PIXELS = 12
@@ -1264,7 +1264,7 @@ class MeleeScene:
             drawing.black_overlay(.64 * focus)
             drawing.rectangle((0, 44, NATIVE_WIDTH - 1, 44 + round(9 * focus)), (9, 10, 15), filled=True)
             drawing.rectangle((0, FLOOR + 2, NATIVE_WIDTH - 1, FLOOR + 2 + round(9 * focus)), (9, 10, 15), filled=True)
-            if self.enemy_uses_focus() and not isinstance(focused_enemy, Slime):
+            if self.enemy_uses_focus():
                 self.draw_mercenary(zoom)
                 self.draw_enemy_actor(focused_enemy, zoom, self.enemy_slots.index(focused_enemy))
             else:
