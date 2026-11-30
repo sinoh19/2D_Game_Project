@@ -13,6 +13,11 @@ PRACTICE_ACTIONS = {
     'first_battle': '첫 전투 완료',
 }
 
+VICTORY_LESSONS = {
+    'after_single': {'single_victory', 'group_battle', 'first_strike'},
+    'after_group': {'group_victory', 'lich_field', 'lich_projectile', 'lich_approach'},
+}
+
 
 class TutorialProgress:
     def __init__(self, field):
@@ -32,6 +37,11 @@ class TutorialProgress:
         actions = data.get('actions', [])
         self.actions = {key for key in actions if isinstance(key, str) and key in PRACTICE_ACTIONS} if isinstance(actions, list) else set()
         self.action_notice = None
+        # Old saves that already heard all the equivalent explanations should
+        # not replay the same material under its new lesson id.
+        for lesson, covered in VICTORY_LESSONS.items():
+            if covered <= self.seen:
+                self.seen.add(lesson)
 
     @property
     def ready(self):
@@ -125,6 +135,7 @@ class TutorialProgress:
 
         def complete():
             self.seen.add(key)
+            self.seen.update(VICTORY_LESSONS.get(key, ()))
             self.save()
 
         self.field.keys.clear()
@@ -138,17 +149,12 @@ class TutorialProgress:
         if not self.ready:
             return False
         self.field_pause = max(0.0, self.field_pause - dt)
-        # Explain ranged hazards before stepping under the last trap before a lich.
-        # This proximity cue takes priority over optional follow-up chatter.
-        living_liches = [lich for lich in field.liches if lich.hp > 0]
-        approach_traps = [trap for trap in field.spike_traps
-                          if any(lich.x > trap.x for lich in living_liches)]
-        trap = max(approach_traps, key=lambda candidate: candidate.x, default=None)
-        if (trap is not None and trap.x - trap.width / 2 - 96 <= field.x
-                <= trap.x + trap.width / 2 + 16
-                and field.y >= trap.start_y - 16):
-            if self.show(field.dialogue, 'lich_projectile'):
-                return True
+        # A real victory queues the next lesson; returning from the battle fade
+        # presents it before movement resumes, irrespective of map coordinates.
+        if 'single' in self.wins and self.show(field.dialogue, 'after_single'):
+            return True
+        if 'group' in self.wins and self.show(field.dialogue, 'after_group'):
+            return True
         if self.field_pause > 0:
             return False
         if self.show(field.dialogue, 'keys'):
@@ -160,26 +166,6 @@ class TutorialProgress:
                 return True
         if POTION in field.chests.quick_slots and self.show(field.dialogue, 'potion_ready'):
             return True
-        if 'single' in self.wins and self.show(field.dialogue, 'single_victory'):
-            return True
-        if 'group' in self.wins and self.show(field.dialogue, 'group_victory'):
-            return True
-        if 'single' in self.wins and any(
-                enemy.hp > 0 and abs(enemy.x - field.x) <= 150 for enemy in field.enemies):
-            if self.show(field.dialogue, 'first_strike'):
-                return True
-        for lich in field.liches:
-            if (lich.hp > 0 and abs(lich.x - field.x) <= Lich.ATTACK_RANGE + 80
-                    and abs(lich.y - field.y) <= 72):
-                if self.show(field.dialogue, 'lich_field'):
-                    return True
-                # Retain the explanation when a map has no trap, or a save
-                # resumes beyond it, without waiting for an incoming projectile.
-                if (trap is None or field.x > trap.x + trap.width / 2 + 16):
-                    if self.show(field.dialogue, 'lich_projectile'):
-                        return True
-                if abs(lich.x - field.x) <= 100:
-                    return self.show(field.dialogue, 'lich_approach')
         return False
 
     def update_battle(self, battle):
