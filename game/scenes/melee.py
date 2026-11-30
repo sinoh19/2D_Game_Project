@@ -915,6 +915,7 @@ class MeleeScene:
                                              FLOOR - 72 + center_offset_y, zoom)
         blue_guard = self.attack_blocked and 0 <= hit_elapsed < .12
         red_hit = 0 <= hit_elapsed < .18 and self.player_attack_landed
+        self.rituals.draw_aura(actor, zoom)
         if blue_guard:
             p2d.SDL_SetTextureColorMod(sprite.texture, 100, 105, 255)
         elif red_hit:

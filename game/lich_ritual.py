@@ -1,6 +1,10 @@
 """Interruptible two-action lich ritual inside the shared melee battle."""
 import math
+import ctypes
 from types import SimpleNamespace
+
+import pico2d as p2d
+from pico2d import pico2d as backend
 
 from game import drawing
 from game.enemies import Lich, LichImpact
@@ -153,6 +157,43 @@ class LichRituals:
         if state is None or state.phase == 'lowering':
             return None
         return '집중'
+
+    def draw_aura(self, actor, zoom):
+        state = self.states.get(actor)
+        if actor.hp <= 0 or state is None or state.phase not in ('raising', 'holding'):
+            return
+        cx = self.battle.enemy_x(actor)
+        time = self.battle.idle_elapsed
+        previous = ctypes.c_int()
+        p2d.SDL_GetRenderDrawBlendMode(backend.renderer, ctypes.byref(previous))
+        p2d.SDL_SetRenderDrawBlendMode(backend.renderer, p2d.SDL_BLENDMODE_BLEND)
+        try:
+            # Soft, chunky purple wisps sit behind the body. Their movement
+            # depends only on animation time, never on remaining ritual turns.
+            for band in range(3):
+                for index in range(28):
+                    angle = index * math.tau / 28
+                    wave = math.sin(time * 2.4 + angle * 3 + band) * 3
+                    px = cx + (35 + band * 5 + wave) * math.cos(angle)
+                    py = FLOOR - 76 + (61 + band * 5) * math.sin(angle)
+                    x, y = self.battle.zoom_point(round(px / 2) * 2, round(py / 2) * 2, zoom)
+                    size = (7 - band) * zoom
+                    alpha = round((34 - band * 8) * (.8 + .2 * math.sin(time * 3 + angle)))
+                    drawing.rectangle((x - size / 2, y - size / 2, x + size / 2, y + size / 2),
+                                      (155, 86, 200, alpha), filled=True)
+            for index in range(10):
+                rise = (time * 22 + index * 15) % 145
+                side = -1 if index % 2 else 1
+                px = cx + side * (27 + 10 * math.sin(time * 1.7 + index))
+                py = FLOOR - 8 - rise
+                x, y = self.battle.zoom_point(round(px / 2) * 2, round(py / 2) * 2, zoom)
+                alpha = round(135 * math.sin(math.pi * rise / 145))
+                drawing.rectangle((x - 2 * zoom, y, x + 2 * zoom, y + 6 * zoom),
+                                  (187, 124, 222, alpha), filled=True)
+                drawing.rectangle((x, y + 2 * zoom, x + zoom, y + 4 * zoom),
+                                  (225, 185, 244, alpha), filled=True)
+        finally:
+            p2d.SDL_SetRenderDrawBlendMode(backend.renderer, previous.value)
 
     def draw_circles(self, zoom):
         for actor, state in self.states.items():
