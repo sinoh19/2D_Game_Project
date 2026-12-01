@@ -17,7 +17,6 @@ class StageEndScene:
         self.field = field
         self.elapsed = 0.0
         self.hovered = False
-        self.completion_sound_played = False
         # A future stage provides factory(app, field) to carry the expedition
         # forward. Until then, the only visible destination is the title.
         self.next_scene_factory = next_scene_factory
@@ -28,11 +27,6 @@ class StageEndScene:
 
     def update(self, dt):
         self.elapsed += max(0.0, dt)
-        if (self.tutorial_complete and not self.completion_sound_played
-                and self.elapsed >= FADE_OUT_SECONDS + BLACK_SECONDS):
-            from game.audio import play_sound
-            play_sound(self.app, 'complete')
-            self.completion_sound_played = True
 
     def save(self):
         if self.field is not None:
@@ -78,8 +72,6 @@ class StageEndScene:
         self.centered(self.app.resources.small, 108, '용병의 첫 여정', (170, 153, 129))
         self.centered(self.app.resources.heading, 151, '튜토리얼 완료', (231, 196, 128))
         drawing.rectangle((195, 172, 445, 173), (112, 88, 62), filled=True)
-        self.centered(self.app.resources.normal, 200, '이곳에서의 수련을 마쳤습니다.', (235, 229, 215))
-        self.centered(self.app.resources.small, 222, '여정은 계속됩니다.', (165, 163, 173))
         drawing.rectangle(CONTINUE_BUTTON, (61, 46, 33) if self.hovered else (29, 31, 43), filled=True)
         drawing.rectangle(CONTINUE_BUTTON, (224, 189, 121) if self.hovered else (145, 116, 77))
         label = '다음 구역으로' if self.next_scene_factory is not None else '메인 화면으로'
