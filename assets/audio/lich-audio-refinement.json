@@ -1,0 +1,29 @@
+{
+  "source": "Original procedural synthesis; no external recordings.",
+  "changes": [
+    "Rebuilt approved cast 2, impact 2 and charge 1",
+    "Reduced broadband noise and detuning; removed saturation",
+    "Controlled subsonic energy and hiss; subtle stereo early reflections",
+    "88.2kHz synthesis, filtered 44.1kHz output, PCM24 masters and dithered PCM16 runtime files"
+  ],
+  "files": [
+    {
+      "file": "lich-field-cast-refined.wav",
+      "duration": 1.4,
+      "peak": 0.7599999985453395,
+      "channels": 2
+    },
+    {
+      "file": "lich-impact-refined.wav",
+      "duration": 1.1,
+      "peak": 0.7599999986836116,
+      "channels": 2
+    },
+    {
+      "file": "lich-charge-refined.wav",
+      "duration": 2.8,
+      "peak": 0.7599999973939017,
+      "channels": 2
+    }
+  ]
+}

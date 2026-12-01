@@ -30,7 +30,8 @@ Music OGG files are unmodified. SFX are edited for the game's darker mix: mono P
 | slam | rubberduck `metal_slam_01.ogg` + Kenney `chop.ogg` |
 | cast | JaggedStone `magical_1_0.ogg` |
 | spell_hit | Original synthesized heavy-void impact, approved candidate 2; see below |
-| charge / interrupt | JaggedStone `magical_4.ogg` / `magical_2.ogg` |
+| charge | Original synthesized gathering energy, approved candidate 1, refined edition below |
+| interrupt | JaggedStone `magical_2.ogg` |
 | ritual_burst | JaggedStone `magical_5.ogg` + rubberduck `metal_slam_01.ogg` |
 | chest | spookymodem `Chest Opening.wav` (202092), approved opening click only: source 0.12–0.57s, unchanged pitch/gain, 3ms edge fades |
 | loot | Kenney `handleCoins.ogg` |
@@ -55,3 +56,7 @@ The chest cue uses the approved 0.45-second stereo PCM16/44.1kHz public HQ previ
 ## Original synthesized lich impact
 
 `lich-impact-heavy.wav` is approved impact candidate 2: original procedural synthesis from a descending low pulse, filtered noise burst, short transient, unstable harmonic tail and short delays, with no external recordings. Mono PCM16 at 44.1kHz, duration 1.1 seconds. The `spell_hit` cue uses this file for field projectile hits, obstacle collisions, range expiry and turn-based projectile hits. The previous `spell_hit.wav` remains unused.
+
+## Refined lich audio (current runtime assets)
+
+The current `lich_field_cast`, `spell_hit` and `charge` cues use `lich-field-cast-refined.wav` (1.4s), `lich-impact-refined.wav` (1.1s), and `lich-charge-refined.wav` (2.8s). These rebuild approved cast 2, impact 2 and charge 1 from original procedural synthesis with no external recordings. Broadband noise, detuning and harsh transients are reduced; saturation is removed. Subsonic energy and hiss are filtered, with restrained stereo early reflections and a centered low-frequency body. Synthesis runs at 88.2kHz, filtered down to 44.1kHz stereo; runtime PCM16 files use triangular dither. PCM24 masters were retained in the authoring workspace. `lich-audio-refinement.json` records the processing. Earlier cast, impact and charge assets remain unused previous versions. Only field casting changes; turn-based `cast`, concentration interruption and ritual explosion cues retain their existing audio.

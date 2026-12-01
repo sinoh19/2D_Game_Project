@@ -96,7 +96,7 @@
       "duration": 0.64
     },
     "lich_field_cast": {
-      "file": "lich-field-cast.wav",
+      "file": "lich-field-cast-refined.wav",
       "volume": 43,
       "cooldown": 0.2,
       "duration": 1.4
@@ -108,16 +108,16 @@
       "duration": 0.735
     },
     "spell_hit": {
-      "file": "lich-impact-heavy.wav",
+      "file": "lich-impact-refined.wav",
       "volume": 47,
       "cooldown": 0.1,
       "duration": 1.1
     },
     "charge": {
-      "file": "charge.wav",
+      "file": "lich-charge-refined.wav",
       "volume": 36,
       "cooldown": 0.4,
-      "duration": 2.582
+      "duration": 2.8
     },
     "interrupt": {
       "file": "interrupt.wav",
