@@ -125,6 +125,12 @@
       "cooldown": 0.15,
       "duration": 1.004989
     },
+    "ritual_complete": {
+      "file": "ritual-complete-polished.wav",
+      "volume": 78,
+      "cooldown": 0.3,
+      "duration": 2.535011
+    },
     "ritual_burst": {
       "file": "ritual-burst-room.wav",
       "volume": 78,

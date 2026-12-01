@@ -1,0 +1,23 @@
+{
+  "method": "PCM24 source processing, subsonic filtering, softened high end, subdued stereo tail, 8ms entrance and 350ms cosine release; no clipping or dynamic compression. Intro shortened to align the main magical impact near the damage event.",
+  "files": [
+    {
+      "candidate": 1,
+      "file": "ritual-01-polished.wav",
+      "source": "ritual-01-dark-rupture-master.wav",
+      "duration": 2.5350113378684807,
+      "trimmed_pressure_lead": 0.045,
+      "attack_ramp": 0.008,
+      "final_release": 0.35
+    },
+    {
+      "candidate": 2,
+      "file": "ritual-02-polished.wav",
+      "source": "ritual-02-abyss-collapse-master.wav",
+      "duration": 3.0949886621315192,
+      "trimmed_pressure_lead": 0.085,
+      "attack_ramp": 0.008,
+      "final_release": 0.35
+    }
+  ]
+}

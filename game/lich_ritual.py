@@ -184,7 +184,7 @@ class LichRituals:
                 self.impact_age = 0.0
                 if state is not None:
                     stop_sound(self.battle.app, getattr(state, 'charge_sound', None), fade_ms=180)
-                play_sound(self.battle.app, 'ritual_burst')
+                play_sound(self.battle.app, 'ritual_complete')
                 self.shatters.append(SimpleNamespace(x=self.battle.enemy_x(actor), age=0.0))
                 if actor is self.tutorial_actor:
                     self.tutorial_stage = 'done'

@@ -68,3 +68,7 @@ The current `lich_field_cast`, `spell_hit` and `charge` cues use `lich-field-cas
 ## Current effect room and decay pass
 
 All 22 active SFX cues now point to `*-room.wav` variants of the previously documented recordings and original syntheses. `sfx-room-notes.json` maps each current file back to its source. Direct attacks retain their timing and gain; damped low-level reflections add 55–420ms tails according to cue type. Short footsteps, chest and UI use restrained rooms; magical cues have longer decay. Charge starts with a 100ms ramp and fades out over 180ms during interruption/completion. The swing uses late reflections to preserve its 0.13-second strongest window and existing animation synchronization. Background loops and levels are unchanged.
+
+## Lich ritual completion, approved candidate 1
+
+`ritual_complete` now uses `ritual-complete-polished.wav`, the approved original synthesized dark-rupture candidate 1. Stereo PCM16/44.1kHz, duration 2.535011 seconds, derived from its PCM24 master. The pressure lead is shortened by 45ms to keep the main impact near the damage event; subsonic energy and harsh highs are filtered, with subdued stereo reflections, an 8ms entrance and a 350ms cosine release. No external recordings, clipping or dynamic compression. `ritual-complete-polish-notes.json` documents both authored candidates; candidate 1 is installed. The shared normal projectile impact retains the previous `ritual_burst` cue, while the new cue plays only on completed ritual damage, including the debug preview. Charge fade-out remains 180ms.
