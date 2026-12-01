@@ -12,6 +12,8 @@ from game.config import ASSETS, NATIVE_HEIGHT, NATIVE_WIDTH, SCALE
 from game.dungeon import MERCENARY_REACTION_DURATION
 from game.enemies import Lich, LichImpact, Slime, SlimeArt
 from game.items import ITEMS, TargetedItem
+from game.skeleton import SkeletonSoldier
+from game.lich_summon import LichSummons
 from game.loot_ui import panel
 from game.pixel_style import simplify
 from game.quick_slot_ui import draw_bag_quick_slots
@@ -175,6 +177,8 @@ class MeleeScene:
         self.tutorial_turn = 0
         self.tutorial_events = set()
         self.rituals = LichRituals(self)
+        self.summons = LichSummons(self)
+        self.skeleton_image = p2d.load_image(str(ASSETS / 'dungeon/monsters/skeleton/skeleton-soldier.png'))
         self.field.tutorial.begin_battle(self)
 
     @property
@@ -200,6 +204,10 @@ class MeleeScene:
             self.enemy_home_x = front.melee_home_x
             self.enemy_impact_time = front.melee_impact_time
             self.enemy_attack_duration = front.melee_attack_duration
+
+    @staticmethod
+    def enemy_slot_x(slot):
+        return ENEMY_SLOTS[slot]
 
     def start_enemy_motion(self, actor, start_x, target_x, duration=ENEMY_STEP_SECONDS):
         if start_x == target_x:
@@ -307,6 +315,8 @@ class MeleeScene:
             return self.player_draw_x(), 32, FLOOR - 105, FLOOR - 13
         if actor is self.companion:
             return PLAYER_SLOTS[actor.slot], 34, FLOOR - 88, FLOOR - 20
+        if isinstance(actor, SkeletonSoldier):
+            return self.enemy_draw_x(actor), 32, FLOOR - 96, FLOOR - 2
         if isinstance(actor, Slime) and self.enemy_uses_focus() and actor is self.active_enemy:
             attack = self.slime_attack_pose(actor)
             return attack.x, 32 * attack.scale, attack.y - 64 * attack.scale, attack.y
@@ -319,6 +329,11 @@ class MeleeScene:
         if actor is self.player:
             return '상태 없음'
         statuses = []
+        summon_status = self.summons.status(actor)
+        if summon_status:
+            statuses.append(summon_status)
+        if isinstance(actor, SkeletonSoldier) and actor in self.enemy_slots[1:]:
+            statuses.append('후열 대기')
         ritual_status = self.rituals.status(actor)
         if ritual_status:
             statuses.append(ritual_status)
@@ -353,7 +368,7 @@ class MeleeScene:
 
     def can_choose(self):
         return (self.attack_elapsed is None and self.enemy_elapsed is None
-                and not self.rituals.busy and not self.dialogue.active
+                and not self.rituals.busy and not self.summons.busy and not self.dialogue.active
                 and self.move_elapsed is None and self.death_elapsed is None
                 and not self.enemy_motions and self.item_action is None
                 and self.player.hp > 0 and self.enemy.hp > 0)
@@ -455,6 +470,11 @@ class MeleeScene:
                 self.prepared_rear = actor
                 self.record('뒷줄 슬라임이 교대를 준비한다!')
                 continue
+            if isinstance(actor, SkeletonSoldier) and slot > 0:
+                self.record('해골 병사가 앞줄로 나설 때를 기다린다.')
+                continue
+            if self.summons.try_action(actor):
+                return
             if self.rituals.try_action(actor):
                 return
             self.prepare_enemy_attack(actor)
@@ -480,7 +500,7 @@ class MeleeScene:
                                     for i in range(len(DIRECTIONS)))
 
     def choose_direction(self, index):
-        if (self.enemy_motions or self.rituals.busy or self.dialogue.active
+        if (self.enemy_motions or self.rituals.busy or self.summons.busy or self.dialogue.active
                 or self.enemy.hp == 0 or self.player.hp == 0):
             return
         if self.enemy_direction is None:
@@ -522,7 +542,8 @@ class MeleeScene:
                 self.combat_popup = ('방어', self.player_x, FLOOR - 109, 0.0)
                 self.record(f'{actor.melee_name} {direction} 공격 방어 성공  ·  피해 0')
             else:
-                play_sound(self.app, 'slam' if isinstance(actor, Slime) else 'spell_hit')
+                play_sound(self.app, 'slam' if isinstance(actor, Slime) else
+                           'greatsword_hit' if isinstance(actor, SkeletonSoldier) else 'spell_hit')
                 hp_before = self.player.hp
                 damage, critical = actor.roll_damage()
                 self.enemy_impact_critical = critical
@@ -569,6 +590,7 @@ class MeleeScene:
             return
         dt = max(0.0, dt) * self.app.battle_speed
         self.rituals.tick_impact(dt)
+        self.summons.tick_arrivals(dt)
         # Camera shake advances during hit stop; combat animation stays frozen.
         if self.player_impact_elapsed is not None:
             self.player_impact_elapsed += dt
@@ -588,6 +610,10 @@ class MeleeScene:
         ritual_busy = self.rituals.busy
         self.rituals.update(dt)
         if ritual_busy or self.rituals.busy:
+            return
+        summon_busy = self.summons.busy
+        self.summons.update(dt)
+        if summon_busy or self.summons.busy:
             return
         if self.item_action is not None:
             action = self.item_action
@@ -921,6 +947,10 @@ class MeleeScene:
         attacking = self.enemy_elapsed is not None and actor is self.active_enemy and death_elapsed is None
         ritual_frame = self.rituals.frame(actor)
         holding = self.rituals.steady_hand(actor)
+        summon_frame = self.summons.frame(actor)
+        if summon_frame is not None:
+            ritual_frame = summon_frame
+            holding = self.summons.holding(actor)
         if attacking and ritual_frame is None:
             lower_start = self.enemy_attack_duration - LOWER_SECONDS
             if self.enemy_elapsed < RAISE_SECONDS:
@@ -1138,9 +1168,50 @@ class MeleeScene:
                         self.choose_direction(index)
                         break
 
+    def draw_skeleton(self, actor, zoom):
+        image = self.skeleton_image
+        front = actor is self.enemy
+        death_elapsed = self.death_elapsed if front else None
+        hit_elapsed = (self.attack_elapsed - self.impact_time
+                       if front and self.attack_elapsed is not None else -1)
+        item_hit = self.item_action is not None and self.item_action.actor is actor
+        if item_hit:
+            hit_elapsed = self.item_action.elapsed
+            if actor.hp == 0:
+                death_elapsed = hit_elapsed - SlimeArt.HIT_DURATION
+        death_progress = (min(1.0, death_elapsed / SlimeArt.DEATH_DURATION)
+                          if death_elapsed is not None and death_elapsed >= 0 else 0.0)
+        if death_progress >= 1:
+            return
+        attacking = self.enemy_elapsed is not None and self.active_enemy is actor
+        angle = -.16 * self.enemy_focus_strength() if attacking else 0.0
+        angle -= death_progress * 1.2
+        x, y = self.enemy_draw_x(actor), FLOOR - 48 + 30 * death_progress
+        if front:
+            x += SLASH_RECOIL_PIXELS * self.slash_impact_strength() ** 2
+        x, y = self.zoom_point(x, y, zoom)
+        guarded = not item_hit and self.attack_blocked and 0 <= hit_elapsed < .12
+        hit = 0 <= hit_elapsed < .18 and (self.player_attack_landed or item_hit)
+        tint = (100, 105, 255) if guarded else (255, 64, 55) if hit else (255, 255, 255)
+        alpha = round(255 * (1 - death_progress))
+        arriving = self.summons.arrivals.get(actor)
+        if arriving is not None:
+            alpha = min(alpha, round(255 * min(1.0, arriving / .35)))
+        p2d.SDL_SetTextureColorMod(image.texture, *tint)
+        p2d.SDL_SetTextureAlphaMod(image.texture, alpha)
+        try:
+            image.composite_draw(angle, '', round(x * SCALE),
+                                 round((NATIVE_HEIGHT - y) * SCALE),
+                                 round(64 * zoom * SCALE), round(96 * zoom * SCALE))
+        finally:
+            p2d.SDL_SetTextureColorMod(image.texture, 255, 255, 255)
+            p2d.SDL_SetTextureAlphaMod(image.texture, 255)
+
     def draw_enemy_actor(self, actor, zoom, slot):
         if isinstance(actor, Lich):
             self.draw_lich(self.field.assets.lich_art, zoom, actor, slot)
+        elif isinstance(actor, SkeletonSoldier):
+            self.draw_skeleton(actor, zoom)
         else:
             self.draw_slime(self.field.assets.slime_art, zoom, actor, slot)
 
@@ -1219,6 +1290,8 @@ class MeleeScene:
         index = self.preview_index
         if self.player.hp == 0:
             return '전투 패배', 'ESC를 눌러 메인으로 이동'
+        if self.summons.busy:
+            return '해골 병사 소환', '리치가 병사를 부르고 있습니다'
         if self.rituals.busy:
             if self.rituals.action.kind == 'complete' and self.rituals.action.hit:
                 return '마법 공격', '강력한 마법 발동 중'
@@ -1414,6 +1487,7 @@ class MeleeScene:
             self.draw_companion(zoom)
             self.draw_mercenary(zoom)
             self.draw_enemies(zoom)
+        self.summons.draw(zoom)
         self.rituals.draw_circles(zoom)
         lights = [(self.player_draw_x(), FLOOR - 55, 180, 148, zoom)]
         if self.companion is not None:

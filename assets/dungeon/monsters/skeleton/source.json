@@ -1,0 +1,10 @@
+{
+  "source": "Existing PixelLab generation from this game's skeleton soldier request",
+  "job_id": "1b971484-0f13-4809-8ef9-28b2c5ff64c5",
+  "asset_id": "96bf0f35-dc87-5e89-88de-0e75531eaa8b",
+  "original": "source.png",
+  "runtime": "skeleton-soldier.png",
+  "preparation": "Crop transparent margins, fit into 30x44 inside a 32x48 transparent canvas using nearest-neighbor sampling. Feet anchored to canvas bottom.",
+  "temporary": true,
+  "animation": "Single image with battle presentation transforms; dedicated skeleton animation assets are not yet available."
+}
