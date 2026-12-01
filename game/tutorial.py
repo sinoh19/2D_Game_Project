@@ -209,7 +209,8 @@ class TutorialProgress:
             return False
         # Never interrupt an attack, a join or a formation move halfway through.
         if (battle.attack_elapsed is not None or battle.enemy_elapsed is not None
-                or battle.rituals.busy
+                or battle.rituals.busy or battle.summons.busy
+                or battle.item_action is not None
                 or battle.enemy_motions or battle.move_elapsed is not None
                 or battle.death_elapsed is not None):
             return False
@@ -290,7 +291,7 @@ class TutorialProgress:
                 return True
         if len(lineup) > 1 and explain('front_target'):
             return True
-        if battle.pointer is not None:
+        if battle.pointer is not None and battle.can_act() and not battle.item_page:
             x, y = battle.pointer
             if 170 <= x <= 287 and 255 <= y <= 290:
                 return explain('attack_chance')
