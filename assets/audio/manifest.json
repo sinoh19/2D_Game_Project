@@ -182,15 +182,15 @@
   },
   "music": {
     "dungeon": {
-      "file": "dungeon.ogg",
+      "file": "field-forgotten-halls-loop.ogg",
       "volume": 27
     },
     "battle": {
-      "file": "battle.ogg",
+      "file": "battle-tension-loop.ogg",
       "volume": 32
     }
   },
-  "edits": "SFX decoded to mono PCM16/44100Hz; trimmed silence, lowered pitch, softened treble, normalized peaks, short fades; some cues layer multiple CC0 originals. Music original OGG unchanged.",
+  "edits": "SFX decoded to mono PCM16/44100Hz; trimmed silence, lowered pitch, softened treble, normalized peaks, short fades; some cues layer multiple CC0 originals. Current music uses approved original synthesized seamless loops; see bgm-loop-notes.json.",
   "originals": [
     {
       "file": "50-rpg-sound-effects\\OGG\\beltHandle1.ogg",

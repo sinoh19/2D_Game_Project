@@ -7,8 +7,8 @@ All bundled source recordings are released under CC0 1.0. No paid or restricted 
 | Kenney Vleugels / Kenney.nl | [50 RPG Sound Effects](https://opengameart.org/content/50-rpg-sound-effects), [official RPG Audio](https://kenney.nl/assets/rpg-audio) | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) | Footsteps, blade swish, cloth/dash, body hit, inventory, page turn, quiet interface click |
 | rubberduck | [100 CC0 metal and wood SFX](https://opengameart.org/content/100-cc0-metal-and-wood-sfx) | CC0 | Heavy gate, metal guard, slam, statue cracking |
 | JaggedStone | [Magic Spell SFX](https://opengameart.org/content/magic-spell-sfx) | CC0 | Lich projectile, concentration, interruption, ritual burst, item use, completion |
-| yd | [Dungeon Ambience](https://opengameart.org/content/dungeon-ambience) | CC0 | Field music: `dungeon002_0.ogg`, bundled as `dungeon.ogg` |
-| Paul Wortmann | [Dark Cavern Ambient](https://opengameart.org/content/dark-cavern-ambient) | CC0 | Battle ambience: continuous-loop `dark_cavern_ambient_002.ogg`, bundled as `battle.ogg` |
+| yd | [Dungeon Ambience](https://opengameart.org/content/dungeon-ambience) | CC0 | Previous unused field ambience: `dungeon002_0.ogg`, retained as `dungeon.ogg` |
+| Paul Wortmann | [Dark Cavern Ambient](https://opengameart.org/content/dark-cavern-ambient) | CC0 | Previous unused battle ambience: `dark_cavern_ambient_002.ogg`, retained as `battle.ogg` |
 | CogFireStudios | [Hit Swing Sword](https://freesound.org/people/CogFireStudios/sounds/547038/), [Hit Impact Sword 3](https://freesound.org/people/CogFireStudios/sounds/547042/) | CC0 | Heavy player greatsword swing and impact |
 | Fission9 | [Hiking Boot Footsteps on Stone](https://freesound.org/people/Fission9/sounds/521590/) | CC0 | Individual stone footfalls for the approved armored walk |
 | HaelDB | [Footsteps Leather, Cloth, Armor](https://opengameart.org/content/footsteps-leather-cloth-armor) | CC0 license option | Restrained armor movement layered over stone footfalls |
@@ -17,7 +17,7 @@ All bundled source recordings are released under CC0 1.0. No paid or restricted 
 
 ## Adaptation
 
-Music OGG files are unmodified. SFX are edited for the game's darker mix: mono PCM16 at 44.1 kHz, silence trimmed, pitch lowered, treble softened, normalized to 0.82 peak with short entrance/exit fades. Layered cues combine only the above CC0 recordings.
+Previous sourced music OGG files are unmodified and retained; current original music loops are documented below. SFX are edited for the game's darker mix: mono PCM16 at 44.1 kHz, silence trimmed, pitch lowered, treble softened, normalized to 0.82 peak with short entrance/exit fades. Layered cues combine only the above CC0 recordings.
 
 | Cue | Source files |
 | --- | --- |
@@ -60,3 +60,7 @@ The chest cue uses the approved 0.45-second stereo PCM16/44.1kHz public HQ previ
 ## Refined lich audio (current runtime assets)
 
 The current `lich_field_cast`, `spell_hit` and `charge` cues use `lich-field-cast-refined.wav` (1.4s), `lich-impact-refined.wav` (1.1s), and `lich-charge-refined.wav` (2.8s). These rebuild approved cast 2, impact 2 and charge 1 from original procedural synthesis with no external recordings. Broadband noise, detuning and harsh transients are reduced; saturation is removed. Subsonic energy and hiss are filtered, with restrained stereo early reflections and a centered low-frequency body. Synthesis runs at 88.2kHz, filtered down to 44.1kHz stereo; runtime PCM16 files use triangular dither. PCM24 masters were retained in the authoring workspace. `lich-audio-refinement.json` records the processing. Earlier cast, impact and charge assets remain unused previous versions. Only field casting changes; turn-based `cast`, concentration interruption and ritual explosion cues retain their existing audio.
+
+## Current original background music
+
+`field-forgotten-halls-loop.ogg` (32 seconds) and `battle-tension-loop.ogg` (38.4 seconds, 64 beats at 100 BPM) use the approved refined procedural compositions, with no external recordings or borrowed melodies. Notes and short room tails wrap around the full musical period. A tiny 20ms endpoint correction preserves the bar length without a repeated fade or gap. Stereo 44.1kHz Vorbis quality 8 encodes PCM24 masters. The existing whole-track `repeat_play()` repeats indefinitely; `bgm-loop-notes.json` records the exact sample lengths. Previous `dungeon.ogg` and `battle.ogg` remain unused assets.

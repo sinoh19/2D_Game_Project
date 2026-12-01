@@ -1,0 +1,27 @@
+{
+  "source": "Original procedural compositions, approved refined field and battle versions; no external recordings.",
+  "looping": "Whole-file musical periods; notes and room tails wrap across the boundary. Tiny smooth endpoint correction, no repeated fade or silence. Runtime uses existing SDL_mixer repeat_play (-1); tags are informational only.",
+  "encoding": "44100Hz stereo Ogg Vorbis quality 8 from PCM24 masters.",
+  "tracks": [
+    {
+      "file": "field-forgotten-halls-loop.ogg",
+      "source": "field-forgotten-halls-refined-master.wav",
+      "sample_rate": 44100,
+      "loop_start": 0,
+      "loop_end": 1411200,
+      "seconds": 32.0,
+      "beats": null,
+      "endpoint_correction_peak": 5.2809715270996094e-05
+    },
+    {
+      "file": "battle-tension-loop.ogg",
+      "source": "battle-tension-refined-master.wav",
+      "sample_rate": 44100,
+      "loop_start": 0,
+      "loop_end": 1693440,
+      "seconds": 38.4,
+      "beats": 64,
+      "endpoint_correction_peak": 0.0004930496215820312
+    }
+  ]
+}
