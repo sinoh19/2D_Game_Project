@@ -1,0 +1,183 @@
+{
+  "processing": "Original dry timing/gain preserved, 2ms edge ramps (charge 100ms), damped sparse stereo reflections, 35ms source release and softly decaying appended tail. No added compressor, silence prefix or reverb on BGM.",
+  "charge_transition": "Charge voice fades out over 180ms on interruption, completion or removal, overlapping the subsequent cue. Channel identity tokens prevent stopping a reused voice.",
+  "cues": [
+    {
+      "cue": "step0",
+      "source": "armored-step0.wav",
+      "file": "step0-room.wav",
+      "profile": "short",
+      "tail_seconds": 0.12,
+      "duration": 0.4137868480725624
+    },
+    {
+      "cue": "step1",
+      "source": "armored-step1.wav",
+      "file": "step1-room.wav",
+      "profile": "short",
+      "tail_seconds": 0.12,
+      "duration": 0.4137868480725624
+    },
+    {
+      "cue": "swing",
+      "source": "greatsword-swing-heavy.wav",
+      "file": "swing-room.wav",
+      "profile": "impact",
+      "tail_seconds": 0.28,
+      "duration": 1.78,
+      "strongest_window_seconds": 0.13
+    },
+    {
+      "cue": "greatsword_hit",
+      "source": "greatsword-impact-heavy.wav",
+      "file": "greatsword-hit-room.wav",
+      "profile": "impact",
+      "tail_seconds": 0.28,
+      "duration": 1.82
+    },
+    {
+      "cue": "dash",
+      "source": "dash.wav",
+      "file": "dash-room.wav",
+      "profile": "impact",
+      "tail_seconds": 0.28,
+      "duration": 0.7527891156462585
+    },
+    {
+      "cue": "hit",
+      "source": "hit.wav",
+      "file": "hit-room.wav",
+      "profile": "impact",
+      "tail_seconds": 0.28,
+      "duration": 0.7195918367346938
+    },
+    {
+      "cue": "guard",
+      "source": "guard.wav",
+      "file": "guard-room.wav",
+      "profile": "impact",
+      "tail_seconds": 0.28,
+      "duration": 0.5316553287981859
+    },
+    {
+      "cue": "slam",
+      "source": "slam.wav",
+      "file": "slam-room.wav",
+      "profile": "impact",
+      "tail_seconds": 0.28,
+      "duration": 0.9203854875283447
+    },
+    {
+      "cue": "lich_field_cast",
+      "source": "lich-field-cast-refined.wav",
+      "file": "lich-field-cast-room.wav",
+      "profile": "magic",
+      "tail_seconds": 0.42,
+      "duration": 1.82
+    },
+    {
+      "cue": "cast",
+      "source": "cast.wav",
+      "file": "cast-room.wav",
+      "profile": "magic",
+      "tail_seconds": 0.42,
+      "duration": 1.1549659863945578
+    },
+    {
+      "cue": "spell_hit",
+      "source": "lich-impact-refined.wav",
+      "file": "spell-hit-room.wav",
+      "profile": "magic",
+      "tail_seconds": 0.42,
+      "duration": 1.52
+    },
+    {
+      "cue": "charge",
+      "source": "lich-charge-refined.wav",
+      "file": "charge-room.wav",
+      "profile": "magic",
+      "tail_seconds": 0.42,
+      "duration": 3.22
+    },
+    {
+      "cue": "interrupt",
+      "source": "interrupt.wav",
+      "file": "interrupt-room.wav",
+      "profile": "magic",
+      "tail_seconds": 0.42,
+      "duration": 1.0049886621315194
+    },
+    {
+      "cue": "ritual_burst",
+      "source": "ritual_burst.wav",
+      "file": "ritual-burst-room.wav",
+      "profile": "magic",
+      "tail_seconds": 0.42,
+      "duration": 2.6676643990929705
+    },
+    {
+      "cue": "chest",
+      "source": "chest-click.wav",
+      "file": "chest-room.wav",
+      "profile": "short",
+      "tail_seconds": 0.12,
+      "duration": 0.5699773242630386
+    },
+    {
+      "cue": "loot",
+      "source": "loot.wav",
+      "file": "loot-room.wav",
+      "profile": "short",
+      "tail_seconds": 0.12,
+      "duration": 0.6049886621315193
+    },
+    {
+      "cue": "item",
+      "source": "item.wav",
+      "file": "item-room.wav",
+      "profile": "magic",
+      "tail_seconds": 0.42,
+      "duration": 1.1149886621315193
+    },
+    {
+      "cue": "gate",
+      "source": "gate.wav",
+      "file": "gate-room.wav",
+      "profile": "impact",
+      "tail_seconds": 0.28,
+      "duration": 2.2314739229024942
+    },
+    {
+      "cue": "stone",
+      "source": "stone.wav",
+      "file": "stone-room.wav",
+      "profile": "impact",
+      "tail_seconds": 0.28,
+      "duration": 0.579546485260771
+    },
+    {
+      "cue": "complete",
+      "source": "complete.wav",
+      "file": "complete-room.wav",
+      "profile": "magic",
+      "tail_seconds": 0.42,
+      "duration": 2.7890702947845805
+    },
+    {
+      "cue": "book",
+      "source": "book.wav",
+      "file": "book-room.wav",
+      "profile": "short",
+      "tail_seconds": 0.12,
+      "duration": 0.6554875283446712
+    },
+    {
+      "cue": "ui",
+      "source": "ui.wav",
+      "file": "ui-room.wav",
+      "profile": "short",
+      "tail_seconds": 0.055,
+      "duration": 0.521859410430839
+    }
+  ]
+}

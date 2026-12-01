@@ -16,10 +16,10 @@ def play_sound(app, cue, *, x=None):
         return audio.play(cue, x=x)
 
 
-def stop_sound(app, token):
+def stop_sound(app, token, *, fade_ms=0):
     audio = getattr(app, 'audio', None)
     if audio is not None:
-        audio.stop(token)
+        audio.stop(token, fade_ms=fade_ms)
 
 
 class GameAudio:
@@ -76,10 +76,13 @@ class GameAudio:
             self.channel_tokens[channel] = token
             return token
 
-    def stop(self, token):
+    def stop(self, token, *, fade_ms=0):
         # A finished voice's channel may have been reused for another cue.
         if token is not None and self.channel_tokens.get(token[0]) == token:
-            p2d.Mix_HaltChannel(token[0])
+            if fade_ms > 0:
+                p2d.Mix_FadeOutChannel(token[0], int(fade_ms))
+            else:
+                p2d.Mix_HaltChannel(token[0])
             self.channel_tokens.pop(token[0], None)
 
     def update(self, scene, dt):

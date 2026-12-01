@@ -64,3 +64,7 @@ The current `lich_field_cast`, `spell_hit` and `charge` cues use `lich-field-cas
 ## Current original background music
 
 `field-forgotten-halls-loop.ogg` (32 seconds) and `battle-tension-loop.ogg` (38.4 seconds, 64 beats at 100 BPM) use the approved refined procedural compositions, with no external recordings or borrowed melodies. Notes and short room tails wrap around the full musical period. A tiny 20ms endpoint correction preserves the bar length without a repeated fade or gap. Stereo 44.1kHz Vorbis quality 8 encodes PCM24 masters. The existing whole-track `repeat_play()` repeats indefinitely; `bgm-loop-notes.json` records the exact sample lengths. Previous `dungeon.ogg` and `battle.ogg` remain unused assets.
+
+## Current effect room and decay pass
+
+All 22 active SFX cues now point to `*-room.wav` variants of the previously documented recordings and original syntheses. `sfx-room-notes.json` maps each current file back to its source. Direct attacks retain their timing and gain; damped low-level reflections add 55–420ms tails according to cue type. Short footsteps, chest and UI use restrained rooms; magical cues have longer decay. Charge starts with a 100ms ramp and fades out over 180ms during interruption/completion. The swing uses late reflections to preserve its 0.13-second strongest window and existing animation synchronization. Background loops and levels are unchanged.

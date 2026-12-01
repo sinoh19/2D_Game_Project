@@ -48,136 +48,136 @@
   },
   "sounds": {
     "step0": {
-      "file": "armored-step0.wav",
+      "file": "step0-room.wav",
       "volume": 35,
       "cooldown": 0.12,
-      "duration": 0.294
+      "duration": 0.413787
     },
     "step1": {
-      "file": "armored-step1.wav",
+      "file": "step1-room.wav",
       "volume": 35,
       "cooldown": 0.12,
-      "duration": 0.294
+      "duration": 0.413787
     },
     "swing": {
-      "file": "greatsword-swing-heavy.wav",
+      "file": "swing-room.wav",
       "volume": 58,
       "cooldown": 0.12,
-      "duration": 1.5
+      "duration": 1.78
     },
     "greatsword_hit": {
-      "file": "greatsword-impact-heavy.wav",
+      "file": "greatsword-hit-room.wav",
       "volume": 72,
       "cooldown": 0.08,
-      "duration": 1.54
+      "duration": 1.82
     },
     "dash": {
-      "file": "dash.wav",
+      "file": "dash-room.wav",
       "volume": 29,
       "cooldown": 0.16,
-      "duration": 0.473
+      "duration": 0.752789
     },
     "hit": {
-      "file": "hit.wav",
+      "file": "hit-room.wav",
       "volume": 64,
       "cooldown": 0.08,
-      "duration": 0.44
+      "duration": 0.719592
     },
     "guard": {
-      "file": "guard.wav",
+      "file": "guard-room.wav",
       "volume": 61,
       "cooldown": 0.08,
-      "duration": 0.252
+      "duration": 0.531655
     },
     "slam": {
-      "file": "slam.wav",
+      "file": "slam-room.wav",
       "volume": 69,
       "cooldown": 0.15,
-      "duration": 0.64
+      "duration": 0.920385
     },
     "lich_field_cast": {
-      "file": "lich-field-cast-refined.wav",
+      "file": "lich-field-cast-room.wav",
       "volume": 43,
       "cooldown": 0.2,
-      "duration": 1.4
+      "duration": 1.82
     },
     "cast": {
-      "file": "cast.wav",
+      "file": "cast-room.wav",
       "volume": 43,
       "cooldown": 0.2,
-      "duration": 0.735
+      "duration": 1.154966
     },
     "spell_hit": {
-      "file": "lich-impact-refined.wav",
+      "file": "spell-hit-room.wav",
       "volume": 47,
       "cooldown": 0.1,
-      "duration": 1.1
+      "duration": 1.52
     },
     "charge": {
-      "file": "lich-charge-refined.wav",
+      "file": "charge-room.wav",
       "volume": 36,
       "cooldown": 0.4,
-      "duration": 2.8
+      "duration": 3.22
     },
     "interrupt": {
-      "file": "interrupt.wav",
+      "file": "interrupt-room.wav",
       "volume": 45,
       "cooldown": 0.15,
-      "duration": 0.585
+      "duration": 1.004989
     },
     "ritual_burst": {
-      "file": "ritual_burst.wav",
+      "file": "ritual-burst-room.wav",
       "volume": 78,
       "cooldown": 0.3,
-      "duration": 2.248
+      "duration": 2.667664
     },
     "chest": {
-      "file": "chest-click.wav",
+      "file": "chest-room.wav",
       "volume": 40,
       "cooldown": 0.3,
-      "duration": 0.45
+      "duration": 0.569977
     },
     "loot": {
-      "file": "loot.wav",
+      "file": "loot-room.wav",
       "volume": 30,
       "cooldown": 0.08,
-      "duration": 0.485
+      "duration": 0.604989
     },
     "item": {
-      "file": "item.wav",
+      "file": "item-room.wav",
       "volume": 32,
       "cooldown": 0.2,
-      "duration": 0.695
+      "duration": 1.114989
     },
     "gate": {
-      "file": "gate.wav",
+      "file": "gate-room.wav",
       "volume": 62,
       "cooldown": 1.5,
-      "duration": 1.951
+      "duration": 2.231474
     },
     "stone": {
-      "file": "stone.wav",
+      "file": "stone-room.wav",
       "volume": 42,
       "cooldown": 0.3,
-      "duration": 0.3
+      "duration": 0.579546
     },
     "complete": {
-      "file": "complete.wav",
+      "file": "complete-room.wav",
       "volume": 32,
       "cooldown": 0.5,
-      "duration": 2.369
+      "duration": 2.78907
     },
     "book": {
-      "file": "book.wav",
+      "file": "book-room.wav",
       "volume": 30,
       "cooldown": 0.2,
-      "duration": 0.535
+      "duration": 0.655488
     },
     "ui": {
-      "file": "ui.wav",
+      "file": "ui-room.wav",
       "volume": 19,
       "cooldown": 0.08,
-      "duration": 0.467
+      "duration": 0.521859
     }
   },
   "music": {

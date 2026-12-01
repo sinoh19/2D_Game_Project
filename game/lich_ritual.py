@@ -113,7 +113,7 @@ class LichRituals:
         if state is None or state.phase not in ('raising', 'holding'):
             return
         state.phase, state.elapsed = 'lowering', 0.0
-        stop_sound(self.battle.app, getattr(state, 'charge_sound', None))
+        stop_sound(self.battle.app, getattr(state, 'charge_sound', None), fade_ms=180)
         play_sound(self.battle.app, 'interrupt')
         if actor is self.tutorial_actor:
             self.tutorial_stage = 'done'
@@ -146,7 +146,7 @@ class LichRituals:
             state.hp = actor.hp
             state.elapsed += dt
             if actor.hp <= 0 or (state.phase == 'lowering' and state.elapsed >= LOWER_SECONDS):
-                stop_sound(self.battle.app, getattr(state, 'charge_sound', None))
+                stop_sound(self.battle.app, getattr(state, 'charge_sound', None), fade_ms=180)
                 self.states.pop(actor, None)
         action = self.action
         if action is None:
@@ -183,7 +183,7 @@ class LichRituals:
                 self.battle.hit_stop_left = .18
                 self.impact_age = 0.0
                 if state is not None:
-                    stop_sound(self.battle.app, getattr(state, 'charge_sound', None))
+                    stop_sound(self.battle.app, getattr(state, 'charge_sound', None), fade_ms=180)
                 play_sound(self.battle.app, 'ritual_burst')
                 self.shatters.append(SimpleNamespace(x=self.battle.enemy_x(actor), age=0.0))
                 if actor is self.tutorial_actor:
