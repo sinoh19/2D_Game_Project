@@ -108,10 +108,10 @@
       "duration": 0.735
     },
     "spell_hit": {
-      "file": "spell_hit.wav",
+      "file": "lich-impact-heavy.wav",
       "volume": 47,
       "cooldown": 0.1,
-      "duration": 0.585
+      "duration": 1.1
     },
     "charge": {
       "file": "charge.wav",

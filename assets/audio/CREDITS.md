@@ -28,7 +28,8 @@ Music OGG files are unmodified. SFX are edited for the game's darker mix: mono P
 | hit | Kenney `chop.ogg` + rubberduck `metal_hit_02.ogg` |
 | guard | rubberduck `metal_hit_01.ogg` |
 | slam | rubberduck `metal_slam_01.ogg` + Kenney `chop.ogg` |
-| cast / spell_hit | JaggedStone `magical_1_0.ogg` / `magical_6_0.ogg` |
+| cast | JaggedStone `magical_1_0.ogg` |
+| spell_hit | Original synthesized heavy-void impact, approved candidate 2; see below |
 | charge / interrupt | JaggedStone `magical_4.ogg` / `magical_2.ogg` |
 | ritual_burst | JaggedStone `magical_5.ogg` + rubberduck `metal_slam_01.ogg` |
 | chest | spookymodem `Chest Opening.wav` (202092), approved opening click only: source 0.12–0.57s, unchanged pitch/gain, 3ms edge fades |
@@ -50,3 +51,7 @@ The chest cue uses the approved 0.45-second stereo PCM16/44.1kHz public HQ previ
 ## Original synthesized field lich cast
 
 `lich-field-cast.wav` is the approved heavy-void candidate 2: original procedural synthesis from filtered noise, descending oscillators, short delay tails and saturation, with no external recordings. Mono PCM16 at 44.1kHz, duration 1.4 seconds. It is used only when a field lich creates its projectile; turn-based `cast` remains unchanged.
+
+## Original synthesized lich impact
+
+`lich-impact-heavy.wav` is approved impact candidate 2: original procedural synthesis from a descending low pulse, filtered noise burst, short transient, unstable harmonic tail and short delays, with no external recordings. Mono PCM16 at 44.1kHz, duration 1.1 seconds. The `spell_hit` cue uses this file for field projectile hits, obstacle collisions, range expiry and turn-based projectile hits. The previous `spell_hit.wav` remains unused.
