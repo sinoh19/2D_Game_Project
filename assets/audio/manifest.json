@@ -132,7 +132,7 @@
       "duration": 2.535011
     },
     "ritual_burst": {
-      "file": "ritual-burst-room.wav",
+      "file": "lich-normal-impact-no-chime.wav",
       "volume": 78,
       "cooldown": 0.3,
       "duration": 2.667664

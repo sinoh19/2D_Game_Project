@@ -72,3 +72,7 @@ All 22 active SFX cues now point to `*-room.wav` variants of the previously docu
 ## Lich ritual completion, approved candidate 1
 
 `ritual_complete` now uses `ritual-complete-polished.wav`, the approved original synthesized dark-rupture candidate 1. Stereo PCM16/44.1kHz, duration 2.535011 seconds, derived from its PCM24 master. The pressure lead is shortened by 45ms to keep the main impact near the damage event; subsonic energy and harsh highs are filtered, with subdued stereo reflections, an 8ms entrance and a 350ms cosine release. No external recordings, clipping or dynamic compression. `ritual-complete-polish-notes.json` documents both authored candidates; candidate 1 is installed. The shared normal projectile impact retains the previous `ritual_burst` cue, while the new cue plays only on completed ritual damage, including the debug preview. Charge fade-out remains 180ms.
+
+## Lich normal impact without chime
+
+`ritual_burst` uses `lich-normal-impact-no-chime.wav`: the prior rubberduck `metal_slam_01.ogg` layer at 58% pitch and its original relative gain, with the JaggedStone `4.ogg` musical magic layer omitted. The previous filter, normalization reference and restrained decay are retained, so this removes the rising chime without boosting the remaining impact to fill its place. Only the normal attack cue changes; `ritual_complete` and the cast cues are unchanged.
