@@ -1,0 +1,13 @@
+{
+  "author": "Kenney",
+  "source_file": "impactPlate_heavy_002.ogg",
+  "source_sha256": "b0cab75d1befa32b4cf215d8ee7e1c400a39182e8b105963b8e310f825b198a1",
+  "license": "CC0-1.0",
+  "page": "https://kenney.nl/assets/impact-sounds",
+  "selection": "Displayed candidate 2, reference-03-kenney-plate.wav; heavy plate 002",
+  "processing": "Original pitch/timing retained; subsonic filtering, gentle treble cleanup, low-level damped stereo reflections, 1.5ms entrance and 140ms release. No drum, synthesized thud, saturation or compression. PCM24 working master and dithered PCM16 runtime file.",
+  "runtime_file": "player-hit-steel-polished.wav",
+  "sample_rate": 44100,
+  "duration": 0.6741950113378685,
+  "peak": 0.7599999987902332
+}

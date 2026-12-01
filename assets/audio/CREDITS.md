@@ -80,3 +80,7 @@ All 22 active SFX cues now point to `*-room.wav` variants of the previously docu
 ## Sustained charge and common lich attack sound flow
 
 `charge` now uses `lich-charge-sustain-loop.wav`, cut from 0.65–2.35s of approved refined charge candidate 1, with a 180ms overlap and 15ms endpoint correction. SDL loops the sustain indefinitely, fading in once for 100ms and out for 180ms. The normal attack starts charge after the defense choice begins its animation and uses the approved `ritual_complete` explosion at contact, including guard/dodge. The dedicated focus pattern loops until interruption, completion or death. Loop voices belong to their battle and fade out when it is replaced. `lich-charge-loop-notes.json` records sample count and processing.
+
+## Current player steel-armor hit
+
+`hit` uses `player-hit-steel-polished.wav`, based on approved displayed candidate 2: Kenney Impact Sounds `impactPlate_heavy_002.ogg` (CC0, https://kenney.nl/assets/impact-sounds). Original pitch and timing remain. Subsonic energy and sharp highs are gently filtered, with short damped stereo reflections, a 1.5ms entrance and 140ms release. No synthesized bass, drum, saturation or compression. PCM24 working master and dithered PCM16 runtime export; source hash and duration are in `player-hit-steel-source.json`. Replaces `hit-room.wav` for actual player damage in field and turn-based combat; guard/dodge retain their own cues.

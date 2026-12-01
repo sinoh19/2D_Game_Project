@@ -44,6 +44,11 @@
       "author": "HaelDB",
       "license": "CC0-1.0",
       "url": "https://opengameart.org/content/footsteps-leather-cloth-armor"
+    },
+    "kenney_impact": {
+      "author": "Kenney",
+      "license": "CC0-1.0",
+      "url": "https://kenney.nl/assets/impact-sounds"
     }
   },
   "sounds": {
@@ -78,10 +83,10 @@
       "duration": 0.752789
     },
     "hit": {
-      "file": "hit-room.wav",
+      "file": "player-hit-steel-polished.wav",
       "volume": 64,
       "cooldown": 0.08,
-      "duration": 0.719592
+      "duration": 0.674195
     },
     "guard": {
       "file": "guard-room.wav",
