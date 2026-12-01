@@ -6,8 +6,8 @@ import pico2d as p2d
 
 from game import drawing
 from game.config import ASSETS, NATIVE_WIDTH, SCALE, WINDOW_HEIGHT
-from game.items import (BAG_SIZE, ITEMS, KEY, LEATHER_ARMOR, POTION, RING_IDS, SWORD,
-                        DroppedItem, Equipment, Item)
+from game.items import (BAG_SIZE, HOLY_WATER, ITEMS, KEY, LEATHER_ARMOR, POTION, RING_IDS, SWORD,
+                        DroppedItem, Equipment, Item, TargetedItem)
 from game.loot_ui import CLOSE_BUTTON, bag_slot_at, chest_slot_at, draw_loot
 
 FRAME_SIZE = 192
@@ -86,7 +86,7 @@ class TreasureChests:
         self.chests = [TreasureChest(spec, spec[0] in opened, spec[0] in looted)
                        for spec in field.layout.get('chests', [])]
         if self.chests and not restore and not self.contents:
-            self.contents[str(self.chests[0].id)] = [choice(RING_IDS), POTION]
+            self.contents[str(self.chests[0].id)] = [choice(RING_IDS), POTION, HOLY_WATER]
         elif self.chests and not self.contents and restore and self.chests[0].id not in looted:
             # Older saves may predate persisted chest rewards.
             self.contents[str(self.chests[0].id)] = [POTION]
@@ -289,12 +289,18 @@ class TreasureChests:
             if item_id is not None and not isinstance(ITEMS.get(item_id), Item):
                 self.quick_slots[index] = None
 
-    def use_quick_slot(self, index, *, persist=True):
+    def use_quick_slot(self, index, *, persist=True, target=None):
         item_id = self.quick_slots[index]
         if not isinstance(ITEMS.get(item_id), Item):
             self.sync_quick_slots()
             return False, '등록된 아이템이 없습니다.'
-        consumed, message = ITEMS[item_id].use(self.field.player)
+        item = ITEMS[item_id]
+        if isinstance(item, TargetedItem):
+            if target is None:
+                return item.use(self.field.player)
+            consumed, message = item.use_on(target)
+        else:
+            consumed, message = item.use(self.field.player)
         if consumed:
             from game.audio import play_sound
             play_sound(self.field.app, 'item')

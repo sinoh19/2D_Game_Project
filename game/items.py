@@ -9,6 +9,7 @@ from game.config import SCALE, WINDOW_HEIGHT
 from game.terrain import slope_surfaces
 
 POTION = 'health-potion'
+HOLY_WATER = 'holy-water'
 KEY = 'dungeon-key'
 SWORD = 'mercenary-sword'
 LEATHER_ARMOR = 'mercenary-leather-armor'
@@ -26,6 +27,18 @@ class Item:
     icon: str
     use: Callable[[object], tuple[bool, str]]
     description: str = ''
+
+
+@dataclass(frozen=True)
+class TargetedItem(Item):
+    damage: int = 30
+
+    def use_on(self, target):
+        if target is None or target.hp <= 0:
+            return False, '살아 있는 적을 선택해 주세요.'
+        # Fixed damage bypasses direction guards, dodge, critical and defense.
+        target.hp = max(0, target.hp - self.damage)
+        return True, f'{self.name} 사용  ·  {target.melee_name}에게 고정 피해 {self.damage}'
 
 
 @dataclass(frozen=True)
@@ -103,10 +116,15 @@ def heal(player):
     return True, f'회복 포션 사용  ·  HP +{amount}'
 
 
+def combat_item_only(player):
+    return False, '전투에서 적을 선택한 뒤 사용해 주세요.'
+
+
 DUNGEON_KEY = Key(KEY, '낡은 열쇠', 'dungeon-key.png', '황동으로 만든 낡은 열쇠.')
 
 
-ITEMS = {POTION: Item('회복 포션', 'health-potion.png', heal, 'HP를 최대 10 회복'), KEY: DUNGEON_KEY, SWORD: STARTER_SWORD,
+ITEMS = {HOLY_WATER: TargetedItem('성수', 'holy-water.png', combat_item_only,
+                                '위치에 관계없이 선택한 적에게 고정 피해 30'), POTION: Item('회복 포션', 'health-potion.png', heal, 'HP를 최대 10 회복'), KEY: DUNGEON_KEY, SWORD: STARTER_SWORD,
          LEATHER_ARMOR: STARTER_ARMOR, **STARTING_RINGS}
 
 

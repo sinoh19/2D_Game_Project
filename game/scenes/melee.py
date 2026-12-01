@@ -11,7 +11,7 @@ from game.combat import apply_strength, roll_player_damage
 from game.config import ASSETS, NATIVE_HEIGHT, NATIVE_WIDTH, SCALE
 from game.dungeon import MERCENARY_REACTION_DURATION
 from game.enemies import Lich, LichImpact, Slime, SlimeArt
-from game.items import ITEMS
+from game.items import ITEMS, TargetedItem
 from game.loot_ui import panel
 from game.pixel_style import simplify
 from game.quick_slot_ui import draw_bag_quick_slots
@@ -157,6 +157,7 @@ class MeleeScene:
         self.debug_critical_pending = cause == 'debug'
         self.item_page = False
         self.item_message = ''
+        self.item_action = None
         self.selected = 1
         self.preview_index = 1
         self.background = p2d.load_image(str(ASSETS / 'dungeon' / 'melee-chamber.png'))
@@ -354,7 +355,7 @@ class MeleeScene:
         return (self.attack_elapsed is None and self.enemy_elapsed is None
                 and not self.rituals.busy and not self.dialogue.active
                 and self.move_elapsed is None and self.death_elapsed is None
-                and not self.enemy_motions
+                and not self.enemy_motions and self.item_action is None
                 and self.player.hp > 0 and self.enemy.hp > 0)
 
     def can_act(self):
@@ -587,6 +588,23 @@ class MeleeScene:
         ritual_busy = self.rituals.busy
         self.rituals.update(dt)
         if ritual_busy or self.rituals.busy:
+            return
+        if self.item_action is not None:
+            action = self.item_action
+            action.elapsed += dt
+            if action.elapsed >= action.duration:
+                self.item_action = None
+                actor = action.actor
+                if actor.hp == 0 and actor is self.enemy_slots[0]:
+                    self.retire_front()
+                else:
+                    if actor.hp == 0:
+                        self.defeated.append(actor)
+                        self.recovering_slimes.discard(actor)
+                        self.enemy_slots[self.enemy_slots.index(actor)] = None
+                        if self.inspected_actor is actor:
+                            self.inspected_actor = self.enemy_slots[0]
+                    self.start_enemy_turn()
             return
         if self.death_elapsed is not None:
             self.death_elapsed += dt
@@ -853,6 +871,9 @@ class MeleeScene:
                 alpha = round(105 + 150 * progress)
             elif 0 <= elapsed_since_hit < art.HIT_DURATION:
                 hit_elapsed = elapsed_since_hit
+        if self.item_action is not None and self.item_action.actor is actor:
+            hit_elapsed = self.item_action.elapsed
+            death_elapsed = (hit_elapsed - art.HIT_DURATION if actor.hp == 0 else None)
         if death_elapsed is not None:
             if death_elapsed < 0:
                 death_elapsed = None
@@ -881,15 +902,19 @@ class MeleeScene:
         art.draw(pose, 0, SCALE, NATIVE_WIDTH, hit_elapsed=hit_elapsed,
                  attack_pose=attack_pose, attack_angle=attack_angle,
                  death_elapsed=death_elapsed,
-                 guarded=front and self.attack_blocked, alpha=alpha)
+                 guarded=front and self.attack_blocked and self.item_action is None, alpha=alpha)
 
     def draw_lich(self, art, zoom=1.0, actor=None, slot=0):
         actor = self.enemy if actor is None else actor
         front = actor is self.enemy
         death_elapsed = self.death_elapsed if front else None
+        item_hit = self.item_action is not None and self.item_action.actor is actor
+        if item_hit and actor.hp == 0:
+            death_elapsed = self.item_action.elapsed
         if death_elapsed is not None and death_elapsed >= art.DEATH_DURATION:
             return
-        hit_elapsed = (self.attack_elapsed - self.impact_time
+        hit_elapsed = (self.item_action.elapsed if item_hit else
+                       self.attack_elapsed - self.impact_time
                        if front and self.attack_elapsed is not None else -1)
         recoil = (12 * max(0.0, 1 - hit_elapsed / .24) ** 2
                   if hit_elapsed >= 0 and self.player_attack_landed else 0)
@@ -926,8 +951,8 @@ class MeleeScene:
         home_x = self.enemy_x(actor)
         center_x, center_y = self.zoom_point(home_x + recoil,
                                              FLOOR - 72 + center_offset_y, zoom)
-        blue_guard = self.attack_blocked and 0 <= hit_elapsed < .12
-        red_hit = 0 <= hit_elapsed < .18 and self.player_attack_landed
+        blue_guard = not item_hit and self.attack_blocked and 0 <= hit_elapsed < .12
+        red_hit = 0 <= hit_elapsed < .18 and (self.player_attack_landed or item_hit)
         self.rituals.draw_aura(actor, zoom)
         if blue_guard:
             p2d.SDL_SetTextureColorMod(sprite.texture, 100, 105, 255)
@@ -1041,11 +1066,30 @@ class MeleeScene:
         if not self.can_act():
             return
         self.preview_index = index
-        consumed, message = self.field.chests.use_quick_slot(index, persist=self.cause != 'debug')
+        item = ITEMS.get(self.field.chests.quick_slots[index])
+        target = None
+        if isinstance(item, TargetedItem):
+            target = self.inspected_actor
+            if target not in self.enemy_slots or target is None or target.hp <= 0:
+                target = self.enemy_slots[0]
+        consumed, message = self.field.chests.use_quick_slot(
+            index, persist=self.cause != 'debug', target=target)
         self.item_message = message
         if consumed:
             self.record(message)
-            self.start_enemy_turn()
+            if isinstance(item, TargetedItem):
+                self.rituals.interrupt(target)
+                duration = .5
+                if target.hp == 0:
+                    duration = (self.field.assets.lich_art.DEATH_DURATION
+                                if isinstance(target, Lich)
+                                else SlimeArt.HIT_DURATION + SlimeArt.DEATH_DURATION)
+                self.item_action = SimpleNamespace(actor=target, elapsed=0.0, duration=duration)
+                self.combat_popup = (f'-{item.damage}', self.enemy_x(target), FLOOR - 58, 0.0)
+                self.item_page = False
+                self.hit_stop_left = PLAYER_HIT_STOP
+            else:
+                self.start_enemy_turn()
 
     def handle_event(self, event):
         if self.dialogue.active:
@@ -1188,6 +1232,8 @@ class MeleeScene:
             return '몬스터 이동 중', '이동이 끝나면 행동 선택'
         if self.attack_elapsed is not None:
             return f'{DIRECTIONS[self.selected]} 공격', '공격 진행 중'
+        if self.item_action is not None:
+            return '성수 사용', '선택한 적에게 고정 피해 30'
         if self.item_page:
             item_id = self.field.chests.quick_slots[index]
             if item_id is None:
