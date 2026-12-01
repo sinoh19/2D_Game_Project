@@ -1,0 +1,302 @@
+{
+  "reference": "User effect and BGM sliders at 100 percent; base gain only, no waveform compression or timing change.",
+  "method": "Integrated loudness and true peak measured with FFmpeg loudnorm analysis only. Role-based target levels and peak ceilings; manifest gain changes only.",
+  "title": {
+    "source": "crickets-slower-80-master.wav",
+    "original_author": "Wolfgang_ (Ted Kerr)",
+    "license": "CC0-1.0",
+    "speed": 0.8,
+    "pitch_preserved": true,
+    "overlap_seconds": 0.25,
+    "loop_seconds": 14.040907029478458,
+    "source_sha256": "ed4f35e512d2703ea25e843f4b29c12ebf0d7e9399e032ca9a88f3bebee94b0f"
+  },
+  "cues": [
+    {
+      "kind": "sounds",
+      "cue": "step0",
+      "previous_volume": 35,
+      "volume": 34,
+      "source_lufs": -24.55,
+      "target_lufs": -36,
+      "mixed_lufs": -36.06,
+      "mixed_true_peak_db": -16.24,
+      "peak_limited": false
+    },
+    {
+      "kind": "sounds",
+      "cue": "step1",
+      "previous_volume": 35,
+      "volume": 44,
+      "source_lufs": -27.25,
+      "target_lufs": -36,
+      "mixed_lufs": -36.53,
+      "mixed_true_peak_db": -14.01,
+      "peak_limited": true
+    },
+    {
+      "kind": "sounds",
+      "cue": "swing",
+      "previous_volume": 58,
+      "volume": 31,
+      "source_lufs": -15.86,
+      "target_lufs": -28,
+      "mixed_lufs": -28.18,
+      "mixed_true_peak_db": -14.04,
+      "peak_limited": false
+    },
+    {
+      "kind": "sounds",
+      "cue": "greatsword_hit",
+      "previous_volume": 72,
+      "volume": 43,
+      "source_lufs": -17.55,
+      "target_lufs": -27,
+      "mixed_lufs": -27.02,
+      "mixed_true_peak_db": -11.18,
+      "peak_limited": false
+    },
+    {
+      "kind": "sounds",
+      "cue": "dash",
+      "previous_volume": 29,
+      "volume": 31,
+      "source_lufs": -19.7,
+      "target_lufs": -32,
+      "mixed_lufs": -32.02,
+      "mixed_true_peak_db": -14.03,
+      "peak_limited": false
+    },
+    {
+      "kind": "sounds",
+      "cue": "hit",
+      "previous_volume": 64,
+      "volume": 84,
+      "source_lufs": -23.98,
+      "target_lufs": -27,
+      "mixed_lufs": -27.64,
+      "mixed_true_peak_db": -6.03,
+      "peak_limited": true
+    },
+    {
+      "kind": "sounds",
+      "cue": "guard",
+      "previous_volume": 61,
+      "volume": 51,
+      "source_lufs": -20.05,
+      "target_lufs": -28,
+      "mixed_lufs": -28.04,
+      "mixed_true_peak_db": -9.7,
+      "peak_limited": false
+    },
+    {
+      "kind": "sounds",
+      "cue": "slam",
+      "previous_volume": 69,
+      "volume": 63,
+      "source_lufs": -20.87,
+      "target_lufs": -27,
+      "mixed_lufs": -27.03,
+      "mixed_true_peak_db": -7.88,
+      "peak_limited": false
+    },
+    {
+      "kind": "sounds",
+      "cue": "lich_field_cast",
+      "previous_volume": 43,
+      "volume": 30,
+      "source_lufs": -17.59,
+      "target_lufs": -30,
+      "mixed_lufs": -30.19,
+      "mixed_true_peak_db": -14.98,
+      "peak_limited": false
+    },
+    {
+      "kind": "sounds",
+      "cue": "cast",
+      "previous_volume": 43,
+      "volume": 15,
+      "source_lufs": -11.88,
+      "target_lufs": -30,
+      "mixed_lufs": -30.5,
+      "mixed_true_peak_db": -20.17,
+      "peak_limited": false
+    },
+    {
+      "kind": "sounds",
+      "cue": "spell_hit",
+      "previous_volume": 47,
+      "volume": 60,
+      "source_lufs": -21.43,
+      "target_lufs": -28,
+      "mixed_lufs": -28.01,
+      "mixed_true_peak_db": -8.96,
+      "peak_limited": false
+    },
+    {
+      "kind": "sounds",
+      "cue": "charge",
+      "previous_volume": 36,
+      "volume": 11,
+      "source_lufs": -11.97,
+      "target_lufs": -33,
+      "mixed_lufs": -33.29,
+      "mixed_true_peak_db": -23.78,
+      "peak_limited": false
+    },
+    {
+      "kind": "sounds",
+      "cue": "interrupt",
+      "previous_volume": 45,
+      "volume": 12,
+      "source_lufs": -11.75,
+      "target_lufs": -32,
+      "mixed_lufs": -32.31,
+      "mixed_true_peak_db": -22.05,
+      "peak_limited": false
+    },
+    {
+      "kind": "sounds",
+      "cue": "ritual_complete",
+      "previous_volume": 78,
+      "volume": 64,
+      "source_lufs": -19.01,
+      "target_lufs": -25,
+      "mixed_lufs": -25.03,
+      "mixed_true_peak_db": -8.4,
+      "peak_limited": false
+    },
+    {
+      "kind": "sounds",
+      "cue": "ritual_burst",
+      "previous_volume": 78,
+      "volume": 55,
+      "source_lufs": -20.68,
+      "target_lufs": -28,
+      "mixed_lufs": -28.02,
+      "mixed_true_peak_db": -8.47,
+      "peak_limited": false
+    },
+    {
+      "kind": "sounds",
+      "cue": "chest",
+      "previous_volume": 40,
+      "volume": 60,
+      "source_lufs": -28.25,
+      "target_lufs": -32,
+      "mixed_lufs": -34.83,
+      "mixed_true_peak_db": -14.13,
+      "peak_limited": true
+    },
+    {
+      "kind": "sounds",
+      "cue": "loot",
+      "previous_volume": 30,
+      "volume": 30,
+      "source_lufs": -23.04,
+      "target_lufs": -33,
+      "mixed_lufs": -35.64,
+      "mixed_true_peak_db": -14.28,
+      "peak_limited": true
+    },
+    {
+      "kind": "sounds",
+      "cue": "item",
+      "previous_volume": 32,
+      "volume": 40,
+      "source_lufs": -21.05,
+      "target_lufs": -31,
+      "mixed_lufs": -31.15,
+      "mixed_true_peak_db": -11.82,
+      "peak_limited": false
+    },
+    {
+      "kind": "sounds",
+      "cue": "gate",
+      "previous_volume": 62,
+      "volume": 52,
+      "source_lufs": -21.29,
+      "target_lufs": -29,
+      "mixed_lufs": -29.11,
+      "mixed_true_peak_db": -9.52,
+      "peak_limited": false
+    },
+    {
+      "kind": "sounds",
+      "cue": "stone",
+      "previous_volume": 42,
+      "volume": 55,
+      "source_lufs": -25.7,
+      "target_lufs": -33,
+      "mixed_lufs": -33.04,
+      "mixed_true_peak_db": -8.96,
+      "peak_limited": false
+    },
+    {
+      "kind": "sounds",
+      "cue": "complete",
+      "previous_volume": 32,
+      "volume": 11,
+      "source_lufs": -9.97,
+      "target_lufs": -31,
+      "mixed_lufs": -31.29,
+      "mixed_true_peak_db": -23.1,
+      "peak_limited": false
+    },
+    {
+      "kind": "sounds",
+      "cue": "book",
+      "previous_volume": 30,
+      "volume": 31,
+      "source_lufs": -27.38,
+      "target_lufs": -33,
+      "mixed_lufs": -39.7,
+      "mixed_true_peak_db": -14.03,
+      "peak_limited": true
+    },
+    {
+      "kind": "sounds",
+      "cue": "ui",
+      "previous_volume": 19,
+      "volume": 23,
+      "source_lufs": -21.25,
+      "target_lufs": -36,
+      "mixed_lufs": -36.16,
+      "mixed_true_peak_db": -16.62,
+      "peak_limited": false
+    },
+    {
+      "kind": "music",
+      "cue": "dungeon",
+      "previous_volume": 27,
+      "volume": 13,
+      "source_lufs": -11.25,
+      "target_lufs": -31,
+      "mixed_lufs": -31.12,
+      "mixed_true_peak_db": -22.67,
+      "peak_limited": false
+    },
+    {
+      "kind": "music",
+      "cue": "battle",
+      "previous_volume": 32,
+      "volume": 33,
+      "source_lufs": -17.29,
+      "target_lufs": -29,
+      "mixed_lufs": -29.06,
+      "mixed_true_peak_db": -14.11,
+      "peak_limited": false
+    },
+    {
+      "kind": "music",
+      "cue": "title",
+      "previous_volume": 0,
+      "volume": 92,
+      "source_lufs": -28.16,
+      "target_lufs": -31,
+      "mixed_lufs": -31.03,
+      "mixed_true_peak_db": -21.61,
+      "peak_limited": false
+    }
+  ]
+}

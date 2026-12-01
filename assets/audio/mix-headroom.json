@@ -1,0 +1,27 @@
+[
+  {
+    "cues": [
+      "ritual_complete",
+      "hit",
+      "spell_hit"
+    ],
+    "peak": 0.7105798721313477,
+    "clipped_samples": 0
+  },
+  {
+    "cues": [
+      "greatsword_hit",
+      "swing"
+    ],
+    "peak": 0.28137779235839844,
+    "clipped_samples": 0
+  },
+  {
+    "cues": [
+      "slam",
+      "hit"
+    ],
+    "peak": 0.4986612796783447,
+    "clipped_samples": 0
+  }
+]

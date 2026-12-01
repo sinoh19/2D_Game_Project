@@ -165,7 +165,8 @@ class GameAudio:
             if owner is not scene:
                 self.stop(token, fade_ms=180)
         self.field = scene if name == 'FieldScene' else getattr(scene, 'field', None)
-        desired = 'dungeon' if name == 'FieldScene' else 'battle' if name == 'MeleeScene' else None
+        desired = ('title' if name == 'TitleScene' else 'dungeon' if name == 'FieldScene'
+                   else 'battle' if name == 'MeleeScene' else None)
         if desired not in self.music:
             desired = None
         dialogue = getattr(scene, 'dialogue', None)

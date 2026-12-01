@@ -135,7 +135,6 @@ class SettingsScene:
             drawing.rectangle((self.TRACK_LEFT, y - 2, self.TRACK_RIGHT, y + 2), (11, 15, 23), filled=True)
             drawing.rectangle((self.TRACK_LEFT, y - 2, x, y + 2), (173, 133, 73), filled=True)
             drawing.rectangle((x - 3, y - 5, x + 3, y + 5), (232, 203, 143), filled=True)
-        drawing.text(self.app.resources.compact, 183, 286, '← → 음량 조절 · 막대를 드래그')
         self.draw_button(6, self.BACK, '돌아가기')
 
     def draw_button(self, index, bounds, label):

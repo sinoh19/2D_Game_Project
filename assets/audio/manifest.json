@@ -49,102 +49,107 @@
       "author": "Kenney",
       "license": "CC0-1.0",
       "url": "https://kenney.nl/assets/impact-sounds"
+    },
+    "title_crickets": {
+      "author": "Wolfgang_ (Ted Kerr)",
+      "license": "CC0-1.0",
+      "url": "https://opengameart.org/content/crickets-ambient-noise-loopable"
     }
   },
   "sounds": {
     "step0": {
       "file": "step0-room.wav",
-      "volume": 35,
+      "volume": 34,
       "cooldown": 0.12,
       "duration": 0.413787
     },
     "step1": {
       "file": "step1-room.wav",
-      "volume": 35,
+      "volume": 44,
       "cooldown": 0.12,
       "duration": 0.413787
     },
     "swing": {
       "file": "swing-room.wav",
-      "volume": 58,
+      "volume": 31,
       "cooldown": 0.12,
       "duration": 1.78
     },
     "greatsword_hit": {
       "file": "greatsword-hit-room.wav",
-      "volume": 72,
+      "volume": 43,
       "cooldown": 0.08,
       "duration": 1.82
     },
     "dash": {
       "file": "dash-room.wav",
-      "volume": 29,
+      "volume": 31,
       "cooldown": 0.16,
       "duration": 0.752789
     },
     "hit": {
       "file": "player-hit-steel-polished.wav",
-      "volume": 64,
+      "volume": 84,
       "cooldown": 0.08,
       "duration": 0.674195
     },
     "guard": {
       "file": "guard-room.wav",
-      "volume": 61,
+      "volume": 51,
       "cooldown": 0.08,
       "duration": 0.531655
     },
     "slam": {
       "file": "slam-room.wav",
-      "volume": 69,
+      "volume": 63,
       "cooldown": 0.15,
       "duration": 0.920385
     },
     "lich_field_cast": {
       "file": "lich-field-cast-room.wav",
-      "volume": 43,
+      "volume": 30,
       "cooldown": 0.2,
       "duration": 1.82
     },
     "cast": {
       "file": "cast-room.wav",
-      "volume": 43,
+      "volume": 15,
       "cooldown": 0.2,
       "duration": 1.154966
     },
     "spell_hit": {
       "file": "spell-hit-room.wav",
-      "volume": 47,
+      "volume": 60,
       "cooldown": 0.1,
       "duration": 1.52
     },
     "charge": {
       "file": "lich-charge-sustain-loop.wav",
-      "volume": 36,
+      "volume": 11,
       "cooldown": 0.4,
       "duration": 1.52
     },
     "interrupt": {
       "file": "interrupt-room.wav",
-      "volume": 45,
+      "volume": 12,
       "cooldown": 0.15,
       "duration": 1.004989
     },
     "ritual_complete": {
       "file": "ritual-complete-polished.wav",
-      "volume": 78,
+      "volume": 64,
       "cooldown": 0.3,
       "duration": 2.535011
     },
     "ritual_burst": {
       "file": "lich-normal-impact-no-chime.wav",
-      "volume": 78,
+      "volume": 55,
       "cooldown": 0.3,
       "duration": 2.667664
     },
     "chest": {
       "file": "chest-room.wav",
-      "volume": 40,
+      "volume": 60,
       "cooldown": 0.3,
       "duration": 0.569977
     },
@@ -156,37 +161,37 @@
     },
     "item": {
       "file": "item-room.wav",
-      "volume": 32,
+      "volume": 40,
       "cooldown": 0.2,
       "duration": 1.114989
     },
     "gate": {
       "file": "gate-room.wav",
-      "volume": 62,
+      "volume": 52,
       "cooldown": 1.5,
       "duration": 2.231474
     },
     "stone": {
       "file": "stone-room.wav",
-      "volume": 42,
+      "volume": 55,
       "cooldown": 0.3,
       "duration": 0.579546
     },
     "complete": {
       "file": "complete-room.wav",
-      "volume": 32,
+      "volume": 11,
       "cooldown": 0.5,
       "duration": 2.78907
     },
     "book": {
       "file": "book-room.wav",
-      "volume": 30,
+      "volume": 31,
       "cooldown": 0.2,
       "duration": 0.655488
     },
     "ui": {
       "file": "ui-room.wav",
-      "volume": 19,
+      "volume": 23,
       "cooldown": 0.08,
       "duration": 0.521859
     }
@@ -194,11 +199,15 @@
   "music": {
     "dungeon": {
       "file": "field-forgotten-halls-loop.ogg",
-      "volume": 27
+      "volume": 13
     },
     "battle": {
       "file": "battle-tension-loop.ogg",
-      "volume": 32
+      "volume": 33
+    },
+    "title": {
+      "file": "title-crickets-slow-loop.ogg",
+      "volume": 92
     }
   },
   "edits": "SFX decoded to mono PCM16/44100Hz; trimmed silence, lowered pitch, softened treble, normalized peaks, short fades; some cues layer multiple CC0 originals. Current music uses approved original synthesized seamless loops; see bgm-loop-notes.json.",

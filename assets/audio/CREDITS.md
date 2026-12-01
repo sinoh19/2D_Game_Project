@@ -84,3 +84,7 @@ All 22 active SFX cues now point to `*-room.wav` variants of the previously docu
 ## Current player steel-armor hit
 
 `hit` uses `player-hit-steel-polished.wav`, based on approved displayed candidate 2: Kenney Impact Sounds `impactPlate_heavy_002.ogg` (CC0, https://kenney.nl/assets/impact-sounds). Original pitch and timing remain. Subsonic energy and sharp highs are gently filtered, with short damped stereo reflections, a 1.5ms entrance and 140ms release. No synthesized bass, drum, saturation or compression. PCM24 working master and dithered PCM16 runtime export; source hash and duration are in `player-hit-steel-source.json`. Replaces `hit-room.wav` for actual player damage in field and turn-based combat; guard/dodge retain their own cues.
+
+## Main menu cricket ambience and default mix
+
+`title-crickets-slow-loop.ogg` derives from Wolfgang_ / Ted Kerr, Crickets Ambient Noise - loopable (CC0), https://opengameart.org/content/crickets-ambient-noise-loopable . The approved original is slowed to 80% tempo with pitch preserved, and joined with a 250ms overlap and 15ms endpoint correction. No synthesized wind or new layers are added. It plays only in the main title and its settings overlay. All default SFX and music gains are balanced by measured integrated loudness and true-peak ceilings; approved effect waveforms, reaction timing and user volume percentages are unchanged. `default-mix-balance.json` records old/new gains and source details.
