@@ -363,8 +363,6 @@ class Knight(Vitals):
                 and self.land_time is None and self.dash_time is None
                 and self.pickup_time is None):
             self.attack_time = 0.0
-            from game.audio import play_sound
-            play_sound(self.scene.app, 'swing')
 
     def start_pickup(self, item_x):
         if (not self.grounded or self.pickup_time is not None or self.dash_time is not None
@@ -408,7 +406,13 @@ class Knight(Vitals):
         self.coyote = 0.08 if self.grounded else max(0.0, self.coyote-dt)
         clips = self.scene.assets.animations['clips']
         if self.attack_time is not None:
+            previous_attack_time = self.attack_time
             self.attack_time += dt
+            from game.audio import play_sound, SWING_PEAK_SECONDS
+            # Frame 7 begins the visible sword arc, after the wind-up poses.
+            swing_time = max(0.0, clips['attack']['frames'][7]['time'] - SWING_PEAK_SECONDS)
+            if previous_attack_time <= swing_time < self.attack_time:
+                play_sound(self.scene.app, 'swing')
             if self.attack_time >= clips['attack']['duration']:
                 self.attack_time = None
         if self.land_time is not None:

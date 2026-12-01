@@ -6,6 +6,10 @@ from pico2d import pico2d as backend
 from game.config import ASSETS
 
 
+# The approved heavy swing's strongest 10ms window begins 0.13s into the WAV.
+SWING_PEAK_SECONDS = .13
+
+
 def play_sound(app, cue, *, x=None):
     audio = getattr(app, 'audio', None)
     if audio is not None:

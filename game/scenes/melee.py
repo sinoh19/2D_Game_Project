@@ -19,7 +19,7 @@ from game.lighting import WorldDarkness
 from game.battle_allies import RavenCombatant
 from game.field_dialogue import FieldDialogue
 from game.lich_ritual import LichRituals, LOWER_SECONDS, RAISE_SECONDS
-from game.audio import play_sound
+from game.audio import play_sound, SWING_PEAK_SECONDS
 
 DIRECTIONS = ('상단', '중단', '하단')
 COMBAT_POPUP_SECONDS = .85
@@ -623,7 +623,9 @@ class MeleeScene:
             return
         previous = self.attack_elapsed
         self.attack_elapsed += dt
-        if previous < self.impact_time - .13 <= self.attack_elapsed:
+        # WAV playback stays at normal speed even when combat runs at x2.
+        swing_time = max(0.0, self.impact_time - SWING_PEAK_SECONDS * self.app.battle_speed)
+        if previous <= swing_time < self.attack_elapsed:
             play_sound(self.app, 'swing')
         if previous < self.impact_time <= self.attack_elapsed:
             force_critical = self.debug_critical_pending
