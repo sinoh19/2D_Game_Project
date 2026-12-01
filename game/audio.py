@@ -1,5 +1,6 @@
 """Quiet dungeon ambience and event-driven, rate-limited SDL sound cues."""
 import json
+import math
 import time
 import pico2d as p2d
 from pico2d import pico2d as backend
@@ -30,6 +31,10 @@ class GameAudio:
         self.enabled = bool(backend.audio_on)
         self.sfx_volume = max(0, min(100, round(sfx_volume)))
         self.bgm_volume = max(0, min(100, round(bgm_volume)))
+        self.sfx_mix_volume = float(self.sfx_volume)
+        self.bgm_mix_volume = float(self.bgm_volume)
+        self.applied_sfx = {}
+        self.applied_music = None
         self.sounds = {}
         self.music = {}
         self.last_played = {}
@@ -47,7 +52,9 @@ class GameAudio:
         for name, spec in self.manifest['sounds'].items():
             try:
                 sound = p2d.load_wav(str(ASSETS / 'audio' / spec['file']))
-                sound.set_volume(round(spec['volume'] * self.sfx_volume / 100))
+                volume = round(spec['volume'] * self.sfx_volume / 100)
+                sound.set_volume(volume)
+                self.applied_sfx[name] = volume
                 self.sounds[name] = sound
             except (OSError, RuntimeError):
                 self.missing.append(name)
@@ -60,15 +67,26 @@ class GameAudio:
             print('Audio unavailable:', ', '.join(self.missing))
 
     def set_volumes(self, *, sfx=None, bgm=None):
+        # Input changes only targets. Do not jump mixer gains on mouse/key events.
         if sfx is not None:
             self.sfx_volume = max(0, min(100, round(sfx)))
-            # Chunk gain also updates active voices without changing fading channels.
-            for cue, sound in self.sounds.items():
-                sound.set_volume(round(self.manifest['sounds'][cue]['volume'] * self.sfx_volume / 100))
         if bgm is not None:
             self.bgm_volume = max(0, min(100, round(bgm)))
-            if self.enabled:
-                p2d.Mix_VolumeMusic(round(self.music_volume * self.bgm_volume / 100))
+
+    def update_user_volumes(self, dt):
+        # Smooth rapid slider changes over roughly 0.15s. Keep this independent
+        # of the battle's animation speed, and avoid redundant audio-device locks.
+        amount = 1 - math.exp(-min(.05, max(0.0, dt)) / .05)
+        for current, target in (('sfx_mix_volume', self.sfx_volume),
+                                ('bgm_mix_volume', self.bgm_volume)):
+            value = getattr(self, current)
+            value += (target - value) * amount
+            setattr(self, current, float(target) if abs(target - value) < .01 else value)
+        for cue, sound in self.sounds.items():
+            value = round(self.manifest['sounds'][cue]['volume'] * self.sfx_mix_volume / 100)
+            if self.applied_sfx.get(cue) != value:
+                sound.set_volume(value)
+                self.applied_sfx[cue] = value
 
     def play(self, cue, *, x=None, loop=False, fade_in_ms=0, owner=None):
         sound = self.sounds.get(cue)
@@ -116,6 +134,7 @@ class GameAudio:
     def update(self, scene, dt):
         if not self.enabled:
             return
+        self.update_user_volumes(dt)
         paused = False
         # Menu overlays retain the underlying ambience; transitions switch at
         # their existing scene handoff instead of restarting music every frame.
@@ -142,13 +161,17 @@ class GameAudio:
             target = 0
         step = max(0.0, dt) * 100
         self.music_volume += max(-step, min(step, target - self.music_volume))
-        p2d.Mix_VolumeMusic(round(self.music_volume * self.bgm_volume / 100))
+        mixed_volume = round(self.music_volume * self.bgm_mix_volume / 100)
+        if self.applied_music != mixed_volume:
+            p2d.Mix_VolumeMusic(mixed_volume)
+            self.applied_music = mixed_volume
         if self.music_volume <= .01 and desired != self.current_music:
             p2d.Mix_HaltMusic()
             self.current_music = desired
             if desired is not None:
                 self.music[desired].repeat_play()
                 self.music[desired].set_volume(0)
+                self.applied_music = 0
 
     def close(self):
         if self.enabled:
