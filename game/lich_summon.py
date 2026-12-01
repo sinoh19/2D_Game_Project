@@ -43,7 +43,8 @@ class LichSummons:
         # Preserve the first tutorial ritual and the guide's guaranteed opening.
         if battle.tutorial_lich and battle.rituals.tutorial_stage != 'done':
             return False
-        if battle.rituals.normal_attacks.get(actor, 0) < 1:
+        # Debug starts with the summon on the first enemy action for review.
+        if battle.cause != 'debug' and battle.rituals.normal_attacks.get(actor, 0) < 1:
             return False
         if battle.tutorial_turn < self.next_turn.get(actor, 0):
             return False
