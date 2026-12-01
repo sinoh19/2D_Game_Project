@@ -76,3 +76,7 @@ All 22 active SFX cues now point to `*-room.wav` variants of the previously docu
 ## Lich normal impact without chime
 
 `ritual_burst` uses `lich-normal-impact-no-chime.wav`: the prior rubberduck `metal_slam_01.ogg` layer at 58% pitch and its original relative gain, with the JaggedStone `4.ogg` musical magic layer omitted. The previous filter, normalization reference and restrained decay are retained, so this removes the rising chime without boosting the remaining impact to fill its place. Only the normal attack cue changes; `ritual_complete` and the cast cues are unchanged.
+
+## Sustained charge and common lich attack sound flow
+
+`charge` now uses `lich-charge-sustain-loop.wav`, cut from 0.65–2.35s of approved refined charge candidate 1, with a 180ms overlap and 15ms endpoint correction. SDL loops the sustain indefinitely, fading in once for 100ms and out for 180ms. The normal attack starts charge after the defense choice begins its animation and uses the approved `ritual_complete` explosion at contact, including guard/dodge. The dedicated focus pattern loops until interruption, completion or death. Loop voices belong to their battle and fade out when it is replaced. `lich-charge-loop-notes.json` records sample count and processing.

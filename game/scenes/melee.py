@@ -499,6 +499,7 @@ class MeleeScene:
             self.selected = index
             self.preview_index = index
             self.enemy_elapsed = 0.0
+            self.rituals.normal_attack_started(self.active_enemy)
             self.enemy_impact_elapsed = None
             self.enemy_impact_critical = False
             self.enemy_attack_evaded = False
@@ -508,9 +509,6 @@ class MeleeScene:
     def update_enemy_attack(self, dt):
         previous = self.enemy_elapsed
         self.enemy_elapsed += dt
-        if (isinstance(self.active_enemy, Lich)
-                and previous < self.enemy_impact_time <= self.enemy_elapsed):
-            play_sound(self.app, 'cast')
         if previous < self.enemy_impact_time <= self.enemy_elapsed:
             actor = self.active_enemy
             direction = DIRECTIONS[self.enemy_direction]

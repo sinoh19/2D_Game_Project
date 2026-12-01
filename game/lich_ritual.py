@@ -29,6 +29,7 @@ class LichRituals:
         self.battle = battle
         self.states = {}
         self.normal_attacks = {}
+        self.normal_charge_sound = None
         self.cooldowns = {}
         self.player_attacks = 0
         self.action = None
@@ -63,7 +64,14 @@ class LichRituals:
 
     def normal_attack_finished(self, actor):
         if isinstance(actor, Lich):
+            stop_sound(self.battle.app, self.normal_charge_sound, fade_ms=180)
+            self.normal_charge_sound = None
             self.normal_attacks[actor] = self.normal_attacks.get(actor, 0) + 1
+
+    def normal_attack_started(self, actor):
+        if isinstance(actor, Lich):
+            self.normal_charge_sound = play_sound(self.battle.app, 'charge',
+                                                  loop=True, fade_in_ms=100)
 
     def try_action(self, actor):
         if not isinstance(actor, Lich):
@@ -98,7 +106,8 @@ class LichRituals:
                 self.tutorial_actor = actor
                 self.tutorial_stage = 'guarding'
             kind = 'start'
-            state.charge_sound = play_sound(self.battle.app, 'charge')
+            state.charge_sound = play_sound(self.battle.app, 'charge',
+                                            loop=True, fade_in_ms=100)
             self.battle.record('리치가 지팡이를 들고 집중하기 시작했다.')
         self.battle.active_enemy = actor
         self.battle.enemy_direction = None
@@ -134,7 +143,9 @@ class LichRituals:
                 self.impact_age = None
 
     def normal_attack_impact(self, actor, landed):
-        play_sound(self.battle.app, 'ritual_burst')
+        stop_sound(self.battle.app, self.normal_charge_sound, fade_ms=180)
+        self.normal_charge_sound = None
+        play_sound(self.battle.app, 'ritual_complete')
         self.shatters.append(SimpleNamespace(x=self.battle.enemy_x(actor), age=0.0))
         if landed:
             self.impact_age = 0.0

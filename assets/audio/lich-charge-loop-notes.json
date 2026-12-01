@@ -1,0 +1,14 @@
+{
+  "source": "Approved refined charge candidate 1 PCM24 master",
+  "sustain_source_seconds": [
+    0.65,
+    2.35
+  ],
+  "overlap_seconds": 0.18,
+  "duration": 1.52,
+  "loop_samples": 67032,
+  "sample_rate": 44100,
+  "entry": "SDL 100ms fade-in once, then infinite chunk loop",
+  "exit": "180ms fade-out on hit, interruption, completion, actor removal or leaving battle",
+  "normal_attack": "Uses charge during actual attack animation after defense choice, ritual_complete on hit/guard/dodge; previous cast and ritual_burst calls removed from normal attack."
+}

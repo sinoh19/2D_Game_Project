@@ -10,9 +10,12 @@ from game.config import ASSETS
 SWING_PEAK_SECONDS = .13
 
 
-def play_sound(app, cue, *, x=None):
+def play_sound(app, cue, *, x=None, loop=False, fade_in_ms=0):
     audio = getattr(app, 'audio', None)
     if audio is not None:
+        if loop or fade_in_ms:
+            return audio.play(cue, x=x, loop=loop, fade_in_ms=fade_in_ms,
+                              owner=getattr(app, 'scene', None))
         return audio.play(cue, x=x)
 
 
@@ -29,6 +32,7 @@ class GameAudio:
         self.music = {}
         self.last_played = {}
         self.channel_tokens = {}
+        self.loop_voices = {}
         self.serial = 0
         self.current_music = None
         self.music_volume = 0.0
@@ -53,7 +57,7 @@ class GameAudio:
         if self.missing:
             print('Audio unavailable:', ', '.join(self.missing))
 
-    def play(self, cue, *, x=None):
+    def play(self, cue, *, x=None, loop=False, fade_in_ms=0, owner=None):
         sound = self.sounds.get(cue)
         if not self.enabled or sound is None:
             return
@@ -68,12 +72,17 @@ class GameAudio:
                 return
             gain = max(.16, 1 - max(0, distance - 70) / 500)
         self.last_played[cue] = now
-        channel = p2d.Mix_PlayChannel(-1, sound.wav, 0)
+        repeats = -1 if loop else 0
+        channel = (p2d.Mix_FadeInChannel(-1, sound.wav, repeats, int(fade_in_ms))
+                   if fade_in_ms > 0 else p2d.Mix_PlayChannel(-1, sound.wav, repeats))
         if channel >= 0:
             p2d.Mix_Volume(channel, round(128 * gain))
             self.serial += 1
             token = (channel, self.serial)
             self.channel_tokens[channel] = token
+            self.loop_voices.pop(channel, None)
+            if loop:
+                self.loop_voices[channel] = (token, owner)
             return token
 
     def stop(self, token, *, fade_ms=0):
@@ -84,6 +93,7 @@ class GameAudio:
             else:
                 p2d.Mix_HaltChannel(token[0])
             self.channel_tokens.pop(token[0], None)
+            self.loop_voices.pop(token[0], None)
 
     def update(self, scene, dt):
         if not self.enabled:
@@ -98,6 +108,11 @@ class GameAudio:
         if name in ('MeleeTransitionScene', 'MeleeExitScene'):
             scene = scene.destination
             name = type(scene).__name__
+        # A looping charge belongs to its battle, including while paused.
+        # Fade it away when that scene is replaced or its exit fade begins.
+        for channel, (token, owner) in tuple(self.loop_voices.items()):
+            if owner is not scene:
+                self.stop(token, fade_ms=180)
         self.field = scene if name == 'FieldScene' else getattr(scene, 'field', None)
         desired = 'dungeon' if name == 'FieldScene' else 'battle' if name == 'MeleeScene' else None
         if desired not in self.music:
@@ -123,6 +138,7 @@ class GameAudio:
             p2d.Mix_HaltChannel(-1)
         self.field = None
         self.channel_tokens.clear()
+        self.loop_voices.clear()
         self.sounds.clear()
         self.music.clear()
         self.enabled = False
