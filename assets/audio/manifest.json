@@ -5,6 +5,11 @@
       "license": "CC0-1.0",
       "url": "https://freesound.org/people/CogFireStudios/packs/30820/"
     },
+    "chest_click": {
+      "author": "spookymodem",
+      "license": "CC0-1.0",
+      "url": "https://freesound.org/people/spookymodem/sounds/202092/"
+    },
     "rpg": {
       "author": "Kenney",
       "license": "CC0-1.0",
@@ -121,10 +126,10 @@
       "duration": 2.248
     },
     "chest": {
-      "file": "chest.wav",
+      "file": "chest-click.wav",
       "volume": 40,
       "cooldown": 0.3,
-      "duration": 1.014
+      "duration": 0.45
     },
     "loot": {
       "file": "loot.wav",

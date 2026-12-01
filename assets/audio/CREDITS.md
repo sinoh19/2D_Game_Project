@@ -4,7 +4,7 @@ All bundled source recordings are released under CC0 1.0. No paid or restricted 
 
 | Author | Original collection | License | Used for |
 | --- | --- | --- | --- |
-| Kenney Vleugels / Kenney.nl | [50 RPG Sound Effects](https://opengameart.org/content/50-rpg-sound-effects), [official RPG Audio](https://kenney.nl/assets/rpg-audio) | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) | Footsteps, blade swish, cloth/dash, body hit, chest, inventory, page turn, quiet interface click |
+| Kenney Vleugels / Kenney.nl | [50 RPG Sound Effects](https://opengameart.org/content/50-rpg-sound-effects), [official RPG Audio](https://kenney.nl/assets/rpg-audio) | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) | Footsteps, blade swish, cloth/dash, body hit, inventory, page turn, quiet interface click |
 | rubberduck | [100 CC0 metal and wood SFX](https://opengameart.org/content/100-cc0-metal-and-wood-sfx) | CC0 | Heavy gate, metal guard, slam, statue cracking |
 | JaggedStone | [Magic Spell SFX](https://opengameart.org/content/magic-spell-sfx) | CC0 | Lich projectile, concentration, interruption, ritual burst, item use, completion |
 | yd | [Dungeon Ambience](https://opengameart.org/content/dungeon-ambience) | CC0 | Field music: `dungeon002_0.ogg`, bundled as `dungeon.ogg` |
@@ -12,6 +12,8 @@ All bundled source recordings are released under CC0 1.0. No paid or restricted 
 | CogFireStudios | [Hit Swing Sword](https://freesound.org/people/CogFireStudios/sounds/547038/), [Hit Impact Sword 3](https://freesound.org/people/CogFireStudios/sounds/547042/) | CC0 | Heavy player greatsword swing and impact |
 | Fission9 | [Hiking Boot Footsteps on Stone](https://freesound.org/people/Fission9/sounds/521590/) | CC0 | Individual stone footfalls for the approved armored walk |
 | HaelDB | [Footsteps Leather, Cloth, Armor](https://opengameart.org/content/footsteps-leather-cloth-armor) | CC0 license option | Restrained armor movement layered over stone footfalls |
+
+| spookymodem | [Chest Opening.wav](https://freesound.org/people/spookymodem/sounds/202092/) | CC0 | Approved initial chest latch click |
 
 ## Adaptation
 
@@ -29,7 +31,7 @@ Music OGG files are unmodified. SFX are edited for the game's darker mix: mono P
 | cast / spell_hit | JaggedStone `magical_1_0.ogg` / `magical_6_0.ogg` |
 | charge / interrupt | JaggedStone `magical_4.ogg` / `magical_2.ogg` |
 | ritual_burst | JaggedStone `magical_5.ogg` + rubberduck `metal_slam_01.ogg` |
-| chest | Kenney `creak2.ogg` + `metalLatch.ogg` |
+| chest | spookymodem `Chest Opening.wav` (202092), approved opening click only: source 0.12–0.57s, unchanged pitch/gain, 3ms edge fades |
 | loot | Kenney `handleCoins.ogg` |
 | item | Kenney `cloth1.ogg` + JaggedStone `magical_7_0.ogg` |
 | gate | rubberduck `metal_open_01.ogg` lowered to 78% pitch, with `metal_slam_01.ogg` at 1.32s |
@@ -42,3 +44,5 @@ The manifest includes original file SHA-256 hashes, cue durations, playback leve
 Greatsword originals were obtained from the author's public high-quality preview files under CC0; their URLs are in `cogfire-sources.json`. The approved heavyweight edits are documented in `heavy-variant-notes.json`. The older `swing.wav` is retained as an unused previous asset.
 
 Footstep provenance and timing are recorded in `armored-steps-source.json`. New cues are `armored-step0.wav` and `armored-step1.wav`; older `step0.wav` and `step1.wav` remain unused previous assets. The gait plays on frames 0 and 4 of the unchanged 8-frame, 1-second walk cycle, with no distance-based retrigger.
+
+The chest cue uses the approved 0.45-second stereo PCM16/44.1kHz public HQ preview crop, preserving its pitch and gain. It plays once when a closed chest begins opening; reopening its loot window does not retrigger it. The previous `chest.wav` remains unused.
