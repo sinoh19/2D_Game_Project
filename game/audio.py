@@ -71,12 +71,17 @@ class GameAudio:
             if distance > 560:
                 return
             gain = max(.16, 1 - max(0, distance - 70) / 500)
-        self.last_played[cue] = now
+        # Configure a free voice before starting it. Setting Mix_Volume after
+        # Mix_FadeInChannel overrides its initial silence and can create clicks.
+        channel = next((index for index in range(24) if not p2d.Mix_Playing(index)), None)
+        if channel is None:
+            return
+        p2d.Mix_Volume(channel, round(128 * gain))
         repeats = -1 if loop else 0
-        channel = (p2d.Mix_FadeInChannel(-1, sound.wav, repeats, int(fade_in_ms))
-                   if fade_in_ms > 0 else p2d.Mix_PlayChannel(-1, sound.wav, repeats))
+        channel = (p2d.Mix_FadeInChannel(channel, sound.wav, repeats, int(fade_in_ms))
+                   if fade_in_ms > 0 else p2d.Mix_PlayChannel(channel, sound.wav, repeats))
         if channel >= 0:
-            p2d.Mix_Volume(channel, round(128 * gain))
+            self.last_played[cue] = now
             self.serial += 1
             token = (channel, self.serial)
             self.channel_tokens[channel] = token
