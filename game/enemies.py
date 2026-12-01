@@ -191,11 +191,11 @@ class Lich(Vitals):
     """Floating patrol that charges and fires when the player enters range."""
 
     melee_name = '리치'
-    melee_attack_style = 'projectile'
+    melee_attack_style = 'instant'
     melee_damage_type = 'magic'
     melee_home_x = 425
-    melee_impact_time = 1.50
-    melee_attack_duration = 2.05
+    melee_impact_time = 2.90
+    melee_attack_duration = 3.30
 
     ATTACK_RANGE = 200
     CAST_FPS = 12

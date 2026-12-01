@@ -152,6 +152,7 @@ class RangedScene:
 
     def update(self, dt):
         dt = max(0.0, dt) * self.app.battle_speed
+        self.player.healing_aura.update(dt)
         self.idle_elapsed += dt
         if self.popup is not None:
             label, target, elapsed = self.popup
@@ -338,6 +339,7 @@ class RangedScene:
                     if dash_progress is not None else self.idle_elapsed)
             self.field.assets.draw_character(clip, time, player_x,
                                              FLOOR, 1, 0, actor_scale=1, alpha=alpha)
+        self.player.healing_aura.draw(player_x, FLOOR)
         if self.popup is not None:
             label, target, elapsed = self.popup
             x = player_x if target == 'player' else lich_x

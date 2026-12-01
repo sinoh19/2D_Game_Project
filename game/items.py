@@ -97,6 +97,9 @@ def heal(player):
     if amount <= 0:
         return False, '이미 체력이 가득 찼습니다.'
     player.hp += amount
+    aura = getattr(player, 'healing_aura', None)
+    if aura is not None:
+        aura.start()
     return True, f'회복 포션 사용  ·  HP +{amount}'
 
 

@@ -18,7 +18,7 @@ from game.quick_slot_ui import draw_bag_quick_slots
 from game.lighting import WorldDarkness
 from game.battle_allies import RavenCombatant
 from game.field_dialogue import FieldDialogue
-from game.lich_ritual import LichRituals
+from game.lich_ritual import LichRituals, LOWER_SECONDS, RAISE_SECONDS
 from game.audio import play_sound
 
 DIRECTIONS = ('상단', '중단', '하단')
@@ -69,8 +69,6 @@ SLASH_RECOIL_PIXELS = 12
 GOLD = (190, 145, 82)
 ITEM_BUTTON = (295, 255, 330, 290)
 SLIME_HOME_X = 425
-LICH_PROJECTILE_LAUNCH_TIME = .35
-LICH_PROJECTILE_SIZE = 2.0
 
 
 def centered(font, x, y, label, color=(240, 231, 207)):
@@ -511,7 +509,7 @@ class MeleeScene:
         previous = self.enemy_elapsed
         self.enemy_elapsed += dt
         if (isinstance(self.active_enemy, Lich)
-                and previous < LICH_PROJECTILE_LAUNCH_TIME <= self.enemy_elapsed):
+                and previous < self.enemy_impact_time <= self.enemy_elapsed):
             play_sound(self.app, 'cast')
         if previous < self.enemy_impact_time <= self.enemy_elapsed:
             actor = self.active_enemy
@@ -544,12 +542,16 @@ class MeleeScene:
                 self.combat_popup = (label, self.player_x, FLOOR - 109, 0.0)
                 result = '치명타!' if critical else '명중'
                 self.record(f'{actor.melee_name} {direction} 공격 {result}  ·  용병 HP -{damage}')
+                if isinstance(actor, Lich):
+                    self.rituals.normal_attack_impact(actor, landed=True)
                 if not self.enemy_uses_focus():
                     self.enemy_elapsed = self.enemy_impact_time
                     self.hit_stop_left = IMPACT_HIT_STOP
                     if actor is self.enemy:
                         self.support_bonus = 0
                     return
+            if isinstance(actor, Lich) and (guarded or self.enemy_attack_evaded):
+                self.rituals.normal_attack_impact(actor, landed=False)
             if actor is self.enemy:
                 self.support_bonus = 0
             if self.enemy_uses_focus():
@@ -569,6 +571,7 @@ class MeleeScene:
                 self.next_enemy_action()
 
     def update(self, dt):
+        self.player.healing_aura.update(max(0.0, dt) * self.app.battle_speed)
         self.field.tutorial.tick(dt)
         if self.dialogue.active:
             self.dialogue.update(dt)
@@ -905,7 +908,16 @@ class MeleeScene:
                   if hit_elapsed >= 0 and self.player_attack_landed else 0)
         attacking = self.enemy_elapsed is not None and actor is self.active_enemy and death_elapsed is None
         ritual_frame = self.rituals.frame(actor)
-        casting = attacking and self.enemy_elapsed < LICH_PROJECTILE_LAUNCH_TIME and ritual_frame is None
+        holding = self.rituals.steady_hand(actor)
+        if attacking and ritual_frame is None:
+            lower_start = self.enemy_attack_duration - LOWER_SECONDS
+            if self.enemy_elapsed < RAISE_SECONDS:
+                ritual_frame = min(6, int(self.enemy_elapsed / RAISE_SECONDS * 7))
+            elif self.enemy_elapsed < lower_start:
+                ritual_frame = 6 + int((self.enemy_elapsed - RAISE_SECONDS) * 6) % 3
+                holding = True
+            else:
+                ritual_frame = min(12, 9 + int((self.enemy_elapsed - lower_start) / LOWER_SECONDS * 4))
         height = art.FRAME_HEIGHT
         center_offset_y = 0.0
         if death_elapsed is not None:
@@ -919,17 +931,13 @@ class MeleeScene:
             # Scale and anchor the body exactly like the 128x171 hover source.
             height *= sprite.h / 171
             center_offset_y = (sprite.h / 2 - 45 - 171 / 2) * art.FRAME_HEIGHT * 2 / 171
-        elif casting:
-            frame = min(Lich.CAST_FRAMES - 3, int(self.enemy_elapsed * Lich.CAST_FPS))
-            sprite = art.melee_cast_frames[frame]
-            width = art.CAST_WIDTH
         else:
             frame = int(self.idle_elapsed * 10) % art.FRAME_COUNT
             hover_frame = frame if frame < len(art.melee_frames) else art.FRAME_COUNT - frame
             sprite = art.melee_frames[hover_frame]
             width = art.FRAME_WIDTH
         home_x = self.enemy_x(actor)
-        center_x, center_y = self.zoom_point(home_x + recoil - (24 if casting else 0),
+        center_x, center_y = self.zoom_point(home_x + recoil,
                                              FLOOR - 72 + center_offset_y, zoom)
         blue_guard = self.attack_blocked and 0 <= hit_elapsed < .12
         red_hit = 0 <= hit_elapsed < .18 and self.player_attack_landed
@@ -939,7 +947,7 @@ class MeleeScene:
         elif red_hit:
             p2d.SDL_SetTextureColorMod(sprite.texture, 255, 64, 55)
         try:
-            if ritual_frame is not None and death_elapsed is None and self.rituals.steady_hand(actor):
+            if ritual_frame is not None and death_elapsed is None and holding:
                 tint = (100, 105, 255) if blue_guard else (255, 64, 55) if red_hit else (255, 255, 255)
                 art.draw_ritual_holding(ritual_frame, center_x * SCALE, center_y * SCALE,
                                         round(width * 2 * zoom * SCALE),
@@ -952,25 +960,6 @@ class MeleeScene:
         finally:
             if blue_guard or red_hit:
                 p2d.SDL_SetTextureColorMod(sprite.texture, 255, 255, 255)
-        if not attacking:
-            return
-        core_x = home_x - 35
-        core_y = FLOOR - 88
-        if LICH_PROJECTILE_LAUNCH_TIME <= self.enemy_elapsed < self.enemy_impact_time:
-            progress = ((self.enemy_elapsed - LICH_PROJECTILE_LAUNCH_TIME)
-                        / (self.enemy_impact_time - LICH_PROJECTILE_LAUNCH_TIME))
-            x = (core_x - 8) + (self.player_x + 8 - (core_x - 8)) * progress
-            x, y = self.zoom_point(x, core_y, zoom)
-            orb = SimpleNamespace(x=x, y=y, age=self.enemy_elapsed, facing=-1, draw_angle=0)
-            art.draw_projectile(orb, 0, SCALE, NATIVE_WIDTH, melee_detail=True,
-                                size_scale=LICH_PROJECTILE_SIZE * zoom)
-        if self.enemy_elapsed >= self.enemy_impact_time:
-            elapsed = self.enemy_elapsed - self.enemy_impact_time
-            if elapsed < LichImpact.DURATION and not self.enemy_attack_evaded:
-                x, y = self.zoom_point(self.player_x + 8, core_y, zoom)
-                art.draw_impact(SimpleNamespace(x=x, y=y, elapsed=elapsed,
-                                                DURATION=LichImpact.DURATION),
-                                0, SCALE, NATIVE_WIDTH)
 
     def player_in_hit_stop(self):
         return self.enemy_elapsed is not None and self.hit_stop_left > 0
@@ -1404,6 +1393,8 @@ class MeleeScene:
             lx, ly = self.zoom_point(lx, ly, actor_zoom)
             sources.append((lx, ly, radius * actor_zoom, clearing))
         self.darkness.draw_sources(0, sources, ambient=158)
+        self.player.healing_aura.draw(self.player_draw_x(), FLOOR, actor_scale=2,
+                                      transform=lambda x, y: self.zoom_point(x, y, zoom))
         self.rituals.draw_impact(zoom)
         self.draw_player_hit_accent(zoom)
         self.draw_slime_hit_accent(zoom)

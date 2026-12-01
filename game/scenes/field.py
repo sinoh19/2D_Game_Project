@@ -284,9 +284,10 @@ class FieldScene:
             return
         if not self.walk_sound_active:
             self.walk_sound_active = True
-            player.walk_time = 0.0
+            player.walk_time = self.assets.animations['clips']['walk']['frames'][1]['time']
             self.footstep_index = 0
-            play_sound(self.app, 'step0')
+            if was_grounded:
+                play_sound(self.app, 'step0')
             return
         previous = player.walk_time
         walk = self.assets.animations['clips']['walk']
@@ -327,6 +328,7 @@ class FieldScene:
             self.player.pickup_time = None
 
     def update(self, dt):
+        self.player.healing_aura.update(min(1.0, max(0.0, dt)))
         self.tutorial.tick(dt)
         self.tutorial.observe_inventory()
         if self.dialogue.active:
@@ -436,6 +438,8 @@ class FieldScene:
         # Keep the player and flames readable inside the darker dungeon.
         self.darkness.draw(self.camera_x, self.scenery_time, self.x, self.y)
         self.assets.fire_lights.draw(self.camera_x,self.scenery_time)
+        self.player.healing_aura.draw(self.x - self.camera_x, self.y,
+                                      actor_scale=self.assets.character_scale)
         if self.dialogue.active:
             self.dialogue.draw()
             return

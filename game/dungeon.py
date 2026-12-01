@@ -9,6 +9,7 @@ from game.config import ASSETS, WINDOW_WIDTH, WINDOW_HEIGHT
 from game import drawing
 from game.terrain import slope_surfaces, inside_slope
 from game.combat import HIT_DAMAGE, Vitals
+from game.healing_aura import HealingAura
 
 REACTION_FRAME_COUNT = 5
 REACTION_FRAME_SECONDS = .06
@@ -277,6 +278,7 @@ class Knight(Vitals):
     DASH_PUSH_START = .10
     DASH_PUSH_END = .35
     DASH_REUSE_DELAY = .75
+    ATTACK_RECOVERY_START = 1.0
 
     def stat_value(self, name):
         base = getattr(self, name)
@@ -332,6 +334,7 @@ class Knight(Vitals):
         self.coyote = 0.08 if self.grounded else 0.0
         self.jump_buffer = 0.0
         self.moving = False
+        self.healing_aura = HealingAura()
 
     def overlaps_x(self, rect):
         return self.x + self.HALF_WIDTH > rect[0]+1e-6 and self.x-self.HALF_WIDTH < rect[2]-1e-6
@@ -375,7 +378,7 @@ class Knight(Vitals):
         return True
 
     def jump(self):
-        if self.dash_time is None and self.pickup_time is None:
+        if self.pickup_time is None:
             self.jump_buffer = 0.12
 
     @property
@@ -410,10 +413,16 @@ class Knight(Vitals):
                 self.attack_time = None
         if self.land_time is not None:
             self.land_time += dt
-            if self.land_time >= clips['land']['duration']:
+            if self.land_time >= clips['land']['duration'] or direction or self.jump_buffer > 0:
                 self.land_time = None
-        locked = (self.attack_time is not None or self.land_time is not None
-                  or self.dash_time is not None or self.pickup_time is not None)
+        if (self.attack_time is not None and self.attack_time >= self.ATTACK_RECOVERY_START
+                and (direction or self.jump_buffer > 0)):
+            self.attack_time = None
+        if (self.dash_time is not None and self.dash_time >= self.DASH_PUSH_END
+                and (direction or self.jump_buffer > 0)):
+            self.dash_time = None
+        locked = (self.attack_time is not None or self.dash_time is not None
+                  or self.pickup_time is not None)
         if self.jump_buffer > 0 and self.coyote > 0 and not locked and self.prepare_time is None:
             self.prepare_time = 0.0
             self.jump_buffer = self.coyote = 0.0
@@ -423,7 +432,6 @@ class Knight(Vitals):
                 self.prepare_time = None
                 self.vy = -self.JUMP_SPEED
                 self.grounded = False
-        locked = locked or self.prepare_time is not None
         dx = direction*self.SPEED*dt if not locked else 0.0
         if self.dash_time is not None:
             previous = self.dash_time
@@ -498,7 +506,7 @@ class Knight(Vitals):
             for surface in slope_surfaces(self.scene,self.x,self.HALF_WIDTH):
                 if old_y<=surface+.1 and self.y>=surface:
                     self.y=surface;self.vy=0.0;self.grounded=True
-        if self.grounded and not previous_grounded and old_vy > 50:
+        if self.grounded and not previous_grounded and old_vy > 50 and not direction:
             self.land_time = 0.0
         phase = None if self.grounded else ('rise' if self.vy < -45 else 'fall' if self.vy > 45 else 'apex')
         self.air_time = self.air_time + dt if phase == self.air_phase else 0.0

@@ -133,6 +133,12 @@ class LichRituals:
             if self.impact_age >= max(LichImpact.DURATION, BURST_SECONDS):
                 self.impact_age = None
 
+    def normal_attack_impact(self, actor, landed):
+        play_sound(self.battle.app, 'ritual_burst')
+        self.shatters.append(SimpleNamespace(x=self.battle.enemy_x(actor), age=0.0))
+        if landed:
+            self.impact_age = 0.0
+
     def update(self, dt):
         for actor, state in tuple(self.states.items()):
             if actor.hp < state.hp:
@@ -264,6 +270,7 @@ class LichRituals:
 
     def draw_circles(self, zoom):
         art = self.battle.field.assets.lich_art
+        circles = []
         for actor, state in self.states.items():
             if actor.hp <= 0:
                 continue
@@ -273,7 +280,14 @@ class LichRituals:
                           and state.phase == 'holding')
             if not completing:
                 continue
-            frame = min(CIRCLE_FRAME_COUNT - 1, int(action.elapsed / CIRCLE_FRAME_SECONDS))
+            circles.append((actor, action.elapsed))
+        actor = self.battle.active_enemy
+        elapsed = self.battle.enemy_elapsed
+        if (isinstance(actor, Lich) and actor.hp > 0 and elapsed is not None
+                and RAISE_SECONDS <= elapsed < self.battle.enemy_impact_time):
+            circles.append((actor, elapsed - RAISE_SECONDS))
+        for actor, circle_elapsed in circles:
+            frame = min(CIRCLE_FRAME_COUNT - 1, int(circle_elapsed / CIRCLE_FRAME_SECONDS))
             sprite = art.ritual_circle_frames[frame]
             actor_zoom = self.battle.render_zoom(actor, zoom)
             # Approved preview: lich at (181,-1), circle at (159,65), size 108.
@@ -285,7 +299,7 @@ class LichRituals:
             cy = FLOOR - 72 + (119 - 45 - 171 / 2) * sy
             x, y = self.battle.zoom_point(cx, cy, actor_zoom)
             contraction = max(0.0, min(1.0,
-                (action.elapsed - (COMPLETE_SECONDS - CONTRACT_SECONDS)) / CONTRACT_SECONDS))
+                (circle_elapsed - (COMPLETE_SECONDS - CONTRACT_SECONDS)) / CONTRACT_SECONDS))
             size = 1 - .22 * contraction
             sprite.clip_composite_draw(0, 0, sprite.w, sprite.h, 0, '',
                                        round(x * SCALE), round((NATIVE_HEIGHT - y) * SCALE),
