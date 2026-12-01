@@ -37,6 +37,8 @@ class GameAudio:
         self.applied_music = None
         self.sounds = {}
         self.music = {}
+        self.music_pcm = {}
+        self.music_output = None
         self.last_played = {}
         self.channel_tokens = {}
         self.loop_voices = {}
@@ -63,6 +65,18 @@ class GameAudio:
                 self.music[name] = p2d.load_music(str(ASSETS / 'audio' / spec['file']))
             except (OSError, RuntimeError):
                 self.missing.append(name)
+        if self.music:
+            try:
+                from game.smooth_music import SmoothMusic
+                self.music_output = SmoothMusic()
+                self.music_pcm = {name: p2d.load_wav(str(ASSETS / 'audio' / self.manifest['music'][name]['file']))
+                                  for name in self.music}
+            except (OSError, RuntimeError) as error:
+                if self.music_output is not None:
+                    self.music_output.close()
+                self.music_output = None
+                self.music_pcm.clear()
+                print('Smooth music unavailable; using SDL music:', error)
         if self.missing:
             print('Audio unavailable:', ', '.join(self.missing))
 
@@ -156,6 +170,9 @@ class GameAudio:
             desired = None
         dialogue = getattr(scene, 'dialogue', None)
         duck = .5 if paused else .62 if dialogue is not None and dialogue.active else 1.0
+        if self.music_output is not None:
+            self.update_smooth_music(desired, duck)
+            return
         target = self.manifest['music'][desired]['volume'] * duck if desired is not None else 0
         if desired != self.current_music:
             target = 0
@@ -173,6 +190,24 @@ class GameAudio:
                 self.music[desired].set_volume(0)
                 self.applied_music = 0
 
+    def update_smooth_music(self, desired, duck):
+        started = False
+        if desired != self.current_music:
+            if self.current_music is not None:
+                self.music_output.set_gain(0.0, 180)
+                if not self.music_output.silent():
+                    return
+            self.music_output.stop()
+            self.current_music = desired
+            if desired is not None:
+                self.music_output.play(self.music_pcm[desired])
+                started = True
+        self.music_volume = self.manifest['music'][desired]['volume'] * duck if desired is not None else 0.0
+        if desired is not None:
+            # Full-precision gain in the native sample loop, not integer SDL volume.
+            self.music_output.set_gain(self.music_volume / 128 * self.bgm_volume / 100,
+                                       180 if started else 60)
+
     def close(self):
         if self.enabled:
             p2d.Mix_HaltMusic()
@@ -180,6 +215,10 @@ class GameAudio:
         self.field = None
         self.channel_tokens.clear()
         self.loop_voices.clear()
+        if self.music_output is not None:
+            self.music_output.close()
+            self.music_output = None
+        self.music_pcm.clear()
         self.sounds.clear()
         self.music.clear()
         self.enabled = False
