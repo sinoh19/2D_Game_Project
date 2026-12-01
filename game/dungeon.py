@@ -17,38 +17,50 @@ MERCENARY_REACTION_DURATION = REACTION_FRAME_COUNT * REACTION_FRAME_SECONDS
 
 
 class DungeonAssets:
-    def __init__(self, map_path=None):
+    def __init__(self, map_path=None, progress=None):
+        progress = progress or (lambda: None)
         folder = ASSETS / 'dungeon'
         self.layout = json.loads((folder / 'dungeon_01.json').read_text(encoding='utf-8'))
         if map_path is not None:
             from game.tiled_map import load_map
             self.layout = load_map(map_path, self.layout, folder)
+        progress()
         self.view_width, self.view_height = self.layout['viewport']
         self.scale = WINDOW_WIDTH / self.view_width
         self.character_scale = self.layout['characterScale']
         self.tile_size = self.layout['tileSize']
         self.animations = json.loads((folder / 'character.json').read_text(encoding='utf-8'))
         self.attack_hitboxes = json.loads((folder/'attack-hitboxes.json').read_text(encoding='utf-8-sig'))
-        self.images = {name: p2d.load_image(str(folder / path))
-                       for name, path in self.layout['images'].items()}
-        self.sheets = {name: p2d.load_image(str(folder / path))
-                       for name, path in self.animations['sheets'].items()}
+        self.images = {}
+        for name, path in self.layout['images'].items():
+            self.images[name] = p2d.load_image(str(folder / path))
+            progress()
+        self.sheets = {}
+        for name, path in self.animations['sheets'].items():
+            self.sheets[name] = p2d.load_image(str(folder / path))
+            progress()
         if self.layout.get('spriteStyle', {}).get('enabled', False):
             from game.pixel_style import apply
             apply(self)
+        progress()
         from game.enemies import SlimeArt, LichArt
         self.slime_art = SlimeArt(folder/'monsters/slime') if self.layout.get('enemies') else None
+        progress()
         self.lich_art = LichArt(folder/'monsters/lich') if self.layout.get('liches') else None
+        progress()
         from game.terrain_interior import TerrainInterior
         self.terrain_shading = TerrainInterior(self)
+        progress()
         self.chandelier_frames = {}
         from game.chandelier import prepare
         for item in self.layout.get('tiledVisuals',[]):
             key = item['image']
             if item.get('animation') == 'chandelier-flames' and key not in self.chandelier_frames:
                 self.chandelier_frames[key] = prepare(self.images[key])
+                progress()
         from game.background import build_layer
         self.background_layer = build_layer(self)
+        progress()
         from game.lighting import FireLights
         self.fire_lights = FireLights(self.layout,self.scale,self.view_width)
 
@@ -525,5 +537,6 @@ class Knight(Vitals):
 
 def get_assets(resources):
     if getattr(resources, 'dungeon', None) is None:
-        resources.dungeon = DungeonAssets(getattr(resources, "map_path", None))
+        resources.dungeon = DungeonAssets(getattr(resources, "map_path", None),
+                                           getattr(resources, "loading_progress", None))
     return resources.dungeon

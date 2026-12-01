@@ -107,10 +107,9 @@ class App:
 
     def start_new_game(self):
         """Start a fresh dungeon run directly for the presentation build."""
+        from game.scenes.loading import LoadingScene
         from game.scenes.field import FieldScene
-        destination = FieldScene(self, None, new_game=True)
-        self.scene = destination
-        destination.on_enter()
+        self.scene = LoadingScene(self, lambda: FieldScene(self, None, new_game=True))
 
     def start_field(self, position):
         from game.scenes.field import FieldScene

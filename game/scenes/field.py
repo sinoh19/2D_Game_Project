@@ -28,7 +28,9 @@ FIELD_QUICK_SLOTS = tuple((8 + index * 41, 281, 43 + index * 41, 316)
 class FieldScene:
     def __init__(self, app, position=None, *, new_game=False):
         self.app = app
+        progress = getattr(app.resources, "loading_progress", None) or (lambda: None)
         self.assets = get_assets(app.resources)
+        progress()
         self.darkness = WorldDarkness(self.assets.fire_lights)
         self.layout = self.assets.layout
         self.width = self.layout['width']
@@ -54,9 +56,11 @@ class FieldScene:
             position = self.layout['spawn']
         self.player = Knight(self, position)
         self.tutorial_bird = TutorialBird(self)
+        progress()
         self.dialogue = FieldDialogue(app)
         self.dropped_items = []
         self.chests = TreasureChests(self, restore=not new_game)
+        progress()
         self.field_quick_hud = p2d.load_image(str(ASSETS / 'ui' / 'field-quick-hud.png'))
         self.spike_traps = [SpikeTrap(spec, self.solids + self.platforms)
                             for spec in self.layout.get('spikeTraps', [])]
@@ -68,6 +72,7 @@ class FieldScene:
             if self.spike_traps else None
         )
         self.trap_hit_time = 0.0
+        progress()
         self.inventory = FieldInventory(self)
         self.status = CharacterStatus(self)
         self.pickup_target = None
@@ -76,6 +81,7 @@ class FieldScene:
         self.lich_projectiles = []
         self.lich_impacts = []
         self.tutorial = TutorialProgress(self)
+        progress()
         self.camera_x = round(max(0.0, min(self.width-self.view_width, self.x-self.view_width*0.375)))
 
     @property
