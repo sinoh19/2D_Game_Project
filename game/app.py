@@ -105,6 +105,13 @@ class App:
         from game.scenes.tile_flip import TileFlipScene
         self.scene = TileFlipScene(self, book, lambda: FieldScene(self, None, new_game=True))
 
+    def start_new_game(self):
+        """Start a fresh dungeon run directly for the presentation build."""
+        from game.scenes.field import FieldScene
+        destination = FieldScene(self, None, new_game=True)
+        self.scene = destination
+        destination.on_enter()
+
     def start_field(self, position):
         from game.scenes.field import FieldScene
         self.scene = FieldScene(self, position)

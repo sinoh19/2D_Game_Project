@@ -29,7 +29,7 @@ class TitleScene:
         from game.audio import play_sound
         play_sound(self.app, 'ui')
         if index == 0:
-            self.app.start_opening(self.elapsed)
+            self.app.start_new_game()
         elif index == 1:
             position = self.app.storage.load_position()
             if position is None:
