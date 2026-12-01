@@ -44,23 +44,6 @@
                  "width":128,
                  "x":1088,
                  "y":320
-                }, 
-                {
-                 "gid":53,
-                 "height":24,
-                 "id":155,
-                 "name":"\ub099\ud558 \uac00\uc2dc \ud568\uc815",
-                 "opacity":1,
-                 "properties":[
-                    {"name":"autoCycle","type":"bool","value":true},
-                    {"name":"idleSeconds","type":"float","value":1.2}
-                 ],
-                 "rotation":0,
-                 "type":"SpikeTrap",
-                 "visible":true,
-                 "width":48,
-                 "x":1184,
-                 "y":160
                 }],
          "opacity":1,
          "type":"objectgroup",

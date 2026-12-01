@@ -123,7 +123,6 @@ class LichRituals:
             return
         state.phase, state.elapsed = 'lowering', 0.0
         stop_sound(self.battle.app, getattr(state, 'charge_sound', None), fade_ms=180)
-        play_sound(self.battle.app, 'interrupt')
         if actor is self.tutorial_actor:
             self.tutorial_stage = 'done'
             self.tutorial_direction = None
