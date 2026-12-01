@@ -37,7 +37,7 @@ MOVE_SECONDS = .28
 ENEMY_STEP_SECONDS = .42
 JOIN_START_X = NATIVE_WIDTH + 48
 JOIN_SPEED = 240
-RETREAT_HEAL = 4
+RETREAT_HEAL = 2
 REINFORCEMENT_RANGE = 224
 STRIKE_X = 350
 PLAYER_FOCUS_ENTER_SECONDS = .28
@@ -114,7 +114,6 @@ class MeleeScene:
         self.pending_enemy_actions = []
         self.enemy_motions = {}
         self.enemy_motion_next = None
-        self.support_bonus = 0
         self.prepared_rear = None
         self.recovering_slimes = set()
         self.defeated = []
@@ -323,11 +322,9 @@ class MeleeScene:
         if ritual_status:
             statuses.append(ritual_status)
         if actor in self.recovering_slimes and actor in self.enemy_slots[1:]:
-            statuses.append('후열 회복 +4 HP/턴')
+            statuses.append(f'후열 회복 +{RETREAT_HEAL} HP/턴')
         if actor is self.prepared_rear:
             statuses.append('교대 준비')
-        if actor is self.enemy and self.support_bonus:
-            statuses.append(f'공격 지원 +{self.support_bonus}')
         return ' · '.join(statuses) if statuses else '상태 없음'
 
     @staticmethod
@@ -452,9 +449,6 @@ class MeleeScene:
                     self.enemy_forecast = None
                     self.enemy_motion_next = 'next_action'
                     return
-                else:
-                    self.support_bonus = min(2, self.support_bonus + 1)
-                    self.record('중간 슬라임이 앞줄을 밀어준다! 다음 공격 +1')
                 continue
             if slot == 2 and isinstance(actor, Slime):
                 self.prepared_rear = actor
@@ -532,8 +526,6 @@ class MeleeScene:
                 hp_before = self.player.hp
                 damage, critical = actor.roll_damage()
                 self.enemy_impact_critical = critical
-                if actor is self.enemy:
-                    damage += self.support_bonus
                 self.player.take_damage(damage, damage_type=actor.melee_damage_type)
                 damage = hp_before - self.player.hp
                 label = f'-{damage}!' if critical else f'-{damage}'
@@ -545,13 +537,9 @@ class MeleeScene:
                 if not self.enemy_uses_focus():
                     self.enemy_elapsed = self.enemy_impact_time
                     self.hit_stop_left = IMPACT_HIT_STOP
-                    if actor is self.enemy:
-                        self.support_bonus = 0
                     return
             if isinstance(actor, Lich) and (guarded or self.enemy_attack_evaded):
                 self.rituals.normal_attack_impact(actor, landed=False)
-            if actor is self.enemy:
-                self.support_bonus = 0
             if self.enemy_uses_focus():
                 self.enemy_impact_elapsed = 0.0
                 self.enemy_elapsed = self.enemy_impact_time

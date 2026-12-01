@@ -53,7 +53,7 @@
   "front_target": [{"speaker": "해골 새", "text": "기본 공격은 맨 앞의 적을 노려. 앞줄이 비면 뒤의 적이 나와."}],
   "enemy_info": [{"speaker": "해골 새", "text": "선택한 적의 체력과 능력치, 적용된 상태를 여기서 볼 수 있어."}],
   "slime_retreat": [{"speaker": "해골 새", "text": "다친 슬라임이 뒤로 빠졌군. 다른 슬라임과 자리를 바꾼 거야."}],
-  "slime_heal": [{"speaker": "해골 새", "text": "뒤로 물러난 슬라임은 상대 턴마다 체력을 4씩 회복해."}],
+  "slime_heal": [{"speaker": "해골 새", "text": "뒤로 물러난 슬라임은 상대 턴마다 체력을 2씩 회복해."}],
   "group_victory": [{"speaker": "해골 새", "text": "무리는 정리했군. 앞으로도 앞줄부터 차근차근 상대하면 돼."}],
   "lich_field": [{"speaker": "해골 새", "text": "저건 리치야. 멀리서 마법 구체를 날리지."}],
   "lich_projectile": [
