@@ -46,3 +46,7 @@ Greatsword originals were obtained from the author's public high-quality preview
 Footstep provenance and timing are recorded in `armored-steps-source.json`. New cues are `armored-step0.wav` and `armored-step1.wav`; older `step0.wav` and `step1.wav` remain unused previous assets. The gait plays on frames 0 and 4 of the unchanged 8-frame, 1-second walk cycle, with no distance-based retrigger.
 
 The chest cue uses the approved 0.45-second stereo PCM16/44.1kHz public HQ preview crop, preserving its pitch and gain. It plays once when a closed chest begins opening; reopening its loot window does not retrigger it. The previous `chest.wav` remains unused.
+
+## Original synthesized field lich cast
+
+`lich-field-cast.wav` is the approved heavy-void candidate 2: original procedural synthesis from filtered noise, descending oscillators, short delay tails and saturation, with no external recordings. Mono PCM16 at 44.1kHz, duration 1.4 seconds. It is used only when a field lich creates its projectile; turn-based `cast` remains unchanged.

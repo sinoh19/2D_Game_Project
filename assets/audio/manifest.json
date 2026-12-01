@@ -95,6 +95,12 @@
       "cooldown": 0.15,
       "duration": 0.64
     },
+    "lich_field_cast": {
+      "file": "lich-field-cast.wav",
+      "volume": 43,
+      "cooldown": 0.2,
+      "duration": 1.4
+    },
     "cast": {
       "file": "cast.wav",
       "volume": 43,

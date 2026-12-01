@@ -250,7 +250,7 @@ class Lich(Vitals):
                 self.attack_cooldown = self.ATTACK_COOLDOWN
                 if scene is not None:
                     from game.audio import play_sound
-                    play_sound(scene.app, 'cast', x=self.x)
+                    play_sound(scene.app, 'lich_field_cast', x=self.x)
                 return LichProjectile(self, *self.aim)
             return None
         if scene is not None and self.sees_player(scene):
