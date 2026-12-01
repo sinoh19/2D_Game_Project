@@ -270,8 +270,6 @@ class TutorialProgress:
             return True
         if len(lineup) > 1 and explain('reinforcement'):
             return True
-        if battle.support_bonus > 0 and explain('slime_support'):
-            return True
         if battle.enemy_direction is not None:
             if isinstance(battle.active_enemy, Lich) and explain('lich_defense'):
                 return True

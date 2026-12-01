@@ -52,7 +52,6 @@
   "enemy_actions": [{"speaker": "해골 새", "text": "이제 상대 턴에는 각 몬스터가 한 번씩 행동해."}],
   "front_target": [{"speaker": "해골 새", "text": "기본 공격은 맨 앞의 적을 노려. 앞줄이 비면 뒤의 적이 나와."}],
   "enemy_info": [{"speaker": "해골 새", "text": "선택한 적의 체력과 능력치, 적용된 상태를 여기서 볼 수 있어."}],
-  "slime_support": [{"speaker": "해골 새", "text": "뒤의 슬라임이 앞줄을 돕고 있어. 다음 공격이 더 아플 거야."}],
   "slime_retreat": [{"speaker": "해골 새", "text": "다친 슬라임이 뒤로 빠졌군. 다른 슬라임과 자리를 바꾼 거야."}],
   "slime_heal": [{"speaker": "해골 새", "text": "뒤로 물러난 슬라임은 상대 턴마다 체력을 4씩 회복해."}],
   "group_victory": [{"speaker": "해골 새", "text": "무리는 정리했군. 앞으로도 앞줄부터 차근차근 상대하면 돼."}],
