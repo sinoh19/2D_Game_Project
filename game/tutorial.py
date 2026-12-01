@@ -173,6 +173,9 @@ class TutorialProgress:
 
     def show_potion_intro(self):
         field = self.field
+        if (field.inventory.is_open or field.status.is_open
+                or field.chests.active is not None):
+            return False
         if (self.ready and (POTION in field.chests.bag or POTION in field.chests.quick_slots)):
             return self.show(field.dialogue, 'potion_register')
         return False
@@ -183,8 +186,8 @@ class TutorialProgress:
             return False
         if 'lich' in self.wins and self.show(field.dialogue, 'after_lich'):
             return True
-        # Owning a potion and having the guide are the only intro conditions.
-        # Do not delay it behind door distance, other lessons or field pauses.
+        # Explain the owned potion once the guide is following and item windows
+        # are closed, without waiting for a location or field pause.
         if self.show_potion_intro():
             return True
         self.field_pause = max(0.0, self.field_pause - dt)
@@ -197,11 +200,6 @@ class TutorialProgress:
         if self.field_pause > 0:
             return False
         if self.show(field.dialogue, 'keys'):
-            return True
-        if KEY in field.chests.bag and self.show(field.dialogue, 'key_obtained'):
-            return True
-        if (POTION in field.chests.quick_slots
-                and self.show(field.dialogue, 'potion_ready')):
             return True
         return False
 
