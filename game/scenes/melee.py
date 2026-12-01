@@ -518,8 +518,7 @@ class MeleeScene:
                 self.record(f'{actor.melee_name} {direction} 공격 회피  ·  피해 0')
             elif guarded:
                 play_sound(self.app, 'guard')
-                if self.enemy_uses_focus():
-                    self.combat_popup = ('방어', self.player_x, FLOOR - 109, 0.0)
+                self.combat_popup = ('방어', self.player_x, FLOOR - 109, 0.0)
                 self.record(f'{actor.melee_name} {direction} 공격 방어 성공  ·  피해 0')
             else:
                 play_sound(self.app, 'slam' if isinstance(actor, Slime) else 'spell_hit')
