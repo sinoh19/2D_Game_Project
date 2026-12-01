@@ -45,7 +45,8 @@ class App:
         try:
             self.resources = Resources()
             self.resources.map_path = self.map_path
-            self.audio = GameAudio()
+            sfx_volume, bgm_volume = self.storage.sound_volumes()
+            self.audio = GameAudio(sfx_volume, bgm_volume)
             self.show_title()
         except Exception:
             self.close()

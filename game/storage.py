@@ -58,3 +58,18 @@ class Storage:
         if resolution is not None:
             data['resolution'] = list(resolution)
         self.write('settings.json', data)
+
+    def sound_volumes(self):
+        data = self.read('settings.json', {})
+        def volume(key):
+            value = data.get(key, 100)
+            if isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value):
+                return 100
+            return max(0, min(100, round(value)))
+        return volume('sfx_volume'), volume('bgm_volume')
+
+    def save_sound_volumes(self, sfx, bgm):
+        data = self.read('settings.json', {})
+        data['sfx_volume'] = max(0, min(100, round(sfx)))
+        data['bgm_volume'] = max(0, min(100, round(bgm)))
+        self.write('settings.json', data)

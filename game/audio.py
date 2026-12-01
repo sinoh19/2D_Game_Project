@@ -26,8 +26,10 @@ def stop_sound(app, token, *, fade_ms=0):
 
 
 class GameAudio:
-    def __init__(self):
+    def __init__(self, sfx_volume=100, bgm_volume=100):
         self.enabled = bool(backend.audio_on)
+        self.sfx_volume = max(0, min(100, round(sfx_volume)))
+        self.bgm_volume = max(0, min(100, round(bgm_volume)))
         self.sounds = {}
         self.music = {}
         self.last_played = {}
@@ -45,7 +47,7 @@ class GameAudio:
         for name, spec in self.manifest['sounds'].items():
             try:
                 sound = p2d.load_wav(str(ASSETS / 'audio' / spec['file']))
-                sound.set_volume(spec['volume'])
+                sound.set_volume(round(spec['volume'] * self.sfx_volume / 100))
                 self.sounds[name] = sound
             except (OSError, RuntimeError):
                 self.missing.append(name)
@@ -56,6 +58,17 @@ class GameAudio:
                 self.missing.append(name)
         if self.missing:
             print('Audio unavailable:', ', '.join(self.missing))
+
+    def set_volumes(self, *, sfx=None, bgm=None):
+        if sfx is not None:
+            self.sfx_volume = max(0, min(100, round(sfx)))
+            # Chunk gain also updates active voices without changing fading channels.
+            for cue, sound in self.sounds.items():
+                sound.set_volume(round(self.manifest['sounds'][cue]['volume'] * self.sfx_volume / 100))
+        if bgm is not None:
+            self.bgm_volume = max(0, min(100, round(bgm)))
+            if self.enabled:
+                p2d.Mix_VolumeMusic(round(self.music_volume * self.bgm_volume / 100))
 
     def play(self, cue, *, x=None, loop=False, fade_in_ms=0, owner=None):
         sound = self.sounds.get(cue)
@@ -129,7 +142,7 @@ class GameAudio:
             target = 0
         step = max(0.0, dt) * 100
         self.music_volume += max(-step, min(step, target - self.music_volume))
-        p2d.Mix_VolumeMusic(round(self.music_volume))
+        p2d.Mix_VolumeMusic(round(self.music_volume * self.bgm_volume / 100))
         if self.music_volume <= .01 and desired != self.current_music:
             p2d.Mix_HaltMusic()
             self.current_music = desired
