@@ -5696,6 +5696,16 @@
       "name": "stageRevision",
       "type": "int",
       "value": 1
+    },
+    {
+      "name": "stageNumber",
+      "type": "int",
+      "value": 1
+    },
+    {
+      "name": "nextStage",
+      "type": "string",
+      "value": "dungeon_02"
     }
   ],
   "renderorder": "right-down",

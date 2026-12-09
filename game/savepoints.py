@@ -88,6 +88,8 @@ def restore_stats(actor, values):
 def valid_slot(record, scene=None):
     if not isinstance(record, dict) or record.get('version') != 1:
         return False
+    if not isinstance(record.get('scene'), str) or not record['scene']:
+        return False
     if scene is not None and record.get('scene') != scene:
         return False
     if (not isinstance(record.get('time'), str) or len(record['time']) > 32
@@ -146,16 +148,27 @@ def write_slot(field, index):
 
 def load_slot(app, index):
     from game.scenes.field import FieldScene
-    record = slots(app.storage, app.map_path.stem)[index]
+    record = slots(app.storage)[index]
     if record is None:
         raise ValueError('불러올 수 있는 저장 지점이 없습니다.')
+    from game.config import ROOT
+    previous_map = app.map_path
+    scene = record.get('scene')
+    if scene == app.start_map_path.stem:
+        target = app.start_map_path
+    elif scene in ('dungeon_01', 'dungeon_02'):
+        target = ROOT / 'maps' / (scene + '.tmj')
+    else:
+        raise ValueError('지원하지 않는 스테이지의 저장입니다.')
     previous = capture(app.storage)
     try:
+        app.select_map(target)
         apply_files(app.storage, record['files'])
         field = FieldScene(app, app.storage.load_position())
         if record.get('revision') != field.layout.get('stageRevision', 0):
             raise ValueError('맵 구성이 변경된 저장입니다. 처음부터 시작해 주세요.')
         return field
     except Exception:
+        app.select_map(previous_map)
         apply_files(app.storage, previous)
         raise

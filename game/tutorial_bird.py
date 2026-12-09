@@ -43,7 +43,8 @@ class TutorialBird:
         self.fly_sheet = simplify(p2d.load_image(str(folder / 'skeleton-bird-hover.png')),
                                   block=self.PIXEL_BLOCK)
         data = field.app.storage.read('tutorial-bird.json', {}) if not field.new_game else {}
-        self.state = 'following' if data.get('scene') == self.map_id and data.get('activated') else 'perched'
+        self.state = ('following' if field.layout.get('birdStartsFollowing')
+                      or data.get('scene') == self.map_id and data.get('activated') else 'perched')
         self.reset()
 
     def target(self):

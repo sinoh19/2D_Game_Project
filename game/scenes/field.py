@@ -148,7 +148,7 @@ class FieldScene:
             return
         from game.savepoints import save_world
         save_world(self)
-        self.app.storage.save_position(self.x, self.y)
+        self.app.storage.save_position(self.x, self.y, self.layout.get('mapId', 'dungeon_01'))
         self.passages.save()
         self.chests.save()
         self.tutorial_bird.save()
@@ -515,3 +515,10 @@ class FieldScene:
         if self.status.is_open:
             self.status.draw()
         self.tutorial.draw_objective()
+        if self.layout.get('stageNumber') == 2:
+            total = len(self.layout.get('liches', []))
+            remaining = sum(actor.hp > 0 for actor in self.liches)
+            text = f'출구 봉인 · 리치 {total - remaining}/{total}'
+            drawing.rectangle((414, 8, 631, 30), (18, 19, 26), filled=True)
+            drawing.rectangle((414, 8, 631, 30), (135, 107, 68))
+            drawing.text(self.app.resources.small, 424, 23, text)

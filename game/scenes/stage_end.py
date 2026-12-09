@@ -1,4 +1,4 @@
-"""Fade out of the field and present the tutorial completion screen."""
+"""Fade out of the field, show completion and continue to the next stage."""
 import pico2d as p2d
 
 from game import drawing
@@ -17,10 +17,10 @@ class StageEndScene:
         self.field = field
         self.elapsed = 0.0
         self.hovered = False
-        # A future stage provides factory(app, field) to carry the expedition
-        # forward. Until then, the only visible destination is the title.
+        if next_scene_factory is None and field is not None and field.layout.get('nextStage'):
+            next_scene_factory = lambda app, source: app.next_stage(source)
         self.next_scene_factory = next_scene_factory
-        self.stage_complete = (field is not None and field.layout.get('stageOne')
+        self.stage_complete = (field is not None and field.layout.get('stageNumber', 0) > 0
                                and not any(actor.hp > 0 for actor in field.liches))
         self.tutorial_complete = field is not None and field.tutorial.can_finish
         if self.tutorial_complete:
@@ -38,7 +38,7 @@ class StageEndScene:
         if self.elapsed < READY_SECONDS:
             return
         self.save()
-        if self.tutorial_complete and self.next_scene_factory is not None:
+        if (self.stage_complete or self.tutorial_complete) and self.next_scene_factory is not None:
             self.app.scene = self.next_scene_factory(self.app, self.field)
         else:
             self.app.show_title()
@@ -71,9 +71,11 @@ class StageEndScene:
         drawing.rectangle((142, 73, 498, 296), (18, 20, 29), filled=True)
         drawing.rectangle((142, 73, 498, 296), (174, 134, 81))
         drawing.rectangle((149, 80, 491, 289), (62, 58, 68))
-        self.centered(self.app.resources.small, 108, '용병의 첫 여정', (170, 153, 129))
+        self.centered(self.app.resources.small, 108,
+                      self.field.layout.get('name', '용병의 여정'), (170, 153, 129))
         self.centered(self.app.resources.heading, 151,
-                      '스테이지 1 완료' if self.stage_complete else '튜토리얼 완료', (231, 196, 128))
+                      f'스테이지 {self.field.layout["stageNumber"]} 완료'
+                      if self.stage_complete else '튜토리얼 완료', (231, 196, 128))
         drawing.rectangle((195, 172, 445, 173), (112, 88, 62), filled=True)
         drawing.rectangle(CONTINUE_BUTTON, (61, 46, 33) if self.hovered else (29, 31, 43), filled=True)
         drawing.rectangle(CONTINUE_BUTTON, (224, 189, 121) if self.hovered else (145, 116, 77))

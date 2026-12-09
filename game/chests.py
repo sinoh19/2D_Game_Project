@@ -107,6 +107,8 @@ class TreasureChests:
                     items.append(POTION)
             self.starter_chest_prepared = True
         self.starter_key_prepared = bool(data.get('starterKeyPrepared')) if restore and data.get('scene') == self.map_id else False
+        if not field.layout.get('giveStarterKey', True):
+            self.starter_key_prepared = True
         if self.chests and not self.starter_key_prepared:
             first = self.chests[0]
             # Upgrade older runs once, including an already emptied first chest.

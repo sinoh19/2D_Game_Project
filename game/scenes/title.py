@@ -2,6 +2,7 @@ import pico2d as p2d
 from game.config import DEBUG_SKIP_ENABLED, MENU_BUTTONS, SCALE
 from game import drawing
 
+DEBUG_STAGE2_BOUNDS = (152, 8, 276, 29)
 DEBUG_MELEE_BOUNDS = (416, 8, 528, 29)
 DEBUG_LICH_BOUNDS = (284, 8, 408, 29)
 
@@ -13,6 +14,7 @@ class TitleScene:
         self.selected = None
         self.notice = ""
         self.notice_time = 0.0
+        self.debug_stage2_hovered = False
         self.debug_melee_hovered = False
         self.debug_lich_hovered = False
 
@@ -32,7 +34,7 @@ class TitleScene:
             self.app.start_new_game()
         elif index == 1:
             from game import savepoints
-            if any(savepoints.slots(self.app.storage, self.app.map_path.stem)):
+            if any(savepoints.slots(self.app.storage)):
                 from game.scenes.save_slots import SaveSlotsScene
                 self.app.scene = SaveSlotsScene(self.app, self)
                 return
@@ -46,6 +48,11 @@ class TitleScene:
     def handle_event(self, event):
         if event.type in (p2d.SDL_MOUSEMOTION, p2d.SDL_MOUSEBUTTONDOWN):
             x, y = event.x / SCALE, event.y / SCALE
+            self.debug_stage2_hovered = DEBUG_SKIP_ENABLED and drawing.contains(DEBUG_STAGE2_BOUNDS, x, y)
+            if (self.debug_stage2_hovered and event.type == p2d.SDL_MOUSEBUTTONDOWN
+                    and event.button == p2d.SDL_BUTTON_LEFT):
+                self.app.start_debug_stage2()
+                return
             self.debug_melee_hovered = DEBUG_SKIP_ENABLED and drawing.contains(DEBUG_MELEE_BOUNDS, x, y)
             self.debug_lich_hovered = DEBUG_SKIP_ENABLED and drawing.contains(DEBUG_LICH_BOUNDS, x, y)
             if (self.debug_lich_hovered and event.type == p2d.SDL_MOUSEBUTTONDOWN
@@ -73,6 +80,12 @@ class TitleScene:
         self.app.resources.draw_title(self.frame)
         self.app.resources.draw_menu()
         if DEBUG_SKIP_ENABLED:
+            bounds = DEBUG_STAGE2_BOUNDS
+            color = (52, 61, 68) if self.debug_stage2_hovered else (25, 30, 37)
+            drawing.rectangle(bounds, color, filled=True)
+            drawing.rectangle(bounds, (149, 137, 108))
+            drawing.text(self.app.resources.small, bounds[0] + 8, bounds[1] + 15,
+                         '디버그: 2단계', (224, 216, 190))
             bounds = DEBUG_LICH_BOUNDS
             color = (52, 61, 68) if self.debug_lich_hovered else (25, 30, 37)
             drawing.rectangle(bounds, color, filled=True)

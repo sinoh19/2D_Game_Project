@@ -24,7 +24,8 @@ class TutorialProgress:
     def __init__(self, field):
         self.field = field
         self.map_id = field.layout.get('mapId', 'dungeon_01')
-        self.enabled = field.layout.get('tutorialBird') is not None
+        self.enabled = (field.layout.get('tutorialBird') is not None
+                        and field.layout.get('guideLessons', True))
         self.lessons = json.loads((ROOT / 'data' / 'tutorial_lessons.json').read_text(encoding='utf-8'))
         data = field.app.storage.read('tutorial-progress.json', {}) if not field.new_game else {}
         if data.get('scene') != self.map_id:

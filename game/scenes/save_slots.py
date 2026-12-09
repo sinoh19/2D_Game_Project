@@ -11,10 +11,13 @@ class SaveSlotsScene:
     def __init__(self, app, previous=None, mode='load', field=None):
         self.app, self.previous, self.mode = app, previous, mode
         self.field = field
-        self.values = savepoints.slots(app.storage, app.map_path.stem)
-        self.selected = next((i for i, value in enumerate(self.values) if value), 3)
+        self.values = savepoints.slots(app.storage)
+        first = next((i for i, value in enumerate(self.values) if value), 3)
+        self.selected = next((i for i, value in enumerate(self.values)
+                              if value and value['scene'] == app.map_path.stem), first)
         if mode == 'save':
-            self.selected = 0
+            self.selected = next((i for i, value in enumerate(self.values) if value is None),
+                                 0 if self.selected == 3 else self.selected)
         self.message = ''
         self.elapsed = 0.0
 
@@ -33,7 +36,7 @@ class SaveSlotsScene:
         if self.mode == 'save':
             try:
                 savepoints.write_slot(self.field, index)
-                self.values = savepoints.slots(self.app.storage, self.app.map_path.stem)
+                self.values = savepoints.slots(self.app.storage)
                 self.message = f'{index + 1}번 슬롯에 저장했습니다.'
             except (OSError, ValueError) as error:
                 self.message = str(error)
@@ -93,9 +96,14 @@ class SaveSlotsScene:
                 selected = self.selected == i
                 drawing.rectangle(box, (60, 45, 33) if selected else (29, 30, 42), filled=True)
                 drawing.rectangle(box, (224, 189, 121) if selected else (95, 83, 68))
-                text = (f'{i + 1}  {value["time"]}  ·  HP {value["hp"]}  ·  위치 {value["x"]}'
-                        if value else f'{i + 1}  빈 저장 슬롯')
-                drawing.text(self.app.resources.small, 122, box[1] + 24, text)
+                if value:
+                    stage = '2단계' if value['scene'] == 'dungeon_02' else '1단계'
+                    text = f'{i + 1}  {stage}  ·  {value["time"]}'
+                    detail = f'HP {value["hp"]}  ·  위치 {value["x"]}'
+                    drawing.text(self.app.resources.small, 122, box[1] + 14, text)
+                    drawing.text(self.app.resources.compact, 122, box[1] + 31, detail)
+                else:
+                    drawing.text(self.app.resources.small, 122, box[1] + 24, f'{i + 1}  빈 저장 슬롯')
         drawing.rectangle(self.BACK, (60, 45, 33) if self.selected == 3 else (29, 30, 42), filled=True)
         drawing.rectangle(self.BACK, (174, 134, 81))
         self.centered(276, '처음부터 시작' if self.mode == 'death' else '돌아가기')

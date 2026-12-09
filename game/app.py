@@ -35,6 +35,7 @@ class App:
         self.begin_native_frame()
         selected_map = Path(map_path) if map_path else DEFAULT_TILED_MAP
         self.map_path = selected_map.resolve() if selected_map.is_absolute() else (ROOT/selected_map).resolve()
+        self.start_map_path = self.map_path
         self.animation = self.storage.animation_enabled()
         self.battle_speed = 1
         self.running = True
@@ -105,10 +106,50 @@ class App:
         from game.scenes.tile_flip import TileFlipScene
         self.scene = TileFlipScene(self, book, lambda: FieldScene(self, None, new_game=True))
 
-    def start_new_game(self):
-        """Start a fresh dungeon run directly for the presentation build."""
+    def select_map(self, path):
+        path = Path(path).resolve()
+        if path != self.map_path:
+            self.resources.dungeon = None
+        self.map_path = path
+        self.resources.map_path = path
+
+    def next_stage(self, source):
         from game.scenes.loading import LoadingScene
         from game.scenes.field import FieldScene
+        if source.layout.get('nextStage') != 'dungeon_02':
+            raise ValueError('다음 스테이지가 준비되지 않았습니다.')
+        target = ROOT / 'maps' / 'dungeon_02.tmj'
+
+        def prepare():
+            previous_map = self.map_path
+            self.select_map(target)
+            try:
+                destination = FieldScene(self, None, new_game=True)
+                for name in ('hp', 'max_hp', 'strength', 'agility', 'intelligence', 'luck',
+                             'weapon', 'armor', 'accessory'):
+                    setattr(destination.player, name, getattr(source.player, name))
+                destination.chests.bag[:] = source.chests.bag[:]
+                destination.chests.quick_slots[:] = source.chests.quick_slots[:]
+                destination.map_notice = '스테이지 2 · 봉인된 회랑'
+                destination.map_notice_time = 3.0
+                return destination
+            except Exception:
+                self.select_map(previous_map)
+                raise
+
+        return LoadingScene(self, prepare)
+
+    def start_debug_stage2(self):
+        from game.scenes.loading import LoadingScene
+        from game.scenes.field import FieldScene
+        self.select_map(ROOT / 'maps' / 'dungeon_02.tmj')
+        self.scene = LoadingScene(self, lambda: FieldScene(self, None, new_game=True))
+
+    def start_new_game(self):
+        """Start a fresh expedition from the configured first map."""
+        from game.scenes.loading import LoadingScene
+        from game.scenes.field import FieldScene
+        self.select_map(self.start_map_path)
         self.scene = LoadingScene(self, lambda: FieldScene(self, None, new_game=True))
 
     def start_field(self, position):
@@ -135,6 +176,7 @@ class App:
         from game.scenes.field import FieldScene
         from game.scenes.melee import MeleeScene
 
+        self.select_map(self.start_map_path)
         field = FieldScene(self, new_game=True)
         enemy = Slime({'x': field.x, 'y': field.y, 'patrolLeft': field.x,
                        'patrolRight': field.x, 'speed': 0, 'scale': 1,
@@ -146,6 +188,7 @@ class App:
         from game.scenes.field import FieldScene
         from game.scenes.melee import MeleeScene
 
+        self.select_map(self.start_map_path)
         field = FieldScene(self, new_game=True)
         if not field.liches:
             self.scene.notice = '맵에 리치가 배치되지 않았습니다.'
@@ -184,6 +227,7 @@ class App:
     def skip_intro_to_field(self):
         from game.scenes.field import FieldScene
         previous = self.scene
+        self.select_map(self.start_map_path)
         destination = FieldScene(self, None, new_game=True)
         if hasattr(previous, 'close'):
             previous.close()

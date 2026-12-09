@@ -62,6 +62,11 @@ def load_map(map_path,base_layout,asset_root):
                   props=[],solids=[],platforms=[],slopes=[],sidePassages=[],enemies=[],liches=[],chests=[],spikeTraps=[],tiledVisuals=[],tiledDrawOrder=[],projectileObstacles=[],tutorialBird=None,
                   chestLoot={},monsterBalance={},restZones=[],stageOne=bool(mp.get('stageOne',False)),
                   stageRevision=int(mp.get('stageRevision',0)))
+    layout.update(stageNumber=int(mp.get('stageNumber',1 if layout['stageOne'] else 0)),
+                  nextStage=str(mp.get('nextStage','')),
+                  guideLessons=bool(mp.get('guideLessons',True)),
+                  birdStartsFollowing=bool(mp.get('birdStartsFollowing',False)),
+                  giveStarterKey=bool(mp.get('giveStarterKey',True)))
     if layout['width']<640 or layout['height']<360:raise ValueError('맵은 최소 640×360이어야 합니다.')
     layout['characterScale']=float(mp.get('characterScale',layout['characterScale']))
     layout['terrainInteriorShading']=bool(mp.get('terrainInteriorShading',True))

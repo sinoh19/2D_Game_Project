@@ -40,8 +40,8 @@ class Storage:
         except (KeyError, TypeError, ValueError):
             return None
 
-    def save_position(self, x, y):
-        self.write("save.json", {"version": 4, "scene": "dungeon_01", "x": x, "y": y})
+    def save_position(self, x, y, scene='dungeon_01'):
+        self.write("save.json", {"version": 4, "scene": scene, "x": x, "y": y})
 
     def animation_enabled(self):
         return self.read("settings.json", {}).get("animation", True) is not False
