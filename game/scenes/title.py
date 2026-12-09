@@ -31,11 +31,12 @@ class TitleScene:
         if index == 0:
             self.app.start_new_game()
         elif index == 1:
-            position = self.app.storage.load_position()
-            if position is None:
-                self.notice, self.notice_time = "저장된 게임이 없습니다.", 2.5
-            else:
-                self.app.start_field(position)
+            from game import savepoints
+            if any(savepoints.slots(self.app.storage, self.app.map_path.stem)):
+                from game.scenes.save_slots import SaveSlotsScene
+                self.app.scene = SaveSlotsScene(self.app, self)
+                return
+            self.notice, self.notice_time = "저장된 세이브 포인트가 없습니다.", 2.5
         elif index == 2:
             from game.scenes.settings import SettingsScene
             self.app.scene = SettingsScene(self.app, self)

@@ -59,7 +59,9 @@ def load_map(map_path,base_layout,asset_root):
     mp=properties(data);layout=copy.deepcopy(base_layout)
     layout.update(width=data['width']*tw,height=int(mp.get('worldHeight',data['height']*th)),
                   name=mp.get('displayName',path.stem),mapId=path.stem,tiledSource=str(path),
-                  props=[],solids=[],platforms=[],slopes=[],sidePassages=[],enemies=[],liches=[],chests=[],spikeTraps=[],tiledVisuals=[],tiledDrawOrder=[],projectileObstacles=[],tutorialBird=None)
+                  props=[],solids=[],platforms=[],slopes=[],sidePassages=[],enemies=[],liches=[],chests=[],spikeTraps=[],tiledVisuals=[],tiledDrawOrder=[],projectileObstacles=[],tutorialBird=None,
+                  chestLoot={},monsterBalance={},restZones=[],stageOne=bool(mp.get('stageOne',False)),
+                  stageRevision=int(mp.get('stageRevision',0)))
     if layout['width']<640 or layout['height']<360:raise ValueError('맵은 최소 640×360이어야 합니다.')
     layout['characterScale']=float(mp.get('characterScale',layout['characterScale']))
     layout['terrainInteriorShading']=bool(mp.get('terrainInteriorShading',True))
@@ -192,6 +194,12 @@ def load_map(map_path,base_layout,asset_root):
                 w,h=obj.get('width',rect[2]),obj.get('height',rect[3])
                 rotation=obj.get('rotation',0)
                 if klass=='Spawn':spawns.append([x,y]);continue
+                if klass=='RestArea':
+                    if shown:
+                        if rotation or w<=0 or h<=0:
+                            raise ValueError('휴식 구역은 회전 없는 사각형으로 지정하세요.')
+                        layout['restZones'].append((x,y,x+w,y+h))
+                    continue
                 if klass=='TutorialBird':
                     if not shown:continue
                     if layout['tutorialBird'] is not None:
@@ -204,6 +212,12 @@ def load_map(map_path,base_layout,asset_root):
                 if klass=='TreasureChest':
                     if shown:
                         layout['chests'].append((obj['id'],x+w/2,y,w,h))
+                        if 'loot' in props:
+                            from game.items import ITEMS
+                            loot = [item.strip() for item in str(props['loot']).split(',') if item.strip()]
+                            if len(loot)>6 or any(item not in ITEMS and item!='random-starting-ring' for item in loot):
+                                raise ValueError('상자 loot은 아이템 ID를 쉼표로 나누어 최대 6개 지정하세요.')
+                            layout['chestLoot'][str(obj['id'])]=loot
                     continue
                 if klass=='SpikeTrap':
                     if shown:
@@ -218,6 +232,14 @@ def load_map(map_path,base_layout,asset_root):
                     continue
                 if klass=='Slime':
                     if not shown:continue
+                    balance={}
+                    for stat in ('maxHp','strength','agility','intelligence','luck'):
+                        if stat in props:
+                            value=props[stat]
+                            if type(value) is not int or not (1 if stat=='maxHp' else 0)<=value<=1000:
+                                raise ValueError('몬스터 능력치는 0~1000 정수, maxHp는 1 이상으로 지정하세요.')
+                            balance[stat]=value
+                    layout['monsterBalance'][str(obj['id'])]=balance
                     if rotation or gid&(V|D) or w<=0 or abs(w-h)>.001:
                         raise ValueError('슬라임은 정사각 비율로, 수평 뒤집기만 사용하세요.')
                     cx=x+w/2
@@ -236,6 +258,14 @@ def load_map(map_path,base_layout,asset_root):
                     continue
                 if klass=='Lich':
                     if not shown:continue
+                    balance={}
+                    for stat in ('maxHp','strength','agility','intelligence','luck'):
+                        if stat in props:
+                            value=props[stat]
+                            if type(value) is not int or not (1 if stat=='maxHp' else 0)<=value<=1000:
+                                raise ValueError('몬스터 능력치는 0~1000 정수, maxHp는 1 이상으로 지정하세요.')
+                            balance[stat]=value
+                    layout['monsterBalance'][str(obj['id'])]=balance
                     if rotation or gid&(V|D) or w<=0 or h<=0 or abs(w/h-3/4)>.001:
                         raise ValueError('리치는 3:4 비율로, 수평 뒤집기만 사용하세요.')
                     cx=x+w/2
@@ -320,7 +350,8 @@ def load_map(map_path,base_layout,asset_root):
                         'openingTop':bottom-opening,'bottom':bottom,
                         'gateX':round((left+right-gw)/2) if side=='center' else left if side=='left' else right-gw,'gateWidth':gw,
                         'isExit':bool(props.get('isExit',klass=='Passage' and identity=='exit' and side=='right')),
-                        'requiredKey':required_key})
+                        'requiredKey':required_key,
+                        'requiresLichDefeat':bool(props.get('requiresLichDefeat',False))})
                     continue
                 if gid and shown:
                     visual(gid,x,y-h,w,h,rotation,alpha)

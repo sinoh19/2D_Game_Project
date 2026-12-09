@@ -115,7 +115,17 @@ class App:
         from game.scenes.field import FieldScene
         self.scene = FieldScene(self, position)
 
+    def show_death(self, source):
+        from game.scenes.save_slots import SaveSlotsScene
+        field = getattr(source, 'field', source)
+        if hasattr(field, 'keys'):
+            field.keys.clear()
+        self.scene = SaveSlotsScene(self, source, mode='death')
+
     def start_melee(self, field, enemy, cause):
+        if field.player.hp <= 0:
+            self.show_death(field)
+            return
         from game.scenes.melee import MeleeScene
         from game.scenes.melee_transition import MeleeTransitionScene
         self.scene = MeleeTransitionScene(self, field, MeleeScene(self, field, enemy, cause))

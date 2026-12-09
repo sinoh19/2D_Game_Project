@@ -104,6 +104,10 @@ class SidePassages:
         gate=self.nearby()
         if gate is None or not self.scene.player.grounded or gate.state!='closed':
             return False
+        if gate.spec.get('requiresLichDefeat') and any(lich.hp > 0 for lich in self.scene.liches):
+            self.scene.map_notice = '리치를 쓰러뜨려야 출구를 열 수 있습니다.'
+            self.scene.map_notice_time = 2.5
+            return True
         required_key=gate.spec.get('requiredKey','')
         if required_key and required_key not in self.scene.chests.bag:
             self.scene.map_notice=f'잠긴 문입니다. {ITEMS[required_key].name}가 필요합니다.'

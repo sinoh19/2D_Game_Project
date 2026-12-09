@@ -152,7 +152,8 @@ class GameAudio:
         paused = False
         # Menu overlays retain the underlying ambience; transitions switch at
         # their existing scene handoff instead of restarting music every frame.
-        while type(scene).__name__ in ('PauseScene', 'SettingsScene'):
+        while (type(scene).__name__ in ('PauseScene', 'SettingsScene')
+               or (type(scene).__name__ == 'SaveSlotsScene' and scene.mode != 'death')):
             paused = True
             scene = scene.previous
         name = type(scene).__name__

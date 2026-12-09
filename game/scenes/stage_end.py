@@ -20,6 +20,8 @@ class StageEndScene:
         # A future stage provides factory(app, field) to carry the expedition
         # forward. Until then, the only visible destination is the title.
         self.next_scene_factory = next_scene_factory
+        self.stage_complete = (field is not None and field.layout.get('stageOne')
+                               and not any(actor.hp > 0 for actor in field.liches))
         self.tutorial_complete = field is not None and field.tutorial.can_finish
         if self.tutorial_complete:
             field.tutorial.finish()
@@ -64,13 +66,14 @@ class StageEndScene:
             return
         drawing.rectangle((0, 0, NATIVE_WIDTH - 1, NATIVE_HEIGHT - 1),
                           (0, 0, 0), filled=True)
-        if not self.tutorial_complete or self.elapsed < FADE_OUT_SECONDS + BLACK_SECONDS:
+        if not (self.tutorial_complete or self.stage_complete) or self.elapsed < FADE_OUT_SECONDS + BLACK_SECONDS:
             return
         drawing.rectangle((142, 73, 498, 296), (18, 20, 29), filled=True)
         drawing.rectangle((142, 73, 498, 296), (174, 134, 81))
         drawing.rectangle((149, 80, 491, 289), (62, 58, 68))
         self.centered(self.app.resources.small, 108, '용병의 첫 여정', (170, 153, 129))
-        self.centered(self.app.resources.heading, 151, '튜토리얼 완료', (231, 196, 128))
+        self.centered(self.app.resources.heading, 151,
+                      '스테이지 1 완료' if self.stage_complete else '튜토리얼 완료', (231, 196, 128))
         drawing.rectangle((195, 172, 445, 173), (112, 88, 62), filled=True)
         drawing.rectangle(CONTINUE_BUTTON, (61, 46, 33) if self.hovered else (29, 31, 43), filled=True)
         drawing.rectangle(CONTINUE_BUTTON, (224, 189, 121) if self.hovered else (145, 116, 77))

@@ -85,6 +85,13 @@ class TreasureChests:
                 self.restore_drops(ring_id, data.get('dropped_' + ring_id))
         self.chests = [TreasureChest(spec, spec[0] in opened, spec[0] in looted)
                        for spec in field.layout.get('chests', [])]
+        # Tiled `loot`: comma-separated item IDs; repeated IDs are separate bottles.
+        for chest in self.chests:
+            key = str(chest.id)
+            loot = field.layout.get('chestLoot', {}).get(key)
+            if loot is not None and key not in raw_contents and chest.id not in looted:
+                self.contents[key] = [choice(RING_IDS) if item == 'random-starting-ring' else item
+                                      for item in loot]
         if self.chests and not restore and not self.contents:
             self.contents[str(self.chests[0].id)] = [choice(RING_IDS), POTION, HOLY_WATER]
         elif self.chests and not self.contents and restore and self.chests[0].id not in looted:

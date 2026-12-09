@@ -1,16 +1,17 @@
-"""Pause the current game behind a three-choice menu."""
+"""Pause menu with settings and explicit manual save slots."""
 import pico2d as p2d
 from game import drawing
 from game.config import SCALE
 
 
 class PauseScene:
-    BUTTONS = tuple((216, 119 + i * 54, 424, 161 + i * 54) for i in range(3))
-    LABELS = ('메인화면', '게임 종료', '설정')
+    BUTTONS = tuple((216, 102 + i * 42, 424, 136 + i * 42) for i in range(4))
+    LABELS = ('메인화면', '게임 종료', '설정', '저장')
 
     def __init__(self, app, previous):
         self.app, self.previous = app, previous
         self.selected = 0
+        self.message = ''
 
     def update(self, dt):
         pass
@@ -28,18 +29,25 @@ class PauseScene:
         elif index == 1:
             self.save()
             self.app.running = False
-        else:
+        elif index == 2:
             from game.scenes.settings import SettingsScene
             self.app.scene = SettingsScene(self.app, self)
+        else:
+            from game.scenes.field import FieldScene
+            from game.scenes.save_slots import SaveSlotsScene
+            if not isinstance(self.previous, FieldScene):
+                self.message = '전투가 끝난 뒤 필드에서 저장해 주세요.'
+                return
+            self.app.scene = SaveSlotsScene(self.app, self, mode='save', field=self.previous)
 
     def handle_event(self, event):
         if event.type == p2d.SDL_KEYDOWN:
             if event.key == p2d.SDLK_ESCAPE:
                 self.app.scene = self.previous
             elif event.key in (p2d.SDLK_DOWN, p2d.SDLK_s):
-                self.selected = (self.selected + 1) % 3
+                self.selected = (self.selected + 1) % 4
             elif event.key in (p2d.SDLK_UP, p2d.SDLK_w):
-                self.selected = (self.selected - 1) % 3
+                self.selected = (self.selected - 1) % 4
             elif event.key in (p2d.SDLK_RETURN, p2d.SDLK_SPACE):
                 self.activate(self.selected)
         elif event.type in (p2d.SDL_MOUSEMOTION, p2d.SDL_MOUSEBUTTONDOWN):
@@ -65,3 +73,4 @@ class PauseScene:
             width = self.app.resources.normal.measure(label)[0]
             drawing.text(self.app.resources.normal, 320 - width / 2, bounds[1] + 26, label)
         drawing.text(self.app.resources.small, 262, 285, 'ESC · 게임으로 복귀')
+        drawing.text(self.app.resources.compact, 180, 321, self.message)

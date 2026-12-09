@@ -578,6 +578,9 @@ class MeleeScene:
                 self.next_enemy_action()
 
     def update(self, dt):
+        if self.player.hp <= 0:
+            self.app.show_death(self)
+            return
         self.player.healing_aura.update(max(0.0, dt) * self.app.battle_speed)
         self.field.tutorial.tick(dt)
         if self.dialogue.active:

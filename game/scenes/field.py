@@ -46,6 +46,7 @@ class FieldScene:
         self.footstep_index = 0
         self.map_notice = ""
         self.map_notice_time = 0.0
+        self.visited_rest_zones = set()
         self.new_game = new_game
         self.passages = SidePassages(self, restore=not new_game)
         if position is not None:
@@ -80,6 +81,17 @@ class FieldScene:
         self.liches = [Lich(spec) for spec in self.layout.get('liches', [])]
         self.lich_projectiles = []
         self.lich_impacts = []
+        from game import savepoints
+        for kind, specs, actors in (('slime', self.layout.get('enemies', []), self.enemies),
+                                   ('lich', self.layout.get('liches', []), self.liches)):
+            for index, (spec, actor) in enumerate(zip(specs, actors)):
+                actor.spawn_id = spec.get('id', -index - 1)
+                balance = self.layout.get('monsterBalance', {}).get(str(actor.spawn_id), {})
+                if 'maxHp' in balance:
+                    actor.hp = actor.max_hp = balance['maxHp']
+                savepoints.restore_stats(actor, balance)
+        if not new_game:
+            savepoints.restore_world(self)
         self.tutorial = TutorialProgress(self)
         progress()
         self.camera_x = round(max(0.0, min(self.width-self.view_width, self.x-self.view_width*0.375)))
@@ -132,6 +144,10 @@ class FieldScene:
             self.new_game = False
 
     def save(self):
+        if self.player.hp <= 0:
+            return
+        from game.savepoints import save_world
+        save_world(self)
         self.app.storage.save_position(self.x, self.y)
         self.passages.save()
         self.chests.save()
@@ -334,6 +350,9 @@ class FieldScene:
             self.player.pickup_time = None
 
     def update(self, dt):
+        if self.player.hp <= 0:
+            self.app.show_death(self)
+            return
         self.player.healing_aura.update(min(1.0, max(0.0, dt)))
         self.tutorial.tick(dt)
         self.tutorial.observe_inventory()
@@ -363,6 +382,11 @@ class FieldScene:
         self.scenery_time += dt
         self.trap_hit_time = max(0.0, self.trap_hit_time - dt)
         self.map_notice_time = max(0, self.map_notice_time-dt)
+        for index, (left, top, right, bottom) in enumerate(self.layout.get('restZones', [])):
+            if index not in self.visited_rest_zones and left <= self.x <= right and top <= self.y <= bottom:
+                self.visited_rest_zones.add(index)
+                self.map_notice = '보급 구역 · ESC 메뉴에서 저장할 수 있습니다.'
+                self.map_notice_time = 3.0
         self.passages.update(dt)
         for item in self.dropped_items:
             item.update(dt, self)
@@ -375,6 +399,11 @@ class FieldScene:
                                    if impact.update(dt/steps)]
             old_x, was_grounded = self.player.x, self.player.grounded
             self.player.step(dt/steps, direction)
+            if self.player.y > self.layout['height'] + 64:
+                self.player.hp = 0
+            if self.player.hp <= 0:
+                self.app.show_death(self)
+                return
             self.passages.restrict_before_guide()
             self.update_walk_audio(dt / steps, old_x, was_grounded)
             self.tutorial_bird.update(dt/steps)
@@ -391,6 +420,9 @@ class FieldScene:
                         play_sound(self.app, 'dash', x=trap.x)
                     elif trap.state == 'landed':
                         play_sound(self.app, 'slam', x=trap.x)
+            if self.player.hp <= 0:
+                self.app.show_death(self)
+                return
             self.update_pickup(dt/steps)
             for enemy in self.enemies:
                 enemy.update(dt/steps, self)
