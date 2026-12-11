@@ -45,15 +45,18 @@ class HolyWaterThrow:
         target = battle.item_action.actor
         target_x = battle.enemy_x(target)
         target_y = battle.enemy_light_y(target)
-        if self.RELEASE_TIME <= age < self.IMPACT_TIME:
-            progress = (age - self.RELEASE_TIME) / (self.IMPACT_TIME - self.RELEASE_TIME)
-            start_x, start_y = battle.player_x + 60, feet - 96
+        if age < self.IMPACT_TIME:
+            progress = max(0.0, (age - self.RELEASE_TIME) / (self.IMPACT_TIME - self.RELEASE_TIME))
+            # The approved PixelLab hand/bottle location in the padded native cell.
+            # Use the actual item both before release and throughout its flight.
+            start_x, start_y = battle.player_x + 60, feet - 60
             x = start_x + (target_x - start_x) * progress
             y = start_y + (target_y - start_y) * progress - 35 * math.sin(math.pi * progress)
             x, y = battle.zoom_point(x, y, zoom)
             self.bottle.composite_draw(-progress * math.tau, '', round(x * SCALE),
                                        round((NATIVE_HEIGHT - y) * SCALE),
-                                       round(22 * zoom * SCALE), round(22 * zoom * SCALE))
+                                       round(self.bottle.w * 2 * zoom * SCALE),
+                                       round(self.bottle.h * 2 * zoom * SCALE))
         impact_age = age - self.IMPACT_TIME
         if 0 <= impact_age < .28:
             fade = 1 - impact_age / .28
