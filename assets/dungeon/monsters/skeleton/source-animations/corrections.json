@@ -1,0 +1,16 @@
+{
+  "guard_edit_id": "89efe294-af6e-4552-8110-990bc7e43349",
+  "summon_edit_id": "f1a23972-4855-4603-8245-a3f3fd344edd",
+  "audit": {
+    "guard": {
+      "changed_pixels": 1242,
+      "erased_pixels": 1242,
+      "recolored_or_added_pixels": 0
+    },
+    "summon": {
+      "changed_pixels": 8436,
+      "erased_pixels": 8436,
+      "recolored_or_added_pixels": 0
+    }
+  }
+}

@@ -12,7 +12,7 @@ from game.config import ASSETS, NATIVE_HEIGHT, NATIVE_WIDTH, SCALE
 from game.dungeon import MERCENARY_REACTION_DURATION
 from game.enemies import Lich, LichImpact, Slime, SlimeArt
 from game.items import ITEMS, TargetedItem
-from game.skeleton import SkeletonSoldier
+from game.skeleton import SkeletonSoldier, SkeletonArt
 from game.lich_summon import LichSummons
 from game.loot_ui import panel
 from game.pixel_style import simplify
@@ -178,7 +178,7 @@ class MeleeScene:
         self.tutorial_events = set()
         self.rituals = LichRituals(self)
         self.summons = LichSummons(self)
-        self.skeleton_image = p2d.load_image(str(ASSETS / 'dungeon/monsters/skeleton/skeleton-soldier.png'))
+        self.skeleton_art = SkeletonArt()
         self.field.tutorial.begin_battle(self)
 
     @property
@@ -252,6 +252,17 @@ class MeleeScene:
         self.player_slot = target
         self.move_elapsed = 0.0
         self.record(f'용병 {target + 1}번 칸으로 이동')
+
+    def enemy_hit_duration(self, actor):
+        if isinstance(actor, SkeletonSoldier):
+            return self.skeleton_art.HIT_DURATION
+        return 0.0 if isinstance(actor, Lich) else SlimeArt.HIT_DURATION
+
+    def enemy_death_duration(self, actor):
+        if isinstance(actor, SkeletonSoldier):
+            return self.skeleton_art.DEATH_DURATION
+        return (self.field.assets.lich_art.DEATH_DURATION
+                if isinstance(actor, Lich) else SlimeArt.DEATH_DURATION)
 
     def retire_front(self):
         fallen = self.enemy_slots[0]
@@ -650,7 +661,7 @@ class MeleeScene:
             self.update_enemy_attack(dt)
             return
         if self.attack_elapsed is None:
-            if self.death_elapsed is not None and self.death_elapsed >= (self.field.assets.lich_art.DEATH_DURATION if self.is_lich else SlimeArt.DEATH_DURATION):
+            if self.death_elapsed is not None and self.death_elapsed >= self.enemy_death_duration(self.enemy):
                 self.retire_front()
             return
         previous = self.attack_elapsed
@@ -680,10 +691,8 @@ class MeleeScene:
                     base_attack=self.player.base_attack, force_critical=force_critical)
                 self.enemy.take_damage(damage)
                 self.field.tutorial.preserve_first_practice(self)
-                if self.enemy.hp == 0 and not self.is_lich:
-                    self.death_elapsed = -SlimeArt.HIT_DURATION
-                elif self.enemy.hp == 0:
-                    self.death_elapsed = 0.0
+                if self.enemy.hp == 0:
+                    self.death_elapsed = -self.enemy_hit_duration(self.enemy)
                 damage = hp_before - self.enemy.hp
                 self.player_attack_landed = damage > 0
                 if damage > 0:
@@ -1114,9 +1123,7 @@ class MeleeScene:
                 self.rituals.interrupt(target)
                 duration = .5
                 if target.hp == 0:
-                    duration = (self.field.assets.lich_art.DEATH_DURATION
-                                if isinstance(target, Lich)
-                                else SlimeArt.HIT_DURATION + SlimeArt.DEATH_DURATION)
+                    duration = self.enemy_hit_duration(target) + self.enemy_death_duration(target)
                 self.item_action = SimpleNamespace(actor=target, elapsed=0.0, duration=duration)
                 self.combat_popup = (f'-{item.damage}', self.enemy_x(target), FLOOR - 58, 0.0)
                 self.item_page = False
@@ -1172,43 +1179,45 @@ class MeleeScene:
                         break
 
     def draw_skeleton(self, actor, zoom):
-        image = self.skeleton_image
+        art = self.skeleton_art
         front = actor is self.enemy
-        death_elapsed = self.death_elapsed if front else None
-        hit_elapsed = (self.attack_elapsed - self.impact_time
-                       if front and self.attack_elapsed is not None else -1)
-        item_hit = self.item_action is not None and self.item_action.actor is actor
-        if item_hit:
-            hit_elapsed = self.item_action.elapsed
+        death_age = self.death_elapsed if front else None
+        reaction_age = None
+        guarded = False
+        if front and self.attack_elapsed is not None and not self.player_attack_evaded:
+            since_contact = self.attack_elapsed - self.impact_time
+            if since_contact >= 0 and (self.attack_blocked or self.player_attack_landed):
+                reaction_age = since_contact
+                guarded = self.attack_blocked
+        if self.item_action is not None and self.item_action.actor is actor:
+            reaction_age = self.item_action.elapsed
+            guarded = False
             if actor.hp == 0:
-                death_elapsed = hit_elapsed - SlimeArt.HIT_DURATION
-        death_progress = (min(1.0, death_elapsed / SlimeArt.DEATH_DURATION)
-                          if death_elapsed is not None and death_elapsed >= 0 else 0.0)
-        if death_progress >= 1:
-            return
+                death_age = reaction_age - art.HIT_DURATION
+
+        motion = self.enemy_motions.get(actor)
+        arriving = self.summons.arrivals.get(actor)
         attacking = self.enemy_elapsed is not None and self.active_enemy is actor
-        angle = -.16 * self.enemy_focus_strength() if attacking else 0.0
-        angle -= death_progress * 1.2
-        x, y = self.enemy_draw_x(actor), FLOOR - 48 + 30 * death_progress
+        tint = (255, 255, 255)
+        if death_age is not None and death_age >= 0:
+            clip, elapsed = 'death', death_age
+        elif reaction_age is not None and reaction_age < (art.GUARD_DURATION if guarded else art.HIT_DURATION):
+            clip, elapsed = ('guard' if guarded else 'hit'), reaction_age
+            if reaction_age < (.12 if guarded else .18):
+                tint = (100, 105, 255) if guarded else (255, 64, 55)
+        elif arriving is not None:
+            clip, elapsed = 'summon', arriving
+        elif attacking:
+            clip, elapsed = 'attack', self.enemy_elapsed
+        elif motion is not None:
+            clip, elapsed = 'walk', motion.elapsed
+        else:
+            clip, elapsed = 'idle', self.idle_elapsed
+
+        x = self.enemy_draw_x(actor)
         if front:
             x += SLASH_RECOIL_PIXELS * self.slash_impact_strength() ** 2
-        x, y = self.zoom_point(x, y, zoom)
-        guarded = not item_hit and self.attack_blocked and 0 <= hit_elapsed < .12
-        hit = 0 <= hit_elapsed < .18 and (self.player_attack_landed or item_hit)
-        tint = (100, 105, 255) if guarded else (255, 64, 55) if hit else (255, 255, 255)
-        alpha = round(255 * (1 - death_progress))
-        arriving = self.summons.arrivals.get(actor)
-        if arriving is not None:
-            alpha = min(alpha, round(255 * min(1.0, arriving / .35)))
-        p2d.SDL_SetTextureColorMod(image.texture, *tint)
-        p2d.SDL_SetTextureAlphaMod(image.texture, alpha)
-        try:
-            image.composite_draw(angle, '', round(x * SCALE),
-                                 round((NATIVE_HEIGHT - y) * SCALE),
-                                 round(64 * zoom * SCALE), round(96 * zoom * SCALE))
-        finally:
-            p2d.SDL_SetTextureColorMod(image.texture, 255, 255, 255)
-            p2d.SDL_SetTextureAlphaMod(image.texture, 255)
+        art.draw(clip, elapsed, x, FLOOR, zoom, self.zoom_point, tint)
 
     def draw_enemy_actor(self, actor, zoom, slot):
         if isinstance(actor, Lich):
@@ -1429,7 +1438,7 @@ class MeleeScene:
                 or self.player_attack_evaded):
             return
         x = self.enemy_x(self.enemy) - 12
-        y = FLOOR - (64 if self.is_lich else 26)
+        y = FLOOR - (64 if self.is_lich else 56 if isinstance(self.enemy, SkeletonSoldier) else 26)
         color = (170, 210, 255) if self.attack_blocked else (255, 226, 166)
         length = 1 - elapsed / .12
         for step in range(-3, 4):

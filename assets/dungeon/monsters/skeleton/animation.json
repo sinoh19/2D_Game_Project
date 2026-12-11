@@ -1,0 +1,135 @@
+{
+  "frame_width": 48,
+  "frame_height": 72,
+  "pivot": [
+    24,
+    68
+  ],
+  "draw_scale": 2,
+  "source_frame_size": [
+    128,
+    224
+  ],
+  "normalization": {
+    "resized_canvas": [
+      36,
+      63
+    ],
+    "offset": [
+      6,
+      8
+    ],
+    "source_ground_y": 212
+  },
+  "clips": {
+    "idle": {
+      "sheet": "idle-sheet.png",
+      "frame_count": 5,
+      "durations": [
+        0.22,
+        0.22,
+        0.22,
+        0.22,
+        0.22
+      ],
+      "loop": true,
+      "source_job_id": "b228504e-05d7-44eb-9ee6-62f76cb92db0"
+    },
+    "walk": {
+      "sheet": "walk-sheet.png",
+      "frame_count": 9,
+      "durations": [
+        0.08,
+        0.08,
+        0.08,
+        0.08,
+        0.08,
+        0.08,
+        0.08,
+        0.08,
+        0.08
+      ],
+      "loop": true,
+      "source_job_id": "c37d42e0-68df-4671-9687-f0bd7b2c0363"
+    },
+    "attack": {
+      "sheet": "attack-sheet.png",
+      "frame_count": 9,
+      "durations": [
+        0.12,
+        0.08,
+        0.08,
+        0.08,
+        0.1,
+        0.09,
+        0.14,
+        0.12,
+        0.24
+      ],
+      "loop": false,
+      "source_job_id": "2ed2d190-328d-4c81-848f-20d9bfe3e80e",
+      "impact_frame": 6,
+      "impact_time": 0.55
+    },
+    "hit": {
+      "sheet": "hit-sheet.png",
+      "frame_count": 5,
+      "durations": [
+        0.04,
+        0.06,
+        0.08,
+        0.06,
+        0.04
+      ],
+      "loop": false,
+      "source_job_id": "2555367a-5bd3-4a23-aa80-4313c9d3c735"
+    },
+    "guard": {
+      "sheet": "guard-sheet.png",
+      "frame_count": 5,
+      "durations": [
+        0.04,
+        0.06,
+        0.08,
+        0.06,
+        0.04
+      ],
+      "loop": false,
+      "source_job_id": "800d0869-964e-488d-a274-7f1fbe944d96"
+    },
+    "death": {
+      "sheet": "death-sheet.png",
+      "frame_count": 9,
+      "durations": [
+        0.06,
+        0.06,
+        0.06,
+        0.07,
+        0.08,
+        0.09,
+        0.1,
+        0.12,
+        0.16
+      ],
+      "loop": false,
+      "source_job_id": "b60f8761-1178-47c3-9906-13cf5d5c73f2"
+    },
+    "summon": {
+      "sheet": "summon-sheet.png",
+      "frame_count": 9,
+      "durations": [
+        0.04,
+        0.05,
+        0.06,
+        0.07,
+        0.08,
+        0.08,
+        0.08,
+        0.07,
+        0.07
+      ],
+      "loop": false,
+      "source_job_id": "c5d1a443-dd48-461d-9b14-ac9d7259158f"
+    }
+  }
+}

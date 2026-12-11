@@ -5,7 +5,7 @@ from types import SimpleNamespace
 from game import drawing
 from game.audio import play_sound, stop_sound
 from game.enemies import Lich
-from game.skeleton import SkeletonSoldier
+from game.skeleton import SkeletonSoldier, SkeletonArt
 
 RAISE_SECONDS = .70
 APPEAR_SECONDS = 1.15
@@ -65,7 +65,7 @@ class LichSummons:
     def tick_arrivals(self, dt):
         for actor in tuple(self.arrivals):
             self.arrivals[actor] += dt
-            if self.arrivals[actor] >= .6 or actor.hp <= 0:
+            if self.arrivals[actor] >= SkeletonArt.SUMMON_DURATION or actor.hp <= 0:
                 del self.arrivals[actor]
 
     def update(self, dt):
@@ -90,7 +90,7 @@ class LichSummons:
                 battle.enemy_slots[front] = soldier
                 # The pending-action snapshot was taken before this summon.
                 # Do not append the new soldier: it first acts next enemy turn.
-                self.arrivals[soldier] = 0.0
+                self.arrivals[soldier] = max(0.0, action.elapsed - APPEAR_SECONDS)
                 battle.start_enemy_motion(action.actor, start_x, battle.enemy_slot_x(rear), .45)
                 battle.set_front()
                 self.next_turn[action.actor] = battle.tutorial_turn + COOLDOWN_TURNS
@@ -98,7 +98,7 @@ class LichSummons:
             stop_sound(battle.app, action.sound, fade_ms=180)
         if battle.enemy_motions:
             battle.update_enemy_motions(dt)
-        if action.elapsed >= END_SECONDS and not battle.enemy_motions:
+        if action.elapsed >= END_SECONDS and not battle.enemy_motions and not self.arrivals:
             self.finish()
 
     def finish(self):

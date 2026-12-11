@@ -3,8 +3,9 @@
   "job_id": "1b971484-0f13-4809-8ef9-28b2c5ff64c5",
   "asset_id": "96bf0f35-dc87-5e89-88de-0e75531eaa8b",
   "original": "source.png",
-  "runtime": "skeleton-soldier.png",
-  "preparation": "Crop transparent margins, fit into 30x44 inside a 32x48 transparent canvas using nearest-neighbor sampling. Feet anchored to canvas bottom.",
-  "temporary": true,
-  "animation": "Single image with battle presentation transforms; dedicated skeleton animation assets are not yet available."
+  "runtime": "animation.json",
+  "preparation": "All original frames retained in source-animations. Uniform nearest-neighbor 128x224 to 36x63 into 48x72 cells at offset 6,8; common ground pivot 24,68. No per-frame cropping or recentering.",
+  "temporary": false,
+  "animation": "Seven animation clips: idle, walk, attack, guard, hit, death and summon. Guard and summon use exact PixelLab pixel edits removing unwanted effects.",
+  "static_preview": "skeleton-soldier.png"
 }
