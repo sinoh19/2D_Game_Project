@@ -7,6 +7,7 @@ import pico2d as p2d
 
 from game import drawing
 from game.hp_ui import draw_hp_bar
+from game.holy_water_throw import HolyWaterThrow
 from game.combat import apply_strength, roll_player_damage
 from game.config import ASSETS, NATIVE_HEIGHT, NATIVE_WIDTH, SCALE
 from game.dungeon import MERCENARY_REACTION_DURATION
@@ -179,6 +180,7 @@ class MeleeScene:
         self.rituals = LichRituals(self)
         self.summons = LichSummons(self)
         self.skeleton_art = SkeletonArt()
+        self.holy_water_throw = HolyWaterThrow()
         self.field.tutorial.begin_battle(self)
 
     @property
@@ -632,6 +634,22 @@ class MeleeScene:
         if self.item_action is not None:
             action = self.item_action
             action.elapsed += dt
+            if not action.applied and action.elapsed >= 0:
+                consumed, message = self.field.chests.use_quick_slot(
+                    action.index, persist=self.cause != 'debug', target=action.actor)
+                self.item_message = message
+                self.record(message)
+                action.applied = True
+                if not consumed:
+                    self.item_action = None
+                    return
+                self.rituals.interrupt(action.actor)
+                if action.actor.hp == 0:
+                    action.duration = (self.enemy_hit_duration(action.actor)
+                                       + self.enemy_death_duration(action.actor))
+                self.combat_popup = (f'-{action.item.damage}', self.enemy_x(action.actor),
+                                     FLOOR - 58, 0.0)
+                self.hit_stop_left = PLAYER_HIT_STOP
             if action.elapsed >= action.duration:
                 self.item_action = None
                 actor = action.actor
@@ -778,9 +796,13 @@ class MeleeScene:
         return 1 - progress * progress * (3 - 2 * progress)
 
     def melee_focus_strength(self):
+        if self.item_action is not None:
+            return self.holy_water_throw.strength(self)
         return self.player_focus_strength() if self.attack_elapsed is not None else self.enemy_focus_strength()
 
     def focus_actor(self):
+        if self.item_action is not None:
+            return self.item_action.actor
         return self.enemy if self.attack_elapsed is not None else self.active_enemy
 
     def enemy_draw_x(self, actor):
@@ -827,6 +849,8 @@ class MeleeScene:
                                frame=2 if progress < .65 else 0)
 
     def impact_zoom(self):
+        if self.item_action is not None:
+            return 1 + .26 * self.holy_water_throw.strength(self)
         if self.attack_elapsed is not None:
             amount = PLAYER_FOCUS_ZOOM + (.06 if self.player_impact_critical else 0)
             return 1 + amount * self.player_focus_strength()
@@ -846,7 +870,9 @@ class MeleeScene:
         return 1 + SLASH_ZOOM_FACTOR * release**2
 
     def zoom_point(self, x, y, zoom):
-        if self.attack_elapsed is not None:
+        if self.item_action is not None:
+            focus_x, focus_y = (self.player_x + self.enemy_x(self.item_action.actor)) / 2, FLOOR
+        elif self.attack_elapsed is not None:
             focus_x, focus_y = (STRIKE_X + self.enemy_x(self.enemy)) / 2, FLOOR
         elif self.enemy_uses_focus():
             focus_x, focus_y = self.player_x + ENEMY_FOCUS_DISTANCE / 2, FLOOR
@@ -909,7 +935,8 @@ class MeleeScene:
                 alpha = round(105 + 150 * progress)
             elif 0 <= elapsed_since_hit < art.HIT_DURATION:
                 hit_elapsed = elapsed_since_hit
-        if self.item_action is not None and self.item_action.actor is actor:
+        if (self.item_action is not None and self.item_action.actor is actor
+                and self.item_action.elapsed >= 0):
             hit_elapsed = self.item_action.elapsed
             death_elapsed = (hit_elapsed - art.HIT_DURATION if actor.hp == 0 else None)
         if death_elapsed is not None:
@@ -946,7 +973,8 @@ class MeleeScene:
         actor = self.enemy if actor is None else actor
         front = actor is self.enemy
         death_elapsed = self.death_elapsed if front else None
-        item_hit = self.item_action is not None and self.item_action.actor is actor
+        item_hit = (self.item_action is not None and self.item_action.actor is actor
+                    and self.item_action.elapsed >= 0)
         if item_hit and actor.hp == 0:
             death_elapsed = self.item_action.elapsed
         if death_elapsed is not None and death_elapsed >= art.DEATH_DURATION:
@@ -1048,6 +1076,8 @@ class MeleeScene:
             round(size * SCALE), round(size * SCALE))
 
     def draw_mercenary(self, zoom=1.0):
+        if self.holy_water_throw.draw_pose(self, zoom, FLOOR):
+            return
         if self.rituals.impact_age is not None and self.rituals.impact_age < MERCENARY_REACTION_DURATION:
             x, y = self.zoom_point(self.player_x, FLOOR, zoom)
             self.field.assets.draw_mercenary_hit(x, y, 1, 0, self.rituals.impact_age,
@@ -1114,22 +1144,20 @@ class MeleeScene:
             target = self.inspected_actor
             if target not in self.enemy_slots or target is None or target.hp <= 0:
                 target = self.enemy_slots[0]
+        if isinstance(item, TargetedItem) and target is not None and target.hp > 0:
+            # Reserve the action now; consume and apply damage only on bottle impact.
+            self.item_action = SimpleNamespace(
+                actor=target, index=index, item=item, applied=False,
+                elapsed=-HolyWaterThrow.IMPACT_TIME, duration=.5)
+            self.item_page = False
+            self.pointer = None
+            return
         consumed, message = self.field.chests.use_quick_slot(
             index, persist=self.cause != 'debug', target=target)
         self.item_message = message
         if consumed:
             self.record(message)
-            if isinstance(item, TargetedItem):
-                self.rituals.interrupt(target)
-                duration = .5
-                if target.hp == 0:
-                    duration = self.enemy_hit_duration(target) + self.enemy_death_duration(target)
-                self.item_action = SimpleNamespace(actor=target, elapsed=0.0, duration=duration)
-                self.combat_popup = (f'-{item.damage}', self.enemy_x(target), FLOOR - 58, 0.0)
-                self.item_page = False
-                self.hit_stop_left = PLAYER_HIT_STOP
-            else:
-                self.start_enemy_turn()
+            self.start_enemy_turn()
 
     def handle_event(self, event):
         if self.dialogue.active:
@@ -1189,7 +1217,8 @@ class MeleeScene:
             if since_contact >= 0 and (self.attack_blocked or self.player_attack_landed):
                 reaction_age = since_contact
                 guarded = self.attack_blocked
-        if self.item_action is not None and self.item_action.actor is actor:
+        if (self.item_action is not None and self.item_action.actor is actor
+                and self.item_action.elapsed >= 0):
             reaction_age = self.item_action.elapsed
             guarded = False
             if actor.hp == 0:
@@ -1515,6 +1544,7 @@ class MeleeScene:
         self.player.healing_aura.draw(self.player_draw_x(), FLOOR, actor_scale=2,
                                       transform=lambda x, y: self.zoom_point(x, y, zoom))
         self.rituals.draw_impact(zoom)
+        self.holy_water_throw.draw_effect(self, zoom, FLOOR)
         self.draw_player_hit_accent(zoom)
         self.draw_slime_hit_accent(zoom)
         self.hud.draw(320 * SCALE, round((NATIVE_HEIGHT - HUD_TOP - self.hud.h / 2) * SCALE),
@@ -1523,6 +1553,7 @@ class MeleeScene:
         self.draw_combat_hud()
         self.draw_enemy_hp()
         if (self.hit_stop_left > 0 and self.attack_elapsed is None
+                and self.item_action is None
                 and not isinstance(self.active_enemy, Slime) and self.rituals.impact_age is None):
             # Stepped highlight at the point of contact, on the logical pixel grid.
             x, y = ((self.player_x + 9, FLOOR - 51) if self.player_in_hit_stop()

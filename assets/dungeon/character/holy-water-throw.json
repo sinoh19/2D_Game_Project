@@ -1,0 +1,33 @@
+{
+  "source": "holy-water-throw-source.png",
+  "generator": "imagegen",
+  "references": [
+    "idle.png",
+    "../items/source/holy-water-pixellab.png"
+  ],
+  "pose": "Single right-facing bottle release pose; sword retained on back",
+  "cell_size": [
+    80,
+    80
+  ],
+  "pivot": [
+    40,
+    76
+  ],
+  "draw_scale": 2,
+  "body_crop": [
+    90,
+    288,
+    1013,
+    1093
+  ],
+  "body_size": [
+    64,
+    56
+  ],
+  "body_offset": [
+    9,
+    20
+  ],
+  "preparation": "Detached bottle excluded from character slice; alpha threshold 128; nearest-neighbor resampling. Original generated illustration retained."
+}
