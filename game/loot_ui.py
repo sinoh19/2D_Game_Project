@@ -35,7 +35,7 @@ def panel(bounds, fill, border):
     drawing.rectangle(bounds, border)
 
 
-def slots(bounds_list, items, icons, font, hover=None):
+def slots(bounds_list, items, icons, font, hover=None, counts=None):
     for index, (bounds, item) in enumerate(zip(bounds_list, items)):
         left, top, _, _ = bounds
         filled = item in icons
@@ -45,10 +45,13 @@ def slots(bounds_list, items, icons, font, hover=None):
             icons[item].draw((left + 17.5) * SCALE, WINDOW_HEIGHT - (top + 17) * SCALE,
                         30 * SCALE, 30 * SCALE)
             if not isinstance(ITEMS[item], Equipment):
-                drawing.text(font, left + 27, top + 29, '1')
+                label = str(counts[index] if counts is not None else 1)
+                width, _ = font.measure(label)
+                drawing.text(font, left + 33 - width, top + 29, label)
 
 
-def draw_loot(resources, icons, chest_items, bag, message, drag=None, bag_source=None, pointer=None, chest_source=None):
+def draw_loot(resources, icons, chest_items, bag, message, drag=None, bag_source=None, pointer=None, chest_source=None,
+              *, bag_counts=None, chest_counts=None):
     small, normal = resources.small, resources.normal
     drawing.black_overlay(.45)
     panel((52, 54, 587, 265), (25, 25, 34), (92, 80, 68))
@@ -72,7 +75,9 @@ def draw_loot(resources, icons, chest_items, bag, message, drag=None, bag_source
     if pointer is not None and drag is None:
         chest_hover = next((i for i, bounds in enumerate(CHEST_SLOTS)
                             if drawing.contains(bounds, *pointer) and visible_chest[i] is not None), None)
-    slots(CHEST_SLOTS, visible_chest, icons, small, chest_hover)
+    visible_counts = list(chest_counts or [])[:6]
+    visible_counts.extend([1] * (6 - len(visible_counts)))
+    slots(CHEST_SLOTS, visible_chest, icons, small, chest_hover, visible_counts)
     hover = bag_slot_at(*pointer) if pointer is not None and drag is None else None
     if hover is not None and bag[hover] is None:
         hover = None
@@ -80,7 +85,7 @@ def draw_loot(resources, icons, chest_items, bag, message, drag=None, bag_source
     if drag is not None and bag_source is not None:
         visible_bag = bag.copy()
         visible_bag[bag_source] = None
-    slots(BAG_SLOTS, visible_bag, icons, small, hover)
+    slots(BAG_SLOTS, visible_bag, icons, small, hover, bag_counts)
     drawing.text(normal, 311, 169, '→', GOLD)
     drawing.text(small, 73, 245, message)
     if chest_items:

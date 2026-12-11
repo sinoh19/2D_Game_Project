@@ -149,7 +149,7 @@ class FieldInventory:
             return
         target = self.slot_at(x, y)
         if target is not None and target != source:
-            self.bag[source], self.bag[target] = self.bag[target], self.bag[source]
+            self.field.chests.move_bag_slot(source, target)
             self.field.chests.save()
             self.message = '가방 슬롯을 옮겼습니다.'
         elif not drawing.contains(PANEL, x, y) and not drawing.contains(GEAR_PANEL, x, y):
@@ -175,6 +175,13 @@ class FieldInventory:
             self.message = item.description
             return
         self.bag[index] = replacement
+        if discard:
+            # Discard one bottle without destroying the remaining stack.
+            self.field.chests.bag_counts[index] -= 1
+            if self.field.chests.bag_counts[index] > 0:
+                self.bag[index] = item_id
+        else:
+            self.field.chests.bag_counts[index] = 1 if replacement else 0
         self.field.chests.save()
         self.message = message
         if discard:
@@ -222,14 +229,15 @@ class FieldInventory:
             visible_bag[self.press[0]] = None
             selected = self.slot_at(*self.drag)
         icons = self.field.chests.icons
-        slots(BAG_SLOTS, visible_bag, icons, resources.small, selected)
+        slots(BAG_SLOTS, visible_bag, icons, resources.small, selected, self.field.chests.bag_counts)
         quick_hover = None
         if (self.drag is not None
                 and isinstance(ITEMS[self.bag[self.press[0]]], Item)):
             quick_hover = next((index for index, bounds in enumerate(QUICK_SLOTS)
                                 if hit_quick_slot(bounds, *self.drag)), None)
         draw_bag_quick_slots(self.field.field_quick_hud, self.quick_badges, QUICK_SLOTS, icons,
-                             self.field.chests.quick_slots, hovered=quick_hover)
+                             self.field.chests.quick_slots, hovered=quick_hover,
+                             counts=self.field.chests.quick_counts, font=resources.small)
         drawing.text(resources.small, 124, 273, self.message)
         if self.menu is not None:
             _, options = self.menu

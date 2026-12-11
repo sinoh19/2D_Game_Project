@@ -289,7 +289,7 @@ class FieldScene:
         target = min(nearby, key=lambda item: abs(item.x - self.x), default=None)
         if target is None:
             return
-        if None not in self.inventory.bag:
+        if not self.chests.can_add(target.item_id):
             self.map_notice = '가방에 빈 슬롯이 없습니다.'
             self.map_notice_time = 2.0
         elif self.player.start_pickup(target.x):
@@ -339,9 +339,8 @@ class FieldScene:
         target = self.pickup_target
         if target is not None and self.player.pickup_time >= clip['frames'][4]['time']:
             self.pickup_target = None
-            bag = self.inventory.bag
-            if target in self.dropped_items and target.grounded and None in bag:
-                bag[bag.index(None)] = target.item_id
+            if (target in self.dropped_items and target.grounded
+                    and self.chests.add_to_bag(target.item_id)):
                 self.dropped_items.remove(target)
                 self.chests.save()
                 self.map_notice = f'획득  ·  {ITEMS[target.item_id].name}'
@@ -484,7 +483,8 @@ class FieldScene:
         if not self.tutorial_bird.draw_hint(self.camera_x) and not self.chests.draw_hint(self.camera_x):
             self.passages.draw_hint()
         draw_bag_quick_slots(self.field_quick_hud, self.inventory.quick_badges,
-                             FIELD_QUICK_SLOTS, self.chests.icons, self.chests.quick_slots)
+                             FIELD_QUICK_SLOTS, self.chests.icons, self.chests.quick_slots,
+                             counts=self.chests.quick_counts, font=self.app.resources.small)
         # Extend only the HP bar; the three item frames keep the bag's size.
         drawing.rectangle((8, 333, 303, 356), (16, 18, 29), filled=True)
         drawing.rectangle((8, 333, 303, 356), (174, 134, 81))

@@ -9,7 +9,8 @@ def hit_quick_slot(bounds, x, y):
     return drawing.contains((left, top, right, bottom + 7), x, y)
 
 
-def draw_bag_quick_slots(sheet, badges, bounds_list, icons, item_ids, *, hovered=None):
+def draw_bag_quick_slots(sheet, badges, bounds_list, icons, item_ids, *, hovered=None,
+                         counts=None, font=None):
     """Draw the same PixelLab frames, then full-size icons under the key badges."""
     left, top = bounds_list[0][:2]
     right = bounds_list[-1][2]
@@ -34,3 +35,9 @@ def draw_bag_quick_slots(sheet, badges, bounds_list, icons, item_ids, *, hovered
                          round(center_x * SCALE),
                          round((NATIVE_HEIGHT - top - round(45 * width / 155)) * SCALE),
                          16 * SCALE, 16 * SCALE)
+        if item_id is not None and counts is not None and font is not None:
+            label = str(counts[index])
+            text_width, _ = font.measure(label)
+            x, y = slot_right - text_width - 3, slot_top + 11
+            drawing.text(font, x + 1, y + 1, label, (12, 14, 21))
+            drawing.text(font, x, y, label, (240, 230, 206))

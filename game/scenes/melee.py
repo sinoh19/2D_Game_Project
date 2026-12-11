@@ -1374,7 +1374,8 @@ class MeleeScene:
         hover_index = next((index for index, bounds in enumerate(BUTTONS)
                             if can_choose and self.hovered(bounds)), None)
         draw_bag_quick_slots(self.field.field_quick_hud, self.field.inventory.quick_badges,
-                             BUTTONS, self.field.chests.icons, displayed_items, hovered=hover_index)
+                             BUTTONS, self.field.chests.icons, displayed_items, hovered=hover_index,
+                             counts=self.field.chests.quick_counts, font=self.app.resources.small)
         for index, (bounds, direction) in enumerate(zip(BUTTONS, DIRECTIONS)):
             left, top, right, bottom = bounds
             if ((self.attack_elapsed is not None or self.enemy_elapsed is not None)

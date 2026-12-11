@@ -12,6 +12,7 @@ APPEAR_SECONDS = 1.15
 LOWER_START = 1.35
 END_SECONDS = 1.75
 COOLDOWN_TURNS = 3
+DEFEAT_COOLDOWN_TURNS = 3
 
 
 class LichSummons:
@@ -20,6 +21,7 @@ class LichSummons:
         self.action = None
         self.next_turn = {}
         self.arrivals = {}
+        self.guards = {}
 
     @property
     def busy(self):
@@ -69,6 +71,13 @@ class LichSummons:
                 del self.arrivals[actor]
 
     def update(self, dt):
+        # Start a fresh cooldown at death, even if the original summon cooldown expired.
+        for summoner, soldier in tuple(self.guards.items()):
+            if soldier.hp <= 0:
+                self.next_turn[summoner] = max(
+                    self.next_turn.get(summoner, 0),
+                    self.battle.tutorial_turn + DEFEAT_COOLDOWN_TURNS + 1)
+                del self.guards[summoner]
         action = self.action
         if action is None:
             return
@@ -87,6 +96,7 @@ class LichSummons:
                 battle.enemy_slots[old] = None
                 battle.enemy_slots[rear] = action.actor
                 soldier = SkeletonSoldier(action.actor)
+                self.guards[action.actor] = soldier
                 battle.enemy_slots[front] = soldier
                 # The pending-action snapshot was taken before this summon.
                 # Do not append the new soldier: it first acts next enemy turn.

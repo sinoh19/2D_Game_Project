@@ -130,6 +130,8 @@ class App:
                     setattr(destination.player, name, getattr(source.player, name))
                 destination.chests.bag[:] = source.chests.bag[:]
                 destination.chests.quick_slots[:] = source.chests.quick_slots[:]
+                destination.chests.bag_counts[:] = source.chests.bag_counts[:]
+                destination.chests.quick_counts[:] = source.chests.quick_counts[:]
                 destination.map_notice = '스테이지 2 · 봉인된 회랑'
                 destination.map_notice_time = 3.0
                 return destination
