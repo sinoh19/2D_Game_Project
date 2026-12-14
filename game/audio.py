@@ -160,6 +160,11 @@ class GameAudio:
         if name in ('MeleeTransitionScene', 'MeleeExitScene'):
             scene = scene.destination
             name = type(scene).__name__
+        if name == 'VictoryRewardScene':
+            # Keep the field ambience under the frozen reward overlay.
+            scene = scene.field
+            name = type(scene).__name__
+            paused = True
         # A looping charge belongs to its battle, including while paused.
         # Fade it away when that scene is replaced or its exit fade begins.
         for channel, (token, owner) in tuple(self.loop_voices.items()):

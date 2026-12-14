@@ -260,6 +260,7 @@ class App:
             from game.scenes.stage_end import StageEndScene
             from game.scenes.melee_transition import MeleeTransitionScene
             from game.scenes.melee_exit import MeleeExitScene
+            from game.scenes.victory_reward import VictoryRewardScene
             # Let the current window consume ESC before opening the pause menu.
             if (isinstance(self.scene, FieldScene)
                     and (self.scene.dialogue.active or self.scene.status.is_open or self.scene.inventory.is_open
@@ -270,7 +271,7 @@ class App:
                 self.scene.handle_event(event)
                 return
             if isinstance(self.scene, (FieldScene, MeleeScene, StageEndScene,
-                                       MeleeTransitionScene, MeleeExitScene)):
+                                       MeleeTransitionScene, MeleeExitScene, VictoryRewardScene)):
                 self.pause()
                 return
         if (self.can_skip_intro() and event.type in (p2d.SDL_MOUSEMOTION, p2d.SDL_MOUSEBUTTONDOWN)

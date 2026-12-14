@@ -352,6 +352,11 @@ class FieldScene:
         if self.player.hp <= 0:
             self.app.show_death(self)
             return
+        if self.chests.victory_rewards is not None:
+            # Continue an unclaimed reward after reloading, before dialogue or combat resumes.
+            from game.scenes.victory_reward import VictoryRewardScene
+            self.app.scene = VictoryRewardScene(self.app, self)
+            return
         self.player.healing_aura.update(min(1.0, max(0.0, dt)))
         self.tutorial.tick(dt)
         self.tutorial.observe_inventory()

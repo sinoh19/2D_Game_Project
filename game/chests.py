@@ -9,6 +9,7 @@ from game.config import ASSETS, NATIVE_WIDTH, SCALE, WINDOW_HEIGHT
 from game.items import (BAG_SIZE, HOLY_WATER, ITEMS, KEY, LEATHER_ARMOR, POTION, RING_IDS, SWORD,
                         DroppedItem, Equipment, Item, TargetedItem)
 from game.item_stacks import STACKABLE, grouped_items, normalize_stacks
+from game.victory_rewards import restore_rewards
 from game.loot_ui import CLOSE_BUTTON, bag_slot_at, chest_slot_at, draw_loot
 
 FRAME_SIZE = 192
@@ -67,6 +68,8 @@ class TreasureChests:
                     self.quick_slots[index] = None
         self.bag_counts = normalize_stacks(self.bag, data.get('bag_counts'))
         self.quick_counts = normalize_stacks(self.quick_slots, data.get('quick_counts'))
+        self.victory_rewards = (restore_rewards(data.get('victory_rewards'))
+                                if data.get('scene') == self.map_id else None)
         raw_contents = data.get('contents', {}) if data.get('scene') == self.map_id else {}
         if not isinstance(raw_contents, dict):
             raw_contents = {}
@@ -364,6 +367,7 @@ class TreasureChests:
             'scene': self.map_id, 'opened': opened, 'looted': looted, 'bag': self.bag,
             'quick_slots': self.quick_slots,
             'bag_counts': self.bag_counts, 'quick_counts': self.quick_counts,
+            'victory_rewards': self.victory_rewards,
             'item_stack_storage': 1,
             'quick_slot_storage': 1,
             'contents': self.contents, 'starterChestPrepared': self.starter_chest_prepared,

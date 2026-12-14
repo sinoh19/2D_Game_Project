@@ -287,9 +287,14 @@ class MeleeScene:
             self.app.show_title()
             destination = self.app.scene
         else:
+            from game.victory_rewards import make_rewards
+            from game.scenes.victory_reward import VictoryRewardScene
             self.field.tutorial.battle_won(self)
+            self.field.chests.victory_rewards = make_rewards()
             self.field.resume_after_victory(self.encounter_enemy, self.defeated)
-            destination = self.field
+            # Persist the defeated encounter and pending offer before showing its cards.
+            self.field.save()
+            destination = VictoryRewardScene(self.app, self.field)
         self.fade_to(destination)
 
     def record(self, message):
