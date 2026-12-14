@@ -10,6 +10,7 @@ from game.enemies import Slime, Lich
 from game.combat import resolve_encounter
 from game.chests import TreasureChests
 from game.field_inventory import FieldInventory
+from game.ring_fusion import RingFusion
 from game.character_status import CharacterStatus
 from game.items import ITEMS, DroppedItem, Equipment
 from game.spike_trap import SpikeTrap
@@ -75,6 +76,7 @@ class FieldScene:
         self.trap_hit_time = 0.0
         progress()
         self.inventory = FieldInventory(self)
+        self.fusion = RingFusion(self)
         self.status = CharacterStatus(self)
         self.pickup_target = None
         self.enemies = [Slime(spec, self.assets.slime_art.motion) for spec in self.layout.get('enemies', [])]
@@ -198,10 +200,16 @@ class FieldScene:
             if not self.dialogue.active and event.type == p2d.SDL_KEYDOWN:
                 self.keys.add(event.key)
             return
+        if self.fusion.is_open:
+            self.fusion.handle_event(event)
+            return
         if self.status.is_open:
             self.status.handle_event(event)
             return
         if self.inventory.is_open:
+            if event.type == p2d.SDL_KEYDOWN and event.key == p2d.SDLK_t:
+                self.fusion.open()
+                return
             if event.type == p2d.SDL_KEYUP:
                 self.keys.discard(event.key)
             elif event.type == p2d.SDL_WINDOWEVENT and getattr(event, 'event', None) == p2d.SDL_WINDOWEVENT_FOCUS_LOST:
@@ -265,6 +273,8 @@ class FieldScene:
                 elif key == p2d.SDLK_i:
                     self.keys.intersection_update({key})
                     self.inventory.open()
+                elif key == p2d.SDLK_t:
+                    self.fusion.open()
                 elif key == p2d.SDLK_e:
                     self.keys.intersection_update({key})
                     self.status.open()
@@ -357,6 +367,8 @@ class FieldScene:
             from game.scenes.victory_reward import VictoryRewardScene
             self.app.scene = VictoryRewardScene(self.app, self)
             return
+        if self.fusion.is_open:
+            return
         self.player.healing_aura.update(min(1.0, max(0.0, dt)))
         self.tutorial.tick(dt)
         self.tutorial.observe_inventory()
@@ -375,7 +387,7 @@ class FieldScene:
         if self.status.is_open:
             self.status.idle_elapsed += max(0.0, dt)
             return
-        if self.encounter is not None or self.inventory.is_open:
+        if self.encounter is not None or self.inventory.is_open or self.fusion.is_open:
             return
         dt = max(0.0, min(1.0, dt))
         self.chests.update(dt)
@@ -509,7 +521,7 @@ class FieldScene:
         drawing.text(self.app.resources.small, 316, 343,
                      'C 공격   F 상호작용   Z 줍기')
         drawing.text(self.app.resources.small, 316, 355,
-                     'I 가방   E 정보   ESC 메뉴')
+                     'I 가방   E 정보   T 합성   ESC 메뉴')
         if self.map_notice_time>0:
             drawing.rectangle((176, 305, 633, 329), (20, 22, 28), filled=True)
             drawing.text(self.app.resources.small, 184, 322,
@@ -527,3 +539,5 @@ class FieldScene:
             drawing.rectangle((414, 8, 631, 30), (18, 19, 26), filled=True)
             drawing.rectangle((414, 8, 631, 30), (135, 107, 68))
             drawing.text(self.app.resources.small, 424, 23, text)
+        if self.fusion.is_open:
+            self.fusion.draw()

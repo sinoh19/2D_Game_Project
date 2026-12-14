@@ -19,6 +19,20 @@ FRAME_COUNT = 5
 OPEN_TIME = .4
 
 
+class ItemIcons(dict):
+    """Load synthesized ring icons on demand, including restored field drops."""
+    def __missing__(self, item_id):
+        item = ITEMS.get(item_id)
+        if item is None:
+            raise KeyError(item_id)
+        image = p2d.load_image(str(ASSETS / 'dungeon' / 'items' / item.icon))
+        self[item_id] = image
+        return image
+
+    def __contains__(self, item_id):
+        return item_id in ITEMS
+
+
 class TreasureChest:
     def __init__(self, spec, opened, looted):
         self.id, self.x, self.y = spec[:3]
@@ -134,7 +148,8 @@ class TreasureChests:
         if self.chests:
             self.sheet = p2d.load_image(str(ASSETS / 'dungeon' / 'scenery' / 'chest-open-sheet.png'))
         folder = ASSETS / 'dungeon' / 'items'
-        self.icons = {item_id: p2d.load_image(str(folder / item.icon)) for item_id, item in ITEMS.items()}
+        self.icons = ItemIcons({item_id: p2d.load_image(str(folder / item.icon))
+                                for item_id, item in ITEMS.items()})
 
     def restore_drops(self, item_id, drops):
         if isinstance(drops, list):

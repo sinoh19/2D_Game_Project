@@ -295,8 +295,8 @@ class Knight(Vitals):
     def stat_value(self, name):
         base = getattr(self, name)
         accessory = self.accessory
-        if accessory is not None and getattr(accessory, 'stat', None) == name:
-            base += accessory.bonus
+        if accessory is not None:
+            base += accessory.stat_bonus(name)
         return base
 
     @property
