@@ -15,3 +15,5 @@ Thumbs.db
 .tools/
 *.tiled-session
 .integration-check/
+build/
+dist/

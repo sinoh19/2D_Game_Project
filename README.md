@@ -2,7 +2,27 @@
 
 귀족의 의뢰를 받은 용병이 던전을 탐험하는 2D 횡스크롤 게임입니다. 공격하거나 투사체에 맞으면 별도 턴제 전투로 전환하는 기획이며, 현재는 인트로·던전 탐험·캐릭터 조작·통로 철문까지 구현했습니다.
 
-## 실행
+## Windows 데모 다운로드 (Python 설치 불필요)
+
+[GitHub 릴리스에서 배포 ZIP 다운로드](https://github.com/sinoh19/2D_Game_Project/releases)
+
+`MercenaryDiary-Windows-x64.zip`을 다운로드해 **전체 압축 해제**한 뒤 `MercenaryDiary.exe`를 실행하세요.
+실행 파일 옆의 `_internal` 폴더도 함께 있어야 합니다. Python·Git·Unity 설치는 필요하지 않습니다.
+저장 데이터와 설정, 오류 기록은 `%LOCALAPPDATA%\MercenaryDiary`에 저장됩니다.
+
+### 배포본 다시 만들기 (개발자용)
+
+Windows x64 Python에서 실행합니다. 빌드는 게임 실행이나 테스트를 수행하지 않습니다.
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install -r requirements-build.txt
+.\.venv\Scripts\python.exe tools/build_demo.py
+```
+
+실행 폴더는 `dist/windows/MercenaryDiary`, 배포 ZIP과 SHA256은 `dist/`에 생성됩니다.
+개인 `user_data`, 발표 자료, 영상, 개발 가상환경은 배포본에 포함하지 않습니다.
+
+## 소스 코드로 실행
 
 Windows와 Python 3 환경에서 실행합니다. 현재 개발 환경은 Python 3.13, pico2d 1.3.7입니다.
 

@@ -4,7 +4,7 @@ import time
 from pathlib import Path
 import pico2d as p2d
 from pico2d import pico2d as backend
-from game.config import ROOT, WINDOW_WIDTH, WINDOW_HEIGHT, TARGET_FPS, NATIVE_WIDTH, NATIVE_HEIGHT, SCALE
+from game.config import ROOT, USER_DATA, WINDOW_WIDTH, WINDOW_HEIGHT, TARGET_FPS, NATIVE_WIDTH, NATIVE_HEIGHT, SCALE
 from game.resources import Resources
 from game.audio import GameAudio
 from game.storage import Storage
@@ -18,7 +18,7 @@ class App:
     def __init__(self, data_directory=None, hidden=False, map_path=None):
         os.environ["SDL_RENDER_SCALE_QUALITY"] = "0"
         p2d.SDL_SetHint(b"SDL_RENDER_SCALE_QUALITY", b"0")
-        self.storage = Storage(Path(data_directory) if data_directory else ROOT / "user_data")
+        self.storage = Storage(Path(data_directory) if data_directory else USER_DATA)
         self.resolution = self.storage.resolution()
         p2d.open_canvas(*self.resolution, sync=True)
         # Scene rendering uses a fixed virtual canvas; only presentation changes size.

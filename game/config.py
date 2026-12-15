@@ -1,7 +1,11 @@
 from pathlib import Path
+import os
+import sys
 
 ROOT = Path(__file__).resolve().parent.parent
 ASSETS = ROOT / "assets"
+USER_DATA = (Path(os.environ.get('LOCALAPPDATA', str(Path.home() / 'AppData' / 'Local')))
+             / 'MercenaryDiary' if getattr(sys, 'frozen', False) else ROOT / 'user_data')
 NATIVE_WIDTH, NATIVE_HEIGHT = 640, 360
 SCALE = 3
 WINDOW_WIDTH, WINDOW_HEIGHT = NATIVE_WIDTH * SCALE, NATIVE_HEIGHT * SCALE
