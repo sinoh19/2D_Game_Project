@@ -11,7 +11,8 @@ binaries = collect_dynamic_libs('sdl2dll')
 binaries += [(str(root / 'game/native/smooth_music_win64.dll'), 'game/native')]
 a = Analysis([str(root / 'packaging/windows/launch_demo.py')],
              pathex=[str(root)], binaries=binaries, datas=datas,
-             hiddenimports=collect_submodules('game') + collect_submodules('sdl2') + ['sdl2dll'],
+             hiddenimports=collect_submodules('game') + collect_submodules(
+                 'sdl2', filter=lambda name: not name.startswith(('sdl2.test', 'sdl2.examples'))) + ['sdl2dll'],
              hookspath=[], hooksconfig={},
              runtime_hooks=[str(root / 'packaging/windows/runtime_hook.py')],
              excludes=['pip', 'setuptools', 'pytest', 'tkinter'], noarchive=False)
