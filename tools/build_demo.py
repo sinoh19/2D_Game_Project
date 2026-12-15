@@ -35,6 +35,7 @@ def main():
         'pyinstaller': importlib.metadata.version('pyinstaller'),
         'save_directory': '%LOCALAPPDATA%\\MercenaryDiary',
         'runtime_tests_executed': False,
+        'debug_ui_enabled': False,
     }, ensure_ascii=False, indent=2), encoding='utf-8')
     archive = Path(shutil.make_archive(str(ROOT / 'dist/MercenaryDiary-Windows-x64'),
                                       'zip', folder.parent, folder.name))

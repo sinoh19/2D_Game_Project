@@ -2,7 +2,7 @@
 import math
 import pico2d as p2d
 from game import drawing
-from game.config import ASSETS, SCALE
+from game.config import ASSETS, SCALE, DEBUG_SKIP_ENABLED
 from game.quick_slot_ui import draw_bag_quick_slots
 from game.dungeon import Knight, get_assets
 from game.gates import SidePassages
@@ -254,7 +254,7 @@ class FieldScene:
                 self.app.show_title()
             else:
                 self.keys.add(key)
-                if key == p2d.SDLK_F6:
+                if key == p2d.SDLK_F6 and DEBUG_SKIP_ENABLED:
                     self.app.reload_field_map()
                     return
                 if key == p2d.SDLK_SPACE:
